@@ -1,0 +1,17 @@
+node_modules
+.next
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.pglite-data/
+
+
+# The company computer install (scripts/start-local.*)
+.lan-hub-key
+.auth-secret
+/backups/
+.pglite-data.damaged-*
+restore-tmp/
+.next-local
+/dist-local

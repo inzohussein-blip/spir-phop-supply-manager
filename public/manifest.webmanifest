@@ -1,0 +1,17 @@
+{
+  "id": "/station",
+  "name": "Spir Supply Manager — إدارة المبيعات والتجهيز",
+  "short_name": "Spir Supply",
+  "description": "محطات البيع والحسابات والمخزن — تعمل من الجهاز نفسه بدون إنترنت",
+  "start_url": "/welcome",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

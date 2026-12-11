@@ -1,0 +1,122 @@
+# Checks every Pull Request and every push to main: types, build, then the browser tests (tests/e2e) —
+# once with company codes off (stations, documents, every page, the admin panel) and once with
+# company codes on (activation, locks, the code manager, the admin panel on a company's own
+# database) on a fresh throw-away database.
+name: Tests
+
+# Not on pushes to working branches as well: their Pull Request runs the same tests, and running both
+# used every change's ~24 minutes twice (the account's free Actions minutes ran out in November).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # A PostgreSQL for the company-database tests (they create throw-away databases in it).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pgtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      E2E_PG_URL: postgresql://postgres:pgtest@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run -s lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # The full admin panel is off on the site («قريباً», read when building); the admin suites need it open.
+          ADMIN_PANEL_OPEN: "1"
+
+      - name: Browser for the tests
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Tests — company codes off
+        env:
+          PORT: "3456"
+          E2E_BASE: http://localhost:3456
+          # The full admin panel is off on the site («قريباً»); its tests open it.
+          ADMIN_PANEL_OPEN: "1"
+          # The company-computer install's local network hub (test-only key).
+          LAN_HUB_KEY: ci-hub-key-0123456789
+          E2E_HUB_KEY: ci-hub-key-0123456789
+        run: |
+          npm start > server-plain.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:3456/welcome && break; sleep 1; done
+          npm run -s test:e2e
+
+      - name: Tests — company codes on
+        env:
+          PORT: "3457"
+          E2E_BASE: http://localhost:3457
+          ADMIN_PANEL_OPEN: "1"
+          # Test-only values for a throw-away database; not the real site's secrets.
+          LICENSE_ADMIN_PASSWORD: owner-test-pass
+          # The tests give each file its own visitor address (x-forwarded-for), as a proxy would.
+          TRUST_FORWARDED_FOR: "1"
+          AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+          PGLITE_DATA_DIR: ${{ runner.temp }}/pglite-codes
+          # The test database is on this machine (localhost), which the server refuses otherwise.
+          LAB_DB_ALLOW_PRIVATE: "1"
+        run: |
+          npm start > server-codes.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:3457/welcome && break; sleep 1; done
+          npm run -s test:e2e:codes
+
+      # The stations' direct sync with a company database (an optional build): built and tested apart.
+      - name: Tests — station sync build
+        env:
+          PORT: "3458"
+          E2E_BASE: http://localhost:3458
+          ADMIN_PANEL_OPEN: "1"
+          E2E_STATION_SYNC: "1"
+          NEXT_PUBLIC_STATION_SYNC: "1"
+          LICENSE_ADMIN_PASSWORD: owner-test-pass
+          TRUST_FORWARDED_FOR: "1"
+          AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+          PGLITE_DATA_DIR: ${{ runner.temp }}/pglite-sync
+          LAB_DB_ALLOW_PRIVATE: "1"
+        run: |
+          kill $(lsof -t -i:3456 -i:3457) 2>/dev/null || true
+          npm run build
+          npm start > server-sync.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:3458/welcome && break; sleep 1; done
+          node tests/e2e/codes.sync.cjs
+
+      - name: Server logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-logs
+          path: server-*.log
+          retention-days: 7

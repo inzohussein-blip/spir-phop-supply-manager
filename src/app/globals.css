@@ -1,0 +1,542 @@
+@import "tailwindcss";
+
+/* ── Lab design tokens (medical teal) ──────────────────────────────────────
+   Non-inline @theme so utilities reference the CSS variables, letting a
+   [data-theme="dark"] override re-theme the whole UI at runtime. */
+@theme {
+  --color-brand: #0d9488; /* teal-600 */
+  --color-brand-dark: #0f766e; /* teal-700 */
+  --color-brand-light: #f0fdfa; /* teal-50  */
+  --color-ink: #0f172a; /* slate-900 */
+  --color-muted: #64748b; /* slate-500 */
+  --color-line: #e2e8f0; /* slate-200 */
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc; /* slate-50 */
+  --color-high: #dc2626; /* H flag red */
+  --color-low: #2563eb; /* L flag blue */
+  --color-brand-fg: #ffffff; /* text on brand */
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, "Segoe UI",
+    Tahoma, "Noto Sans Arabic", sans-serif;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* Dark theme — steps chosen against the dark surface, not an automatic flip. */
+:root[data-theme="dark"] {
+  --color-brand: #2dd4bf; /* teal-400 (lifts on dark) */
+  --color-brand-dark: #14b8a6; /* teal-500 */
+  --color-brand-light: #0b3b36; /* deep teal tint */
+  --color-ink: #e2e8f0; /* slate-200 */
+  --color-muted: #94a3b8; /* slate-400 */
+  --color-line: #1e293b; /* slate-800 */
+  --color-surface: #111c30; /* elevated slate */
+  --color-canvas: #0b1220; /* near-black navy */
+  --color-high: #f87171; /* red-400 */
+  --color-low: #60a5fa; /* blue-400 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Consistent focus ring + smoother interactions */
+* {
+  outline-color: var(--color-brand);
+}
+a,
+button,
+input,
+select,
+textarea {
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+/* Skeleton shimmer for loading states */
+@keyframes lab-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-line) 60%, transparent) 25%,
+    color-mix(in oklab, var(--color-line) 30%, transparent) 37%,
+    color-mix(in oklab, var(--color-line) 60%, transparent) 63%
+  );
+  background-size: 200% 100%;
+  animation: lab-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* Subtle page-enter animation — opacity only (no transform) so navigating
+ * between data-heavy tables stays smooth and doesn't repaint on every move. */
+@keyframes lab-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+main > * {
+  animation: lab-fade-in 0.15s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  main > * { animation: none; }
+}
+
+/* ── Local stations interactions (every local station, as in spir-lab-manager — the admin panel untouched) ── */
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled),
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a[href] {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.1s ease;
+}
+/* Tactile press feedback */
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active {
+  transform: scale(0.96);
+}
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* Primary buttons lift slightly on hover */
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button.bg-brand:not(:disabled):hover {
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--color-brand) 35%, transparent);
+}
+/* Keyboard focus ring for buttons/links */
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:focus-visible,
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+/* Soft glow around focused fields */
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) input:focus,
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) select:focus,
+:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent);
+}
+/* Dark theme: the brand teal is bright, so text sitting on it goes dark for contrast */
+:root[data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) :is(.bg-brand, .from-brand).text-white {
+  color: #042f2e;
+}
+/* Statistics station — its own accent (indigo) so it reads as a separate app */
+.stats {
+  --color-brand: #4f46e5;
+  --color-brand-dark: #4338ca;
+  --color-brand-light: #eef2ff;
+}
+:root[data-theme="dark"] .stats {
+  --color-brand: #818cf8;
+  --color-brand-dark: #6366f1;
+  --color-brand-light: #1e1b4b;
+}
+:root[data-theme="dark"] .stats :is(.bg-brand, .from-brand).text-white {
+  color: #1e1b4b;
+}
+/* Devices guide — cyan accent */
+.guide {
+  --color-brand: #0891b2;
+  --color-brand-dark: #0e7490;
+  --color-brand-light: #ecfeff;
+}
+:root[data-theme="dark"] .guide {
+  --color-brand: #22d3ee;
+  --color-brand-dark: #06b6d4;
+  --color-brand-light: #083344;
+}
+:root[data-theme="dark"] .guide :is(.bg-brand, .from-brand).text-white {
+  color: #083344;
+}
+/* Presentation slides stay light (projector friendly) whatever the theme */
+.guide .slide-light,
+:root[data-theme="dark"] .guide .slide-light {
+  --color-brand: #0891b2;
+  --color-brand-dark: #0e7490;
+  --color-brand-light: #ecfeff;
+}
+:root[data-theme="dark"] .guide .slide-light :is(.bg-brand, .from-brand).text-white {
+  color: #fff;
+}
+/* Accounts station — emerald accent */
+.accounts {
+  --color-brand: #059669;
+  --color-brand-dark: #047857;
+  --color-brand-light: #ecfdf5;
+}
+:root[data-theme="dark"] .accounts {
+  --color-brand: #34d399;
+  --color-brand-dark: #10b981;
+  --color-brand-light: #022c22;
+}
+/* Purchasing station — its amber accents, readable in dark mode (screen only: print stays as is) */
+@media screen {
+  :root[data-theme="dark"] .store .bg-amber-100 { background-color: rgb(245 158 11 / 0.18); }
+  :root[data-theme="dark"] .store .bg-amber-50 { background-color: rgb(245 158 11 / 0.1); }
+  :root[data-theme="dark"] .store .text-amber-800 { color: #fcd34d; }
+  :root[data-theme="dark"] .store .text-amber-700 { color: #fbbf24; }
+}
+/* Authorization letters station — rose accent */
+.letters {
+  --color-brand: #e11d48;
+  --color-brand-dark: #be123c;
+  --color-brand-light: #fff1f2;
+}
+:root[data-theme="dark"] .letters {
+  --color-brand: #fb7185;
+  --color-brand-dark: #f43f5e;
+  --color-brand-light: #4c0519;
+}
+/* Staff & shifts station — sky accent */
+.roster {
+  --color-brand: #0284c7;
+  --color-brand-dark: #0369a1;
+  --color-brand-light: #f0f9ff;
+}
+:root[data-theme="dark"] .roster {
+  --color-brand: #38bdf8;
+  --color-brand-dark: #0ea5e9;
+  --color-brand-light: #082f49;
+}
+/* Purchasing — amber accent */
+.store {
+  --color-brand: #d97706;
+  --color-brand-dark: #b45309;
+  --color-brand-light: #fffbeb;
+}
+:root[data-theme="dark"] .store {
+  --color-brand: #fbbf24;
+  --color-brand-dark: #f59e0b;
+  --color-brand-light: #451a03;
+}
+/* Reps station and the reps' window «مندوب» — fuchsia accent */
+:is(.reps, .mandoob) {
+  --color-brand: #c026d3;
+  --color-brand-dark: #a21caf;
+  --color-brand-light: #fdf4ff;
+}
+:root[data-theme="dark"] :is(.reps, .mandoob) {
+  --color-brand: #e879f9;
+  --color-brand-dark: #d946ef;
+  --color-brand-light: #4a044e;
+}
+/* Sync station — violet accent */
+.sync {
+  --color-brand: #7c3aed;
+  --color-brand-dark: #6d28d9;
+  --color-brand-light: #f5f3ff;
+}
+:root[data-theme="dark"] .sync {
+  --color-brand: #a78bfa;
+  --color-brand-dark: #8b5cf6;
+  --color-brand-light: #2e1065;
+}
+/* About the app — purple accent */
+.about {
+  --color-brand: #9333ea;
+  --color-brand-dark: #7e22ce;
+  --color-brand-light: #faf5ff;
+}
+:root[data-theme="dark"] .about {
+  --color-brand: #c084fc;
+  --color-brand-dark: #a855f7;
+  --color-brand-light: #3b0764;
+}
+:root[data-theme="dark"] :is(.accounts, .letters, .roster, .store, .reps, .mandoob, .sync, .about) :is(.bg-brand, .from-brand).text-white {
+  color: #0f172a;
+}
+/* One page-title look in every station: the page's icon in a tile of the station's colour
+   (screen only; the page's own markup and behaviour are unchanged). */
+@media screen {
+  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1:has(> svg:first-child) { gap: 0.75rem; }
+  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child {
+    box-sizing: content-box;
+    width: 22px;
+    height: 22px;
+    padding: 11px;
+    flex-shrink: 0;
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark));
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--color-brand) 70%, transparent);
+  }
+  :root[data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { color: #0f172a; }
+}
+/* Toast slide-in */
+@keyframes station-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.station-toast {
+  animation: station-toast-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active { transform: none; }
+  .station-toast { animation: none; }
+}
+
+/* Print: hide chrome, force the report onto white regardless of theme */
+@media print {
+  /* Drop the browser's default header/footer (URL, date, page number). Every document is drawn as
+     an A4 sheet: A4 unless the page sets its own paper (an invoice's A5 or 80 mm receipt, labels) —
+     otherwise the printer's default (often Letter, shorter than A4) split the sheet onto 2 pages. */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* A document on a page of the panel: the page's padding is not printed, and the sheet stays
+     inside one A4 (794 × 1123 px is a hair over 297 mm, which pushed its footer onto a 2nd page). */
+  main:has(.doc-sheet),
+  main:has(.doc-receipt) {
+    padding: 0 !important;
+  }
+  /* Nothing above the sheet on paper: a page's spacing around it (the sales board's preview, a
+     wrapper's margin) would push its footer onto a second page. */
+  :has(> .doc-sheet), :has(.doc-sheet) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  /* The sheet fills its page, less the printer's safety margin (Settings → «الطباعة في صفحة واحدة»),
+     and is drawn smaller when its content would not fit (--fit, set just before printing). */
+  .doc-sheet {
+    min-height: calc(297mm - var(--print-safe, 1mm)) !important;
+    zoom: var(--fit, 1);
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  /* Ensure brand colours (letterhead bars, watermark) render on paper. */
+  #report-sheet,
+  #report-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Professional data tables (opt-in via .data-table on the scroll wrapper) */
+.data-table {
+  overflow-x: auto;
+}
+.data-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+.data-table tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--color-canvas) 60%, transparent);
+}
+.data-table tbody tr:hover {
+  background: var(--color-brand-light);
+}
+
+/* Result flag chips */
+.flag-H {
+  color: var(--color-high);
+  font-weight: 700;
+}
+.flag-L {
+  color: var(--color-low);
+  font-weight: 700;
+}
+
+/* ── Switches (as in the lab station's settings): a real checkbox drawn as a switch, so it stays a
+   checkbox for the keyboard, screen readers and tests. Every checkbox in a settings page gets it. ── */
+input.switch,
+[data-testid="settings-layout"] input[type="checkbox"]:not(.no-switch) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-muted) 40%, var(--color-line));
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+input.switch::before,
+[data-testid="settings-layout"] input[type="checkbox"]:not(.no-switch)::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: inset-inline-start 0.15s ease;
+}
+input.switch:checked,
+[data-testid="settings-layout"] input[type="checkbox"]:not(.no-switch):checked {
+  background: var(--color-brand);
+}
+input.switch:checked::before,
+[data-testid="settings-layout"] input[type="checkbox"]:not(.no-switch):checked::before {
+  inset-inline-start: 1.375rem;
+}
+input.switch:disabled,
+[data-testid="settings-layout"] input[type="checkbox"]:not(.no-switch):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ════════ The new look's colour (Settings → «المظهر»): green by default, or another accent ════════
+   Every coloured rule of the new look reads these variables, so one choice recolours it all. */
+:root[data-ui="new"] { --ui-a: #14733f; --ui-a-d: #0e5530; --ui-a-x: #0b4527; --ui-a-l: #e6f4ec; --ui-a-2: #3fbf7f; --ui-a-3: #9be3bd; --ui-ad: #4ade80; --ui-ad-d: #22c55e; --ui-ad-l: #12301f; --ui-on: #062613; }
+:root[data-ui="new"][data-accent="blue"] { --ui-a: #1d4ed8; --ui-a-d: #1e3a8a; --ui-a-x: #172f6e; --ui-a-l: #e7eefc; --ui-a-2: #4f7ff0; --ui-a-3: #a9c1fa; --ui-ad: #60a5fa; --ui-ad-d: #3b82f6; --ui-ad-l: #13233f; --ui-on: #071a33; }
+:root[data-ui="new"][data-accent="purple"] { --ui-a: #6d28d9; --ui-a-d: #4c1d95; --ui-a-x: #3b1673; --ui-a-l: #f0e9fd; --ui-a-2: #9a6cf0; --ui-a-3: #cdb6f8; --ui-ad: #a78bfa; --ui-ad-d: #8b5cf6; --ui-ad-l: #251a40; --ui-on: #1a0e33; }
+:root[data-ui="new"][data-accent="teal"] { --ui-a: #0f766e; --ui-a-d: #115e59; --ui-a-x: #0b4a45; --ui-a-l: #e3f5f3; --ui-a-2: #2fb3a6; --ui-a-3: #95ddd5; --ui-ad: #2dd4bf; --ui-ad-d: #14b8a6; --ui-ad-l: #0f2e2b; --ui-on: #062622; }
+:root[data-ui="new"][data-accent="orange"] { --ui-a: #c2410c; --ui-a-d: #9a3412; --ui-a-x: #7a2a0e; --ui-a-l: #fdeee6; --ui-a-2: #ec7a45; --ui-a-3: #f8bf9f; --ui-ad: #fb923c; --ui-ad-d: #f97316; --ui-ad-l: #3a1d0e; --ui-on: #2b1205; }
+:root[data-ui="new"][data-accent="rose"] { --ui-a: #be123c; --ui-a-d: #9f1239; --ui-a-x: #7c0e2c; --ui-a-l: #fde8ed; --ui-a-2: #e9567a; --ui-a-3: #f5a9bb; --ui-ad: #fb7185; --ui-ad-d: #f43f5e; --ui-ad-l: #3b141f; --ui-on: #2b0711; }
+:root[data-ui="new"][data-accent="slate"] { --ui-a: #334155; --ui-a-d: #1e293b; --ui-a-x: #172030; --ui-a-l: #eceff3; --ui-a-2: #64748b; --ui-a-3: #b4bfcc; --ui-ad: #94a3b8; --ui-ad-d: #64748b; --ui-ad-l: #1e2633; --ui-on: #0b1220; }
+/* ════════ The new green look — only with data-ui="new" (chosen on the welcome page) ════════
+   The classic look is the default: none of the rules below apply to it, so it stays exactly as it
+   was. Unlayered CSS beats Tailwind's utilities layer, which lets the new look reshape the pages
+   (soft cards, pill buttons, rounded fields) without touching their markup. */
+/* Colours on screen only: printed documents keep their own. */
+@media screen {
+  :root[data-ui="new"] {
+    --color-brand: var(--ui-a);
+    --color-brand-dark: var(--ui-a-d);
+    --color-brand-light: var(--ui-a-l);
+    --color-ink: #0f1f17;
+    --color-muted: #75857c;
+    --color-line: #e5ebe7;
+    --color-surface: #ffffff;
+    --color-canvas: #f2f5f3;
+    --shadow-card: 0 1px 2px rgba(15, 40, 28, 0.04), 0 6px 20px -8px rgba(15, 40, 28, 0.10);
+    --shadow-pop: 0 18px 44px -12px rgba(15, 40, 28, 0.28);
+  }
+  :root[data-ui="new"][data-theme="dark"] {
+    --color-brand: var(--ui-ad);
+    --color-brand-dark: var(--ui-ad-d);
+    --color-brand-light: var(--ui-ad-l);
+    --color-ink: #e6efe9;
+    --color-muted: #8aa095;
+    --color-line: #1d2c24;
+    --color-surface: #101c16;
+    --color-canvas: #0a120e;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px -8px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 18px 44px -12px rgba(0, 0, 0, 0.7);
+  }
+  /* Every station wears the same green (the classic look gives each its own accent). */
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
+    --color-brand: var(--ui-a);
+    --color-brand-dark: var(--ui-a-d);
+    --color-brand-light: var(--ui-a-l);
+  }
+  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
+    --color-brand: var(--ui-ad);
+    --color-brand-dark: var(--ui-ad-d);
+    --color-brand-light: var(--ui-ad-l);
+  }
+  /* Dark: the green is bright, so text sitting on it goes dark. */
+  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.bg-brand, .from-brand).text-white {
+    color: var(--ui-on);
+  }
+}
+@media screen {
+  /* Soft cards with no border, pill buttons, rounded fields */
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.rounded-2xl, .rounded-xl).border.border-line.bg-surface {
+    border-color: transparent;
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(button, a).bg-brand {
+    border-radius: 9999px;
+    background-image: linear-gradient(to bottom, var(--color-brand), var(--color-brand-dark));
+    box-shadow: 0 8px 18px -10px var(--color-brand);
+  }
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) button.rounded-lg.border {
+    border-radius: 9999px;
+  }
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(input, select, textarea).rounded-lg {
+    border-radius: 0.85rem;
+  }
+  /* Page titles: large and plain; the page icon is hidden (the menu already shows it) */
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { display: none; }
+  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel) main h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; }
+  /* The board's month figures: the first in deep green, the numbers large */
+  :root[data-ui="new"] .ui-kpi { border-color: transparent; border-radius: 1.5rem; box-shadow: var(--shadow-card); padding: 1.25rem; }
+  :root[data-ui="new"] .ui-kpi > div:nth-child(2) { font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; }
+  :root[data-ui="new"] [data-testid="dash-kpis"] > .ui-kpi:first-child { background: linear-gradient(135deg, var(--ui-a), var(--ui-a-x)); color: #fff; }
+  :root[data-ui="new"] [data-testid="dash-kpis"] > .ui-kpi:first-child :is(div, span) { color: #fff; }
+  :root[data-ui="new"] [data-testid="dash-kpis"] > .ui-kpi:first-child [data-testid="kpi-change"] { background: rgb(255 255 255 / 0.18); }
+  /* Welcome page cards */
+  :root[data-ui="new"] .ui-station-card { border-width: 0; border-radius: 1.75rem; box-shadow: var(--shadow-card); }
+  :root[data-ui="new"] .ui-station-card:hover { box-shadow: var(--shadow-pop); }
+  :root[data-ui="new"] .ui-tile { border-radius: 1rem; background-image: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark)); }
+  :root[data-ui="new"] .ui-chip { background: var(--color-brand-light); color: var(--color-brand-dark); }
+  :root[data-ui="new"] .ui-go { border-radius: 9999px; background-color: var(--color-brand); background-image: linear-gradient(to bottom, var(--color-brand), var(--color-brand-dark)); box-shadow: 0 8px 18px -10px var(--color-brand); }
+  :root[data-ui="new"] .group:hover .ui-go { filter: brightness(1.08); }
+  :root[data-ui="new"][data-theme="dark"] :is(.ui-tile, .ui-go) { color: var(--ui-on); }
+  /* The admin panel: floating menu and top bar */
+  :root[data-ui="new"] .ui-panel-side a[aria-current="page"] { position: relative; background: transparent; color: var(--color-ink); font-weight: 700; }
+  :root[data-ui="new"] .ui-panel-side a[aria-current="page"] > svg { color: var(--color-brand); }
+  :root[data-ui="new"] .ui-panel-side a[aria-current="page"]::before { content: ""; position: absolute; inset-block: 0.5rem; inset-inline-start: -0.75rem; width: 4px; border-start-end-radius: 9999px; border-end-end-radius: 9999px; background: var(--color-brand); }
+  :root[data-ui="new"] .ui-panel-side a:not([aria-current="page"]) { color: var(--color-muted); border-radius: 1rem; }
+  :root[data-ui="new"] .ui-panel-side a:not([aria-current="page"]):hover { color: var(--color-ink); }
+}
+@media screen and (min-width: 768px) {
+  :root[data-ui="new"] .ui-panel-side { top: 1rem; margin: 1rem; height: calc(100vh - 2rem); border-width: 0; border-radius: 28px; box-shadow: var(--shadow-card); }
+  :root[data-ui="new"] .ui-panel-top { top: 1rem; margin-top: 1rem; margin-inline-end: 1rem; height: 4rem; border-width: 0; border-radius: 28px; background: var(--color-surface); box-shadow: var(--shadow-card); }
+}
+/* The sales station's own menu, reshaped like the others in the new look */
+@media screen {
+  :root[data-ui="new"] .ui-side { border-width: 0; padding: 0.5rem; }
+  :root[data-ui="new"] .ui-side-title > span { display: none; }
+  :root[data-ui="new"] .ui-side-hint, :root[data-ui="new"] .ui-side-chev { display: none; }
+  :root[data-ui="new"] .ui-side-link { border-radius: 1rem; color: var(--color-muted); padding-block: 0.35rem; }
+  :root[data-ui="new"] .ui-side-link:hover { color: var(--color-ink); }
+  :root[data-ui="new"] .ui-side-link[aria-current="page"] { background: transparent; box-shadow: none; color: var(--color-ink); font-weight: 700; }
+  :root[data-ui="new"] .ui-side-link > span.absolute { inset-inline-start: -1rem; }
+  :root[data-ui="new"] .ui-side-tile { width: 1.5rem; height: 1.5rem; background: transparent; box-shadow: none; color: inherit; --tw-ring-shadow: 0 0 #0000; }
+  :root[data-ui="new"] .ui-side-link[aria-current="page"] .ui-side-tile { color: var(--color-brand); background: transparent; }
+  :root[data-ui="new"] .ui-side-link:hover .ui-side-tile { background: transparent; }
+}
+@media screen and (min-width: 768px) {
+  :root[data-ui="new"] .ui-side { top: 1rem; margin: 1rem; height: calc(100vh - 2rem); width: 16rem; border-radius: 28px; box-shadow: var(--shadow-card); }
+}
+/* The purchasing station's amber accents become the green (warning tints stay as they are) */
+@media screen {
+  :root[data-ui="new"] .store :is(button, a):is(.bg-amber-600, .bg-amber-500) { background-color: var(--color-brand); background-image: linear-gradient(to bottom, var(--color-brand), var(--color-brand-dark)); border-radius: 9999px; box-shadow: 0 8px 18px -10px var(--color-brand); }
+  :root[data-ui="new"] .store :is(.text-amber-700, .text-amber-600):not(:is(.bg-amber-50, .bg-amber-100) *, .bg-amber-50, .bg-amber-100) { color: var(--color-brand-dark); }
+  :root[data-ui="new"] .store :is(.border-amber-600, .border-amber-400) { border-color: var(--color-brand); }
+  :root[data-ui="new"][data-theme="dark"] .store :is(button, a):is(.bg-amber-600, .bg-amber-500) { color: var(--ui-on); }
+}
+/* Toasts: a small dark pill at the bottom, as in the reference («"…" added to projects») */
+@media screen {
+  :root[data-ui="new"] .station-toast { border-color: transparent; border-radius: 9999px; background: #0e2a1b; color: #fff; padding-inline: 1.1rem; box-shadow: 0 14px 30px -12px rgba(6, 38, 19, 0.6); }
+  :root[data-ui="new"] .station-toast > svg { color: var(--ui-ad); }
+  :root[data-ui="new"] .station-toast.text-amber-700 > svg { color: #fbbf24; }
+  :root[data-ui="new"] [data-sonner-toast][data-type="success"], :root[data-ui="new"] [data-sonner-toast][data-type="info"], :root[data-ui="new"] [data-sonner-toast]:not([data-type]) {
+    --normal-bg: #0e2a1b; --normal-text: #fff; --normal-border: transparent; --success-bg: #0e2a1b; --success-text: #fff; --success-border: transparent;
+    border-radius: 9999px !important; background: #0e2a1b !important; color: #fff !important; border-color: transparent !important;
+  }
+}
+/* Each look shows only its own markup */
+:root[data-ui="new"] .ui-only-classic { display: none !important; }
+:root:not([data-ui="new"]) .ui-only-new { display: none !important; }
