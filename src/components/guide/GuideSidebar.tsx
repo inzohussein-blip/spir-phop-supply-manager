@@ -30,6 +30,6 @@ const badges = (): SideBadges => {
 };
 
 export function GuideSidebar() {
-  return <AppSidebar appName="الأقسام والصيانة" appTag="الدليل · الصيانة · الأعطال" icon={Cpu} sections={SECTIONS} getBadges={badges}
+  return <AppSidebar appName="دليل المنتجات" appTag="الدليل · الصيانة · الأعطال" icon={Cpu} sections={SECTIONS} getBadges={badges}
     footerNote="منتجات كل قسم تُقرأ من محطة البيع على هذا الجهاز بأسعارها ورصيدها." />;
 }

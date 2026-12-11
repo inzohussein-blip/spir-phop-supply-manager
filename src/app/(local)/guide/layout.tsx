@@ -9,14 +9,14 @@ import { LocalThemeApplier } from "@/components/local/LocalTheme";
 import { THEME_KEYS, themeScript } from "@/lib/local/theme";
 import { GuideSidebar } from "@/components/guide/GuideSidebar";
 
-export const metadata = { title: "الأقسام والصيانة" };
+export const metadata = { title: "دليل المنتجات" };
 
 export default function GuideLayout({ children }: { children: ReactNode }) {
   return (
     <div className="guide min-h-screen md:flex">
       <script dangerouslySetInnerHTML={{ __html: ACTIVATION_SCRIPT }} />
       <ActivationGate module="guide" paths={[["/guide/service", "station"]]} />
-      <PinGate station="guide" title="الأقسام والصيانة" paths={[["/guide/service", "station", "محطة البيع"]]} />
+      <PinGate station="guide" title="دليل المنتجات" paths={[["/guide/service", "station", "محطة البيع"]]} />
       <script dangerouslySetInnerHTML={{ __html: themeScript(THEME_KEYS.guide) }} />
       <LocalThemeApplier storageKey={THEME_KEYS.guide} />
       <LocalDataGate>

@@ -103,7 +103,7 @@ export function CompanyCards({ s, onChanged }: { s: AppSettings; onChanged: () =
         <F label="اسم الشركة"><input {...text("companyName")} maxLength={120} className={inp} data-testid="set-company" /></F>
         <div className="grid gap-3 2xl:grid-cols-2">
           <F label="الاسم بالإنكليزية"><input {...text("companyNameEn")} dir="ltr" className={`text-left ${inp}`} /></F>
-          <F label="سطر تحت الاسم (النشاط)"><input {...text("tagline")} placeholder="تجهيز الزبائن بالأقسام والمنتجات" className={inp} /></F>
+          <F label="سطر تحت الاسم (النشاط)"><input {...text("tagline")} placeholder="عناية بالبشرة، مكياج، ملابس — توصيل لكل المحافظات" className={inp} /></F>
         </div>
         <ImageChoice kind="logo" label="شعار الشركة" hint="PNG أو JPG — يُصغَّر تلقائياً ويبقى على هذا الجهاز (ويُزامَن مع حواسيب الشركة)." value={v.logo} onSaved={(x) => { setV((c) => ({ ...c, logo: x })); onChanged(); }} />
       </SettingCard>
@@ -163,7 +163,7 @@ export function LetterheadCards({ s, onChanged }: { s: AppSettings; onChanged: (
         <Toggle checked={v.showNotes} onChange={(x) => save({ showNotes: x })} label="ملاحظات المنتجات" desc="عمود لملاحظة كل منتج إن كُتبت." />
       </SettingCard>
 
-      <SettingCard title="التوقيع والختم" icon={<PenLine />} desc="أسفل الفاتورة وعرض السعر وكتاب التخويل." testid="letterhead-signature">
+      <SettingCard title="التوقيع والختم" icon={<PenLine />} desc="أسفل الفاتورة وعرض السعر." testid="letterhead-signature">
         <Toggle checked={v.showSignature} onChange={(x) => save({ showSignature: x })} label="التوقيع" desc="صورة التوقيع واسم الموقّع وصفته." />
         {v.showSignature && (
           <SubOptions>

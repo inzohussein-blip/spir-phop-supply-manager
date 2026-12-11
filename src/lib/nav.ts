@@ -6,7 +6,6 @@ import {
   Boxes,
   Cpu,
   FileBarChart,
-  FileSignature,
   UsersRound,
   Settings,
   ShieldCheck,
@@ -65,7 +64,7 @@ const SALES = ["admin", "sales"] as Role[];
 const FIN = ["admin", "accountant"] as Role[];
 
 // Grouped like the local stations (محطة البيع، الحسابات والإحصائيات، المشتريات والمخزن،
-// الأقسام والصيانة، المندوب), so a company moving to the full panel finds everything where it was.
+// دليل المنتجات، المندوب), so a company moving to the full panel finds everything where it was.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "محطة البيع",
@@ -75,7 +74,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/quotes", label: "عروض الأسعار", icon: FileText, roles: SALES },
       { href: "/returns", label: "المرتجعات", icon: Undo2 },
       { href: "/trash", label: "سلة المحذوفات", icon: Trash2, roles: ["admin"] },
-      { href: "/authorizations", label: "كتب التخويل", icon: FileSignature, roles: SALES },
       { href: "/labs", label: "الزبائن", icon: Building2 },
       { href: "/debts", label: "الديون والتحصيل", icon: Wallet },
       { href: "/deliveries", label: "مكتب التوصيل", icon: PackageOpen, roles: SALES },
@@ -112,7 +110,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "الأقسام والصيانة",
+    label: "دليل المنتجات",
     items: [
       { href: "/devices", label: "الأقسام", icon: Cpu, roles: SALES },
       { href: "/service", label: "الصيانة والأعطال", icon: Wrench, roles: SALES },

@@ -33,6 +33,7 @@ const ALL_ROUTES = [
   "/station", "/station/sales", "/station/labs", "/station/trash", "/station/items", "/station/devices", "/station/settings",
   "/station/receive", "/station/quotes", "/station/debts", "/station/receipts", "/station/returns", "/station/pricing", 
   "/station/invoice/_", "/station/page/_", "/station/quote/_", "/station/statement/_", "/station/receipt/_",
+  "/orders", "/orders/new", "/orders/view", "/orders/buy", "/orders/delivery", "/orders/calculator", "/orders/platforms", "/orders/shop", "/orders/report", "/orders/settings",
   "/accounts", "/accounts/dashboard", "/accounts/analytics", "/accounts/tasks", "/accounts/reports", "/accounts/stock", "/accounts/report", "/accounts/analysis", "/accounts/stats", "/accounts/labs", "/accounts/forecast", "/accounts/settings",
   "/guide", "/guide/service", "/guide/edit", "/guide/manual", "/guide/media", "/guide/settings", "/guide/device/_",
   "/store", "/store/inventory", "/store/stocktake", "/store/reorder", "/store/lots", "/store/report", "/store/settings", "/store/suppliers",

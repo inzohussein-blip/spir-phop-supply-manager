@@ -58,7 +58,7 @@ export default async function SettingsPage() {
         </Card>
         <Card>
           <div className="mb-2 font-semibold">حول التطبيق</div>
-          <Row label="الاسم" value="Spir Supply Manager" />
+          <Row label="الاسم" value="Spir Shop Manager" />
           <Row label="الواجهة" value="عربي RTL · فاتح/داكن" />
           <Row label="واتساب" value="مشاركة ملف PDF / روابط wa.me" />
         </Card>

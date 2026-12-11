@@ -295,7 +295,7 @@ export async function confirmPayment(e: RepEvent): Promise<{ ok: boolean; error?
   const s = await call("event", { id: e.id, status: "confirmed", ref });
   return s.ok ? { ok: true, ref } : { ok: false, error: String(s.error ?? "db") };
 }
-/** A fault the rep reported: confirmed, it opens a ticket at «الأجهزة والصيانة». */
+/** A fault the rep reported: confirmed, it opens a ticket at «دليل المنتجات». */
 export async function confirmTicket(e: RepEvent): Promise<{ ok: boolean; error?: string; ref?: string }> {
   if (e.kind !== "ticket" || !e.data.unitId) return { ok: false, error: "bad_request" };
   const r = await openTicket({ unit_id: e.data.unitId, problem: `${e.data.problem ?? ""} (بلاغ المندوب ${e.rep_name})`, urgent: e.data.urgent === true });

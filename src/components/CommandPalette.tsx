@@ -14,7 +14,6 @@ const ACTIONS: Cmd[] = [
   { label: "بيع جديد", href: "/pos", hint: "إجراء" },
   { label: "إضافة زبون", href: "/labs", hint: "إجراء" },
   { label: "إدخال منتج للمخزن", href: "/inventory", hint: "إجراء" },
-  { label: "كتاب تخويل جديد", href: "/authorizations/new", hint: "إجراء" },
   { label: "أمر شراء جديد", href: "/purchase-orders/new", hint: "إجراء" },
   { label: "أمر شراء من اقتراح الشراء", href: "/purchase-orders/new?from=reorder", hint: "إجراء" },
   { label: "استلام من مورّد", href: "/receiving", hint: "إجراء" },

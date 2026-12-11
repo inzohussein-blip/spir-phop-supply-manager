@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const STATIONS: ShellLink[] = [
   { href: "/station", label: "محطة البيع", icon: Store },
   { href: "/accounts", label: "الحسابات والإحصائيات", icon: FileBarChart },
-  { href: "/guide", label: "الأجهزة والصيانة", icon: Cpu },
+  { href: "/guide", label: "دليل المنتجات", icon: Cpu },
   { href: "/store", label: "المشتريات والمخزن", icon: ShoppingCart },
   { href: "/roster", label: "الكادر والدوام", icon: Users },
   { href: "/reps", label: "محطة المندوب", icon: Smartphone },

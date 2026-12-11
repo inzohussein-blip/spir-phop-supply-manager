@@ -2,7 +2,7 @@
   "name": "spir-supply-manager",
   "version": "0.1.0",
   "private": true,
-  "description": "Sales & supply management for laboratory suppliers: welcome portal with offline local stations (sales, accounts, statistics, authorization letters, purchasing, staff) activated by company codes, plus the full admin panel. Next.js 16 + Postgres (PGlite/Supabase).",
+  "description": "Warehouse and order management for online sellers (skincare, makeup, clothes, tools): offline local stations (sales, online orders from stock / online suppliers such as Amazon and SHEIN / cart links, delivery and cash collection, accounts, product guide, purchasing, staff) activated by company codes, a public customer order page, plus the full admin panel. Next.js 16 + Postgres (PGlite/Supabase).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

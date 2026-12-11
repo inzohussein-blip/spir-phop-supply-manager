@@ -27,7 +27,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await kvPut(p, 'station.units.v1', [{ ...unit, installed_on: ymdAgo(213) }]);
   await kvPut(p, 'station.visits.v1', (await kv(p, 'station.visits.v1')).map((v) => ({ ...v, date: ymdAgo(213) })));
   await p.goto(B + '/guide/service'); await p.waitForSelector('[data-testid="units-list"]');
-  ok((await p.locator('aside a[href="/guide/service"]').innerText()).includes('1'), 'the side menu (in «الأجهزة والصيانة») counts the maintenance due');
+  ok((await p.locator('aside a[href="/guide/service"]').innerText()).includes('1'), 'the side menu (in «دليل المنتجات») counts the maintenance due');
   await p.click('[data-testid="service-tab-due"]');
   ok((await p.getByTestId('service-due').innerText()).includes('متأخرة'), 'the maintenance is listed as late');
   await p.click('[data-testid="service-done"]'); await p.waitForTimeout(400);

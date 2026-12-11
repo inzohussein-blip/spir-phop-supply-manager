@@ -4,12 +4,12 @@ import { InstallApp } from "@/components/local/InstallApp";
 import { adminPanelOpen } from "@/lib/adminPanel";
 import { ActivationGate } from "@/components/local/ActivationGate";
 import { ACTIVATION_SCRIPT } from "@/lib/local/activation";
-import { Store, FileBarChart, Cpu, ShoppingCart, Users, ArrowLeft, Phone, RefreshCw, Smartphone, Info, Gauge } from "lucide-react";
+import { Store, FileBarChart, Cpu, ShoppingCart, ShoppingBag, Users, ArrowLeft, Phone, RefreshCw, Smartphone, Info, Gauge } from "lucide-react";
 import { WelcomeFooter } from "@/components/local/WelcomeFooter";
 import { LicensedLink, AdminPanelCard } from "@/components/local/WelcomeLicense";
 import { WelcomeAccount } from "@/components/local/WelcomeAccount";
 
-export const metadata = { title: "Spir Supply Manager — اختيار النسخة" };
+export const metadata = { title: "Spir Shop Manager — اختيار النسخة" };
 // A static page: the admin panel's switch (lib/adminPanel: «قريباً» unless ADMIN_PANEL_OPEN=1) is read when the site is built.
 
 export default function WelcomePage() {
@@ -27,16 +27,16 @@ export default function WelcomePage() {
         <div className="ui-only-new mb-10 flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app-logo.png" alt="" className="size-20 object-contain" />
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-brand-dark">إدارة مبيعات وتجهيز الزبائن</h1>
-          <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Supply Manager</div>
-          <p className="mt-4 max-w-xl text-sm text-muted">كل ما تشحنه شركتك في مكان واحد هادئ: لوحة الإدارة الكاملة على الإنترنت، والمحطات تعمل محلياً بدون إنترنت.</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-brand-dark">مستودع البيع أونلاين</h1>
+          <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Shop Manager</div>
+          <p className="mt-4 max-w-xl text-sm text-muted">مستودعك وطلبات زبائنك في مكان واحد: البيع من المخزن، والطلب من أمازون وشي إن وعلي بابا والمواقع الكورية، وسلة الزبون برابط — حتى التوصيل والتحصيل.</p>
         </div>
         {/* Header */}
         <div className="ui-only-classic mb-10 flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app-logo.png" alt="" className="size-24 object-contain" />
-          <h1 className="mt-3 text-3xl font-extrabold" style={{ color: "#1d4ed8" }}>إدارة مبيعات وتجهيز الزبائن</h1>
-          <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Supply Manager</div>
+          <h1 className="mt-3 text-3xl font-extrabold" style={{ color: "#e11d48" }}>مستودع البيع أونلاين</h1>
+          <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Shop Manager</div>
           <p className="mt-4 max-w-xl text-sm text-muted">اختر النسخة التي تريد الدخول إليها: لوحة الإدارة الكاملة على الإنترنت بعدة مستخدمين، والمحطات تعمل محلياً بدون إنترنت.</p>
         </div>
 
@@ -50,7 +50,7 @@ export default function WelcomePage() {
               <span className="grid size-14 place-items-center rounded-2xl bg-white/15"><Gauge className="size-7" /></span>
               <div className="min-w-0 flex-1">
                 <div className="text-2xl font-extrabold">لوحة التحكم</div>
-                <p className="mt-1 text-sm text-white/80">الشهر والأسبوع والتذكير والتحصيل، والتحليلات، ولوحة المهام للطلبات وبلاغات الصيانة — من بيانات المحطات على هذا الجهاز.</p>
+                <p className="mt-1 text-sm text-white/80">الشهر والأسبوع والتذكير والتحصيل، والتحليلات، ولوحة المهام للطلبات — من بيانات المحطات على هذا الجهاز.</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ui-a-d,#0e5530)] group-hover:brightness-95">الدخول <ArrowLeft className="size-4" /></span>
             </div>
@@ -65,8 +65,21 @@ export default function WelcomePage() {
               <Store className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">محطة البيع</div>
-            <p className="mt-1 flex-1 text-sm text-muted">البيع المباشر للزبائن مع المنتجات المجانية (Free)، قائمة الزبائن، الإدخال المخزني والأسعار لكل جهاز، وتخصيص شكل الفاتورة، وكتب التخويل لنقل المنتجات — تعمل محلياً بدون إنترنت.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">البيع المباشر للزبائن مع الهدايا المجانية (Free)، قائمة الزبائن، المنتجات والأسعار لكل قسم، الديون والتحصيل، وتخصيص شكل الفاتورة — تعمل محلياً بدون إنترنت.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-brand-dark">
+              الدخول <ArrowLeft className="size-4" />
+            </span>
+          </LicensedLink>
+
+          {/* Online orders: from the stock, from online suppliers, or a cart by link */}
+          <LicensedLink module="orders" href="/orders" className="ui-station-card group flex flex-col rounded-2xl border-2 border-rose-300 bg-surface p-6 shadow-[var(--shadow-card)] transition-colors hover:border-rose-500">
+            <span className="ui-chip absolute -mt-9 ms-auto inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">جديدة</span>
+            <span className="ui-tile grid size-12 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-sm">
+              <ShoppingBag className="size-6" />
+            </span>
+            <div className="mt-4 text-lg font-bold">الطلبات أونلاين</div>
+            <p className="mt-1 flex-1 text-sm text-muted">طلبات الزبائن من المخزن، أو من المورّدين (أمازون، شي إن، علي بابا، أوليف يونغ…)، أو سلة برابط: التسعير بالدينار من سعر الصرف، مراحل الطلب والشحن، التوصيل والتحصيل، وصفحة طلب لزبائنك.</p>
+            <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-rose-700">
               الدخول <ArrowLeft className="size-4" />
             </span>
           </LicensedLink>
@@ -78,7 +91,7 @@ export default function WelcomePage() {
               <FileBarChart className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">الحسابات والإحصائيات</div>
-            <p className="mt-1 flex-1 text-sm text-muted">لوحة عامة لليوم والشهر وتنبيهات كل المحطات، كشف الحسابات والأرباح مع PDF وواتساب، التقارير المتقدمة مع Excel، ورسوم القطع والأرباح لكل جهاز وزبون.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">لوحة عامة لليوم والشهر وتنبيهات كل المحطات، كشف الحسابات والأرباح مع PDF وواتساب، التقارير المتقدمة مع Excel، ورسوم القطع والأرباح لكل قسم وزبون.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-emerald-700">
               الدخول <ArrowLeft className="size-4" />
             </span>
@@ -90,8 +103,8 @@ export default function WelcomePage() {
             <span className="ui-tile grid size-12 place-items-center rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-700 text-white shadow-sm">
               <Cpu className="size-6" />
             </span>
-            <div className="mt-4 text-lg font-bold">الأجهزة والصيانة</div>
-            <p className="mt-1 flex-1 text-sm text-muted">دليل لكل جهاز (منتجاته وأسعارها، طريقة استعماله، فحوصه) مع الصور والطباعة، والأجهزة المنصوبة عند الزبائن: ضمانها وصيانتها الدورية وبلاغات أعطالها.</p>
+            <div className="mt-4 text-lg font-bold">دليل المنتجات</div>
+            <p className="mt-1 flex-1 text-sm text-muted">بطاقة لكل قسم ومنتجاته (العناية بالبشرة، المكياج، الملابس، الأدوات): طريقة الاستعمال ونوع البشرة والمكونات والصور، مع الطباعة ووضع العرض.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-cyan-700">
               الدخول <ArrowLeft className="size-4" />
             </span>
@@ -104,7 +117,7 @@ export default function WelcomePage() {
               <ShoppingCart className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">المشتريات والمخزن</div>
-            <p className="mt-1 flex-1 text-sm text-muted">المشتريات من الموردين ومتابعة المصروف، والمخزن المشترك مع محطة البيع: الكميات والدفعات والصلاحية، الجرد، واقتراح الشراء.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">المشتريات من الموردين والجملة ومتابعة المصروف، والمخزن المشترك مع محطة البيع: الكميات والدفعات والصلاحية، الجرد، واقتراح الشراء.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-amber-700">
               الدخول <ArrowLeft className="size-4" />
             </span>

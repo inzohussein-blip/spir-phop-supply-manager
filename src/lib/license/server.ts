@@ -106,7 +106,7 @@ export interface LicenseRow {
  *  apply each op once (by id); the PIN itself is never stored, only its hash. */
 export interface PinOp { id: string; hash: string | null; scope: PinStation | "all"; at: number }
 /** The stations a PIN can guard (lib/local/pin PinStation): the local stations, sync and about. */
-export const PIN_STATIONS = ["station", "accounts", "guide", "purchasing", "roster", "reps", "sync", "about"] as const;
+export const PIN_STATIONS = ["station", "orders", "accounts", "guide", "purchasing", "roster", "reps", "sync", "about"] as const;
 export type PinStation = (typeof PIN_STATIONS)[number];
 export interface PinEntry { hash: string; label: string }
 /** The owner's «رموز الدخول» for a code: the feature hidden or shown, and per station its PINs

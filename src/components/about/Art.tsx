@@ -80,7 +80,7 @@ function FileIcon({ x, y, color, label }: { x: number; y: number; color: string;
 }
 
 function Hub() {
-  const nodes: [string, string][] = [["البيع", C.station], ["المشتريات", C.store], ["الحسابات", C.accounts], ["الإحصائيات", C.stats], ["التخويل", C.letters], ["الدليل", C.guide], ["الكادر", C.roster], ["المندوب", C.reps]];
+  const nodes: [string, string][] = [["البيع", C.station], ["المشتريات", C.store], ["الحسابات", C.accounts], ["الإحصائيات", C.stats], ["الطلبات", C.letters], ["الدليل", C.guide], ["الكادر", C.roster], ["المندوب", C.reps]];
   const cx = 200, cy = 124, r = 92;
   const pos = nodes.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / nodes.length; return [cx + Math.cos(a) * r * 1.5, cy + Math.sin(a) * r] as const; });
   const links: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 7], [1, 5]];
@@ -221,22 +221,22 @@ function StoreArt() {
   );
 }
 
-function LettersArt() {
+function OrdersArt() {
   return (
     <svg viewBox="0 0 400 180">
       <rect x={220} y={14} width={150} height={156} rx={4} fill="#fff" stroke={LINE} strokeWidth={1.5} />
       <rect x={230} y={24} width={130} height={18} rx={3} fill={C.letters} opacity={0.85} />
-      <T x={295} y={34} size={9} fill="#fff">كتاب تخويل</T>
+      <T x={295} y={34} size={9} fill="#fff">طلب أونلاين</T>
       {[0, 1, 2].map((i) => <rect key={i} x={250} y={52 + i * 10} width={100 - i * 18} height={5} rx={2} fill="#cbd5e1" />)}
       {[0, 1, 2, 3].map((i) => <rect key={i} x={230} y={88 + i * 12} width={130} height={10} rx={2} fill={i === 0 ? "#ffe4e6" : i % 2 ? "#f8fafc" : "#fff"} stroke="#e2e8f0" />)}
       <rect x={234} y={142} width={20} height={20} fill="#0f172a" opacity={0.85} />
       <circle cx={340} cy={152} r={12} fill="none" stroke={C.letters} strokeWidth={1.5} opacity={0.7} />
       {/* the route */}
       <circle cx={160} cy={60} r={9} fill={C.letters} />
-      <T x={160} y={84} size={10}>بغداد</T>
+      <T x={160} y={84} size={10}>المخزن</T>
       <path d="M152,66 C110,96 110,110 60,130" stroke={C.letters} strokeWidth={2.5} fill="none" strokeDasharray="6 5" />
       <circle cx={56} cy={132} r={9} fill={C.letters} />
-      <T x={56} y={156} size={10}>النجف</T>
+      <T x={56} y={156} size={10}>الزبون</T>
       <g transform="translate(96 92)">
         <rect x={-18} y={-10} width={30} height={16} rx={3} fill={C.letters} />
         <rect x={12} y={-5} width={10} height={11} rx={2} fill={C.letters} opacity={0.8} />
@@ -417,7 +417,7 @@ function AccountsArt() {
 }
 
 const ARTS: Record<ArtName, () => React.JSX.Element> = {
-  hub: Hub, flow: Flow, station: StationArt, report: ReportArt, store: StoreArt, letters: LettersArt, guide: GuideArt, reps: RepsArt,
+  hub: Hub, flow: Flow, station: StationArt, report: ReportArt, store: StoreArt, orders: OrdersArt, guide: GuideArt, reps: RepsArt,
   roster: RosterArt, sync: SyncArt, offline: OfflineArt, backup: BackupArt, activation: ActivationArt, admin: AdminArt, accounts: AccountsArt,
 };
 

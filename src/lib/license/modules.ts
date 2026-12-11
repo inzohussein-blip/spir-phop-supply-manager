@@ -3,7 +3,7 @@ export const LICENSE_MODULES = [
   { id: "station", label: "محطة البيع", path: "/station" },
   { id: "orders", label: "الطلبات أونلاين", path: "/orders" },
   { id: "accounts", label: "الحسابات والإحصائيات", path: "/accounts" },
-  { id: "guide", label: "الأجهزة والصيانة", path: "/guide" },
+  { id: "guide", label: "دليل المنتجات", path: "/guide" },
   { id: "purchasing", label: "المشتريات والمخزن", path: "/store" },
   { id: "roster", label: "محطة الكادر والدوام", path: "/roster" },
   { id: "admin", label: "لوحة الإدارة الكاملة", path: "/" },

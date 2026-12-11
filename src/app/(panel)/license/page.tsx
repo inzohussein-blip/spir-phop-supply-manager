@@ -1548,7 +1548,7 @@ function AdminDbModal({ row, rows, provider: initial, needsOwn, onClose, onSaved
       <div role="dialog" aria-label="قاعدة لوحة الإدارة" data-testid="admin-db-modal" onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)]">
         <h2 className="flex items-center gap-2 text-lg font-bold"><HardDrive className="size-5 text-brand" /> قاعدة بيانات الشركة — {row.lab_name}</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          تعمل لوحة الإدارة الكاملة لهذه الشركة على قاعدة PostgreSQL خاصة بها: الزبائن والمخزن والمبيعات وكتب التخويل والمستخدمون.
+          تعمل لوحة الإدارة الكاملة لهذه الشركة على قاعدة PostgreSQL خاصة بها: الزبائن والمخزن والمبيعات والطلبات والمستخدمون.
           تُنشأ الجداول تلقائياً عند أول اتصال. يُحفظ الرابط مشفّراً بـ AUTH_SECRET ولا يُعرض مرة أخرى.
         </p>
         <div className="mt-3 rounded-lg bg-canvas px-3 py-2 text-xs">
@@ -1584,7 +1584,7 @@ function AdminDbModal({ row, rows, provider: initial, needsOwn, onClose, onSaved
         <label data-testid="copy-site" className="mt-2 flex items-start gap-2 rounded-lg border border-line p-3 text-xs">
           <input type="checkbox" checked={copy} onChange={(e) => setCopy(e.target.checked)} aria-label="نسخ بيانات قاعدة الموقع" className="mt-0.5" />
           <span>
-            <b className="text-sm">انسخ بيانات لوحتها الحالية إليها</b> — من {row.admin_db ? <>قاعدتها الحالية (<span dir="ltr">{row.admin_db.host}</span>)</> : "قسمها في قاعدة الموقع"}: الزبائن والمخزن والمبيعات وكتب التخويل والمستخدمون، لتكمل الشركة من حيث توقّف. السجلات الموجودة في القاعدة الجديدة لا تتغيّر.
+            <b className="text-sm">انسخ بيانات لوحتها الحالية إليها</b> — من {row.admin_db ? <>قاعدتها الحالية (<span dir="ltr">{row.admin_db.host}</span>)</> : "قسمها في قاعدة الموقع"}: الزبائن والمخزن والمبيعات والطلبات والمستخدمون، لتكمل الشركة من حيث توقّف. السجلات الموجودة في القاعدة الجديدة لا تتغيّر.
           </span>
         </label>
         <div className={`mt-2 rounded-lg border p-3 ${needsAdmin ? "border-amber-300 bg-amber-50/50" : "border-line"}`}>

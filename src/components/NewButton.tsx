@@ -8,7 +8,6 @@ const ITEMS = [
   { label: "بيع جديد", href: "/pos" },
   { label: "زبون", href: "/labs" },
   { label: "منتج للمخزن", href: "/inventory" },
-  { label: "كتاب تخويل", href: "/authorizations/new" },
 ];
 
 export function NewButton() {

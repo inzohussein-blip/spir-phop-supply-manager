@@ -66,7 +66,7 @@ export const DEFAULT_LETTER_BODY =
 export const DEFAULT_SETTINGS: AppSettings = {
   companyName: "شركة سبير للتجهيزات التجميلية",
   companyNameEn: "Spir Laboratory Supplies",
-  tagline: "تجهيز الزبائن بالأقسام والمنتجات",
+  tagline: "عناية بالبشرة، مكياج، ملابس — توصيل لكل المحافظات",
   address: "",
   phone: "",
   email: "",

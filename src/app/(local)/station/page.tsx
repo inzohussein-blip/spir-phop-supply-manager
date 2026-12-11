@@ -123,7 +123,7 @@ function OrderBoard() {
     const lid = searchParams.get("lab");
     const l = lid ? allLabs.find((x) => x.id === lid) : undefined;
     if (l) { setLab(l.name); setPhone(l.phone ?? ""); setCity(l.city ?? ""); }
-    // From a device's page in «الأقسام والصيانة» («بيع منتجات هذا الجهاز»): its materials shown.
+    // From a device's page in «دليل المنتجات» («بيع منتجات هذا الجهاز»): its materials shown.
     const dev = searchParams.get("device");
     if (dev) setQ(dev.slice(0, 120));
   }, [searchParams]);

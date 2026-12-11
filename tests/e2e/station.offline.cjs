@@ -43,7 +43,7 @@ const fs = require('node:fs');
   ok((await p.locator('#doc-sheet').innerText()).includes('زبون بدون إنترنت'), 'offline: the invoice opens');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /تنزيل PDF/ }).click()]);
   ok(fs.readFileSync(await dl.path()).subarray(0, 5).toString('latin1') === '%PDF-', 'offline: the invoice becomes a PDF');
-  for (const path of ['/accounts', '/accounts/stats', '/station/letters/new']) {
+  for (const path of ['/accounts', '/accounts/stats', '/orders/new']) {
     const opened = await p.goto(B + path).then(() => p.waitForSelector('main h1', { timeout: 20000 })).then(() => true, () => false);
     ok(opened, `offline: ${path} opens`);
   }

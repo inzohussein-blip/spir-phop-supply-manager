@@ -81,7 +81,7 @@ export function BackupWindow() {
     <div className="grid max-w-5xl gap-4 lg:grid-cols-2" data-testid="auto-backup">
       <div className={box}>
         <div className="mb-1 flex items-center gap-2 text-sm font-semibold"><DatabaseBackup className="size-4" /> نسخة كاملة الآن</div>
-        <p className="mb-3 text-xs leading-6 text-muted">ملف واحد فيه كل المحطات على هذا الجهاز: البيع، الحسابات، كتب التخويل، الدليل وصوره، المشتريات، الكادر، المندوبون. احفظه في فلاش أو بريدك أو حاسوب آخر.</p>
+        <p className="mb-3 text-xs leading-6 text-muted">ملف واحد فيه كل المحطات على هذا الجهاز: البيع، الحسابات، الطلبات أونلاين، الدليل وصوره، المشتريات، الكادر، المندوبون. احفظه في فلاش أو بريدك أو حاسوب آخر.</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={exportFile} data-testid="full-export" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"><Download className="size-4" /> تنزيل نسخة كاملة</button>
           <button onClick={() => file.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><Upload className="size-4" /> استعادة نسخة كاملة</button>

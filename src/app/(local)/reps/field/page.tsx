@@ -19,7 +19,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "2-di
  * «الميدان»: the reps' work outside — each one's weekly visit plan and the visits they logged from
  * their phones (with the labs that need a visit), the money they took from labs (confirmed here it
  * becomes a receipt at the sales station), and the device faults they reported (confirmed, a ticket
- * at «الأجهزة والصيانة»). What the phone sends comes through the company's own database.
+ * at «دليل المنتجات»). What the phone sends comes through the company's own database.
  */
 export default function RepsField() {
   const [tab, setTab] = useState<"visits" | "payments" | "tickets">("visits");
@@ -141,7 +141,7 @@ export default function RepsField() {
       {tab === "tickets" && (
         <div className={card}>
           <div className="mb-1 font-bold">أعطال أبلغ عنها المندوبون</div>
-          <p className="mb-3 text-xs text-muted">«تأكيد» يفتح بلاغاً في «الأجهزة والصيانة» على الجهاز نفسه.</p>
+          <p className="mb-3 text-xs text-muted">«تأكيد» يفتح بلاغاً في «دليل المنتجات» على الجهاز نفسه.</p>
           <EventTable rows={of("ticket")} testid="tickets-log" cols={["المندوب", "الزبون", "الجهاز", "العطل", "عاجل", "الوقت"]}
             cells={(e) => [e.rep_name, e.lab_name, e.data.model ?? "—", e.data.problem ?? "—", e.data.urgent ? <span className="font-semibold text-red-600">عاجل</span> : "—", when(e.created_at)]}
             actions={(e) => e.status === "new" ? (

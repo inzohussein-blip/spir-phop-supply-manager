@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 interface NavItem { href: string; label: string; hint: string; icon: LucideIcon; also?: string[]; on?: (p: StationPrefs) => boolean; group?: TabGroup["id"]; off?: { when: (p: StationPrefs) => boolean; label: string; hint: string } }
 
 // Pages that share a window are one entry each (their tabs: lib/supply/stationTabs). Stock, service,
-// the forecast and the activity log live in «المشتريات والمخزن»، «الأقسام والصيانة»،
+// the forecast and the activity log live in «المشتريات والمخزن»، «دليل المنتجات»،
 // «الحسابات والإحصائيات» and the settings.
 const SECTIONS: { title: string; items: NavItem[] }[] = [
   {
