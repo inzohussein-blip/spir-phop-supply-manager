@@ -27,7 +27,7 @@ export async function insights(months = 12) {
       `select si.item_name label, si.device_name sub, sum(si.line_total)::float value, sum(si.qty)::int qty from sale_items si join sales s on s.id = si.sale_id
         where s.status = 'done' and s.sale_date >= $1 group by 1, 2 order by 3 desc limit 10`, [from]),
     query<{ label: string; value: number }>(
-      `select coalesce(si.device_name, 'بلا جهاز') label, sum(si.line_total)::float value from sale_items si join sales s on s.id = si.sale_id
+      `select coalesce(si.device_name, 'بلا قسم') label, sum(si.line_total)::float value from sale_items si join sales s on s.id = si.sale_id
         where s.status = 'done' and s.sale_date >= $1 group by 1 order by 2 desc limit 8`, [from]),
     query<{ label: string; value: number }>(
       `select rep label, sum(net_total)::float value from sales where status = 'done' and sale_date >= $1 and rep is not null and rep <> '' group by 1 order by 2 desc limit 8`, [from]),

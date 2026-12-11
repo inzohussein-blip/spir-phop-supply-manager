@@ -111,7 +111,7 @@ export async function linkAdminDb(id: string, conn: string | null, by: "owner" |
 
 /** Readable names for the panel's tables on the export's sheets (others keep their own name). */
 const TABLE_AR: Record<string, string> = {
-  labs: "المختبرات", devices: "الأجهزة", items: "المواد والأسعار", stock_movements: "حركة المخزون",
+  labs: "الزبائن", devices: "الأجهزة", items: "المنتجات والأسعار", stock_movements: "حركة المخزون",
   sales: "الفواتير", sale_items: "بنود الفواتير", authorization_letters: "كتب التخويل",
   app_users: "المستخدمون", audit_log: "سجل التدقيق", lab_settings: "إعدادات الشركة",
 };

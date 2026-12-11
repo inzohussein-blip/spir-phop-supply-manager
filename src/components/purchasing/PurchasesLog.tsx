@@ -34,7 +34,7 @@ export function PurchasesLog({ purchases, onChanged, onMsg, onEdit }: { purchase
     if (ids.length === 0) return;
     // Part of it already sold: say so — the stock would go below zero.
     const short = receiptShortfall(ids);
-    const warn = short.length ? `\n\nتنبيه: بيع جزء من هذه المواد، فيصبح رصيدها سالباً:\n• ${short.join("\n• ")}` : "";
+    const warn = short.length ? `\n\nتنبيه: بيع جزء من هذا المنتجات، فيصبح رصيدها سالباً:\n• ${short.join("\n• ")}` : "";
     if (!window.confirm((ids.length === 1 ? "حذف هذه العملية؟ (ما أدخلته إلى المخزن يخرج منه)" : `حذف ${ids.length} عملية؟ (ما أدخلته إلى المخزن يخرج منه)`) + warn)) return;
     deletePurchases(ids);
     setChecked((c) => { const n = new Set(c); ids.forEach((id) => n.delete(id)); return n; });
@@ -51,7 +51,7 @@ export function PurchasesLog({ purchases, onChanged, onMsg, onEdit }: { purchase
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمورّد أو الجهاز أو المادة…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمورّد أو القسم أو المنتج…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         {checked.size > 0 && (
           <button onClick={() => remove(Array.from(checked))} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700">
@@ -98,7 +98,7 @@ export function PurchasesLog({ purchases, onChanged, onMsg, onEdit }: { purchase
                     ? <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-brand-dark">مدفوعة</span>
                     : <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">غير مدفوعة</span>}
                   {p.ordered
-                    ? <button data-testid="purchase-receive" onClick={() => { const n = receivePurchase(p.id); onMsg(n ? `استُلمت الطلبية وأُضيفت ${n} مادة إلى المخزن.` : "استُلمت الطلبية."); onChanged(); }} className="ms-1 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white hover:bg-amber-600">بانتظار الاستلام — استلام</button>
+                    ? <button data-testid="purchase-receive" onClick={() => { const n = receivePurchase(p.id); onMsg(n ? `استُلمت الطلبية وأُضيفت ${n} منتج إلى المخزن.` : "استُلمت الطلبية."); onChanged(); }} className="ms-1 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white hover:bg-amber-600">بانتظار الاستلام — استلام</button>
                     : isStocked(p) && <span className="ms-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">دخلت المخزن</span>}
                 </td>
                 <td className="flex gap-1 px-4 py-3">

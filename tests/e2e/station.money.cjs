@@ -10,13 +10,13 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
 
   // A lab and an item (100,000, stock 500) through the station's screens.
-  await sellTo(p, 'مختبر المال');
+  await sellTo(p, 'زبون المال');
   const labId = (await kv(p, 'station.labs.v1'))[0].id;
   const itemId = (await kv(p, 'station.items.v1'))[0].id;
 
   // ── Credit invoice with a first payment ──
   await nav(p, '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر المال');
+  await p.fill('[data-testid="board-lab"]', 'زبون المال');
   await p.fill('[data-testid="board-search"]', 'Test Kit');
   await p.locator('[data-testid="board-item"][data-name="Test Kit"]').click();
   await p.locator('[data-testid="board-line"]').getByTestId('line-qty').fill('3');
@@ -40,8 +40,8 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok((await totalRow('المدفوع')).includes('100,000') && (await totalRow('المتبقي (آجل)')).includes('200,000') && (await p.getByTestId('board-paid').innerText()).includes('100,000'), 'saved: the board and its invoice still show paid 100,000 and 200,000 on credit');
 
   // ── Debts page: balance 200,000; a payment of 50,000 ──
-  await nav(p, '/station/debts'); await p.waitForSelector('[data-testid="debts-list"] tr[data-lab="مختبر المال"]');
-  const row = p.locator('tr[data-lab="مختبر المال"]');
+  await nav(p, '/station/debts'); await p.waitForSelector('[data-testid="debts-list"] tr[data-lab="زبون المال"]');
+  const row = p.locator('tr[data-lab="زبون المال"]');
   ok((await row.getByTestId('debt-balance').innerText()).includes('200,000'), 'the lab owes 200,000');
   await row.getByRole('button', { name: /دفعة/ }).click();
   await p.fill('input[aria-label="المبلغ"]', '50000');
@@ -58,8 +58,8 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   const y = new Date(Date.now() - 2 * 86400000).toLocaleDateString('en-CA');
   await kvPut(p, 'station.sales.v1', sales.map((s) => (s.id === credit.id ? { ...s, due_date: y } : s)));
   await p.goto(B + '/station/debts'); await p.waitForSelector('[data-testid="overdue-list"] li');
-  ok((await p.getByTestId('overdue-list').innerText()).includes('مختبر المال'), 'the late invoice is in «الفواتير المتأخرة»');
-  ok((await p.locator('aside a[href="/station/labs"]').innerText()).includes('1'), 'the side menu counts it («المختبرات والديون»)');
+  ok((await p.getByTestId('overdue-list').innerText()).includes('زبون المال'), 'the late invoice is in «الفواتير المتأخرة»');
+  ok((await p.locator('aside a[href="/station/labs"]').innerText()).includes('1'), 'the side menu counts it («الزبائن والديون»)');
   ok(await p.locator('[data-testid="station-tabs"] a[href="/station/labs"]').count() === 1 && await p.locator('[data-testid="station-tabs"] a[href="/station/debts"][aria-current=page]').count() === 1, 'debts are a tab beside the labs');
   await p.goto(B + '/station/invoice/' + credit.id); await p.waitForSelector('[data-testid="invoice-due"]');
   ok((await p.getByTestId('invoice-due').innerText()).includes('متأخرة'), 'the invoice says it is late');
@@ -72,14 +72,14 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok(ret && ret.total === 100000 && ret.refund === 'credit', 'a return of 1 kit (100,000) off the balance');
   const item = (await kv(p, 'station.items.v1')).find((i) => i.id === itemId);
   ok(item.quantity === 500 - 1 - 3 + 1, `the kit went back to the stock (${item.quantity})`);
-  await p.goto(B + '/station/debts'); await p.waitForSelector('tr[data-lab="مختبر المال"]');
-  ok((await p.locator('tr[data-lab="مختبر المال"]').getByTestId('debt-balance').innerText()).includes('50,000'), 'the balance drops by the return (50,000)');
+  await p.goto(B + '/station/debts'); await p.waitForSelector('tr[data-lab="زبون المال"]');
+  ok((await p.locator('tr[data-lab="زبون المال"]').getByTestId('debt-balance').innerText()).includes('50,000'), 'the balance drops by the return (50,000)');
   await p.goto(B + '/accounts/report'); await p.waitForSelector('#doc-sheet');
   ok((await p.locator('#doc-sheet').innerText()).includes('المرتجعات'), 'the accounts report shows the returns');
 
   // ── A new invoice for the same lab prints what it still owes (50,000) under the totals ──
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر المال');
+  await p.fill('[data-testid="board-lab"]', 'زبون المال');
   await p.fill('[data-testid="board-search"]', 'Test Kit');
   await p.locator('[data-testid="board-item"][data-name="Test Kit"]').click();
   await p.waitForSelector('[data-testid="board-preview"] [data-total="ديون سابقة"]', { timeout: 5000 }).catch(() => {});
@@ -88,7 +88,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
 
   // ── Quotation → invoice ──
   await p.goto(B + '/station?new=quote'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر العرض');
+  await p.fill('[data-testid="board-lab"]', 'زبون العرض');
   await p.fill('[data-testid="board-search"]', 'Test Kit');
   await p.locator('[data-testid="board-item"][data-name="Test Kit"]').click();
   await p.locator('[data-testid="board-line"]').getByTestId('line-qty').fill('2');
@@ -98,8 +98,8 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok(qt && qt.status === 'open' && qt.net_total === 200000, `quotation ${qt?.quote_ref} saved`);
   ok((await kv(p, 'station.items.v1')).find((i) => i.id === itemId).quantity === stockBefore, 'a quotation takes nothing from the stock');
   ok((await p.getByTestId('board-preview').innerText()).includes('عرض سعر'), 'it prints as «عرض سعر»');
-  await p.goto(B + '/station/quotes'); await p.waitForSelector('[data-testid="quotes-list"] tr[data-quote="مختبر العرض"]');
-  await p.locator('tr[data-quote="مختبر العرض"]').getByRole('link', { name: 'فتح' }).click();
+  await p.goto(B + '/station/quotes'); await p.waitForSelector('[data-testid="quotes-list"] tr[data-quote="زبون العرض"]');
+  await p.locator('tr[data-quote="زبون العرض"]').getByRole('link', { name: 'فتح' }).click();
   await p.waitForSelector('[data-testid="quote-convert"]');
   await p.click('[data-testid="quote-convert"]');
   await p.click('[data-testid="board-save"]'); await p.waitForURL(/\/station\?edit=/);
@@ -108,7 +108,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
 
   // ── A lab's own price, and a promotion 10 + 1 ──
   await p.goto(B + '/station/pricing'); await p.waitForSelector('[data-testid="lab-prices"]');
-  await p.selectOption('select[aria-label="المختبر"]', labId);
+  await p.selectOption('select[aria-label="الزبون"]', labId);
   const pr = p.locator('[data-testid="lab-prices"] tr[data-item="Test Kit"]');
   await pr.locator('input[aria-label="سعر خاص Test Kit"]').fill('80000'); await pr.locator('input[aria-label="سعر خاص Test Kit"]').blur(); await p.waitForTimeout(300);
   ok((await kv(p, 'station.labPrices.v1'))[0]?.price === 80000, 'a special price for the lab');
@@ -118,7 +118,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.getByRole('button', { name: /إضافة العرض/ }).click(); await p.waitForTimeout(300);
   ok((await kv(p, 'station.promos.v1')).length === 1, 'a promotion 10 + 1');
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر المال');
+  await p.fill('[data-testid="board-lab"]', 'زبون المال');
   await p.fill('[data-testid="board-search"]', 'Test Kit');
   await p.locator('[data-testid="board-item"][data-name="Test Kit"]').click();
   const line = p.locator('[data-testid="board-line"]');
@@ -133,7 +133,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.fill('input[aria-label="عمولة مندوب العمولة"]', '5'); await p.locator('input[aria-label="عمولة مندوب العمولة"]').blur(); await p.waitForTimeout(300);
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-rep"]');
   await p.selectOption('[data-testid="board-rep"]', 'مندوب العمولة');
-  await boardSale(p, 'مختبر العمولة', [{ item: 'Test Kit', qty: 2 }]);
+  await boardSale(p, 'زبون العمولة', [{ item: 'Test Kit', qty: 2 }]);
   await p.goto(B + '/accounts/reports?tab=reps'); await p.waitForSelector('[data-testid="analysis-reps"] tr[data-rep="مندوب العمولة"]');
   ok((await p.locator('tr[data-rep="مندوب العمولة"]').getByTestId('rep-commission').innerText()).includes('10,000'), 'commission 5% of 200,000 = 10,000');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-testid="tab-excel"]')]);
@@ -152,7 +152,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.click('[data-testid="mode-simple"]');
   ok(await p.getByTestId('sales-figures').getByTestId('hint').count() >= 3, 'each main figure explains how it is worked out (؟)');
   await p.click('[data-testid="rtab-debts"]'); await p.waitForSelector('[data-testid="debts-view"]');
-  const debtRow = p.locator('[data-testid="debts-table"] tr[data-lab="مختبر المال"]');
+  const debtRow = p.locator('[data-testid="debts-table"] tr[data-lab="زبون المال"]');
   ok((await debtRow.innerText()).includes('50,000') && await debtRow.locator('a[href^="/station/statement/"]').count() === 1, 'debts: each lab with its balance and a way into its statement');
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-kpis"]');
   ok(await p.locator('[data-testid="dash-kpis"] a[href="/accounts/reports?tab=sales"]').count() >= 1 && await p.locator('[data-testid="dash-debts"] a[href="/accounts/reports?tab=debts"]').count() >= 1, 'the board\'s figures open their reports');
@@ -161,7 +161,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.goto(B + '/station/settings#board'); await p.waitForSelector('[data-testid="pref-auto-date"]');
   await p.uncheck('[data-testid="pref-auto-date"]'); await p.uncheck('[data-testid="pref-print-time"]'); await p.waitForTimeout(300);
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر المال');
+  await p.fill('[data-testid="board-lab"]', 'زبون المال');
   ok(await p.getByTestId('board-date').count() === 1 && !/\d{1,2}:\d{2}/.test(await p.getByTestId('board-preview').innerText()), 'switched off: the date field is back and no time is printed');
   await p.goto(B + '/station/settings#board'); await p.waitForSelector('[data-testid="pref-auto-date"]');
   await p.check('[data-testid="pref-auto-date"]'); await p.check('[data-testid="pref-print-time"]'); await p.waitForTimeout(300);

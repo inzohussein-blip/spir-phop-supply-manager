@@ -68,7 +68,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
     // eslint-disable-next-line react-hooks/set-state-in-effect -- this device's data (browser storage, address bar, media) is read once the page is on screen, never while rendering on the server
     loadLists(); setPrefs(getStationPrefs());
     try { const v = localStorage.getItem(STICKY); if (v != null) setSticky(v === "1"); } catch { /* none */ }
-    // Opened from a device's page («شراء مواد لهذا الجهاز»): its lines start with that device.
+    // Opened from a device's page («شراء منتجات لهذا الجهاز»): its lines start with that device.
     const dev = new URLSearchParams(window.location.search).get("device");
     if (dev) setRows([blank(dev.slice(0, 120))]);
   }, []);
@@ -148,7 +148,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
 
   function save() {
     setErr("");
-    if (!filled.length) return setErr("أضف مادة واحدة على الأقل.");
+    if (!filled.length) return setErr("أضف منتج واحد على الأقل.");
     const badQty = filled.find((r) => r.qty.trim() !== "" && !(toNumber(r.qty) >= 0));
     if (badQty) return setErr(`اكتب عدداً صحيحاً لـ ${badQty.name}`);
     if (purchase && lines.length && !supplier.trim()) return setErr("اكتب اسم المورّد — الشراء يُسجَّل باسمه (أو اختر «رصيد افتتاحي / تسوية»).");
@@ -160,7 +160,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
     if (noBase) return setErr(`اكتب سعر الشراء (الكلفة) لـ ${noBase.name} — بدونها يُحسب سعر بيعها كله ربحاً`);
     const newOnes = filled.filter((r) => !known(r));
     const noSale = newOnes.find((r) => !(toNumber(r.sale) > 0));
-    if (noSale) return setErr(`اكتب سعر البيع للمادة الجديدة «${noSale.name}»`);
+    if (noSale) return setErr(`اكتب سعر البيع للمنتج الجديد «${noSale.name}»`);
     const below = filled.filter((r) => toNumber(r.sale) > 0 && toNumber(r.unit) > 0 && toNumber(r.sale) < toNumber(r.unit));
     if (below.length && prefs.belowCostPolicy === "block") return setErr(`سعر البيع أقل من سعر الشراء: ${below.map((r) => r.name).join("، ")} — عدّله أو غيّر هذا من الإعدادات.`);
     const changes = filled.map((r) => ({ r, k: known(r) })).filter(({ r, k }) => k && r.sale.trim() !== "" && toNumber(r.sale) > 0 && toNumber(r.sale) !== k.price);
@@ -170,7 +170,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
     if (changes.length || below.length) {
       const msg = [
         `تأكيد الإدخال المخزني — ${purchase ? `شراء من «${supplier.trim()}»` : "رصيد افتتاحي / تسوية"}${lines.length ? ` · الإجمالي ${money(total)}` : ""}`,
-        ...(newOnes.length ? [``, `مواد جديدة (${newOnes.length}):`, ...newOnes.map((r) => `• ${r.name}${r.device.trim() ? ` (${r.device.trim()})` : ""} — سعر البيع ${money(toNumber(r.sale))}`)] : []),
+        ...(newOnes.length ? [``, `منتجات جديدة (${newOnes.length}):`, ...newOnes.map((r) => `• ${r.name}${r.device.trim() ? ` (${r.device.trim()})` : ""} — سعر البيع ${money(toNumber(r.sale))}`)] : []),
         ...(changes.length ? [``, `تغيير أسعار البيع (${changes.length}):`, ...changes.map(({ r, k }) => `• ${r.name}: ${money(k!.price)} ← ${money(toNumber(r.sale))}`)] : []),
         ...(below.length ? [``, `تنبيه — سعر البيع أقل من سعر الشراء: ${below.map((r) => r.name).join("، ")}`] : []),
         ``, `حفظ؟`,
@@ -218,9 +218,9 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
       }).filter((x) => x.itemId), { note: notes.trim() ? `رصيد افتتاحي / تسوية — ${notes.trim().slice(0, 80)}` : "رصيد افتتاحي / تسوية" });
     }
     const parts = [
-      lines.length ? (purchase ? `${edit ? "عُدّل الشراء" : "حُفظ الشراء"}${n ? ` ودخلت ${n} مادة إلى المخزن` : ""}` : `دخلت ${n} مادة إلى المخزن`) : "",
-      newOnes.length && toStock ? `${newOnes.length} مادة جديدة` : "",
-      changes.length && toStock ? `تغيّر سعر ${changes.length} مادة` : "",
+      lines.length ? (purchase ? `${edit ? "عُدّل الشراء" : "حُفظ الشراء"}${n ? ` ودخلت ${n} منتج إلى المخزن` : ""}` : `دخلت ${n} منتج إلى المخزن`) : "",
+      newOnes.length && toStock ? `${newOnes.length} منتج جديد` : "",
+      changes.length && toStock ? `تغيّر سعر ${changes.length} منتج` : "",
     ].filter(Boolean);
     onSaved?.(`${parts.join(" · ") || "حُفظ."}.`);
     setRows([blank(sticky ? rows[rows.length - 1]?.device ?? "" : "")]); setNotes(""); setPaid(false); setSupplierRef("");
@@ -260,10 +260,10 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <input value={scan} onChange={(e) => setScan(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onScan(); } }} placeholder="امسح باركود العلبة (GS1) — يملأ اللوت والإكسباير والمادة" aria-label="مسح باركود الشراء" data-testid="purchase-scan" dir="ltr" className={`${inp} max-w-md`} />
+        <input value={scan} onChange={(e) => setScan(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onScan(); } }} placeholder="امسح باركود العلبة (GS1) — يملأ اللوت والإكسباير والمنتج" aria-label="مسح باركود الشراء" data-testid="purchase-scan" dir="ltr" className={`${inp} max-w-md`} />
         <CameraScan onCode={scanCode} />
-        <label className="ms-auto flex items-center gap-1.5 text-xs" title="السطر الجديد يأخذ جهاز السطر السابق">
-          <input type="checkbox" checked={sticky} onChange={(e) => keep(e.target.checked)} aria-label="تثبيت الجهاز" /> <Pin className="size-3.5" /> تثبيت الجهاز للأسطر التالية
+        <label className="ms-auto flex items-center gap-1.5 text-xs" title="السطر الجديد يأخذ قسم السطر السابق">
+          <input type="checkbox" checked={sticky} onChange={(e) => keep(e.target.checked)} aria-label="تثبيت القسم" /> <Pin className="size-3.5" /> تثبيت القسم للأسطر التالية
         </label>
       </div>
       <datalist id="pf-devices">{lists.devices.map((d) => <option key={d} value={d} />)}</datalist>
@@ -271,7 +271,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
         <table className="w-full min-w-[1100px] text-sm" data-testid="purchase-lines">
           <thead className="text-right text-xs text-muted">
             <tr>
-              <th className="w-8 pb-1 font-medium">ت</th><th className="min-w-36 pb-1 font-medium">الجهاز</th><th className="min-w-44 pb-1 font-medium">المادة *</th><th className="w-20 pb-1 font-medium">العدد</th>
+              <th className="w-8 pb-1 font-medium">ت</th><th className="min-w-36 pb-1 font-medium">القسم</th><th className="min-w-44 pb-1 font-medium">المنتج *</th><th className="w-20 pb-1 font-medium">العدد</th>
               <th className="w-36 pb-1 font-medium">الإكسباير <span className="font-normal">(اختياري)</span></th><th className="w-28 pb-1 font-medium">اللوت <span className="font-normal">(اختياري)</span></th>
               <th className="w-28 pb-1 font-medium">سعر الشراء للواحد{purchase ? " *" : ""}</th><th className="w-28 pb-1 font-medium">المجموع</th>
               <th className="w-28 pb-1 font-medium">سعر البيع</th><th className="w-20 pb-1 font-medium" title="الربح على سعر الشراء">الربح %</th><th className="w-16" />
@@ -296,7 +296,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
                     <td colSpan={11} className="pb-2 pt-1">
                       <div className="flex items-center gap-2 text-[11px] font-semibold text-brand-dark">
                         <span className="h-0.5 flex-1 rounded bg-brand/40" />
-                        <span>{r.device.trim() || "بدون جهاز"}</span>
+                        <span>{r.device.trim() || "بدون قسم"}</span>
                         <span className="h-0.5 flex-1 rounded bg-brand/40" />
                       </div>
                     </td>
@@ -304,13 +304,13 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
                 )}
                 <tr data-row={i} className={`align-top ${changed ? "bg-amber-50/60" : ""}`}>
                   <td className="pe-1.5 pb-2 pt-2 text-center text-xs tabular-nums text-muted">{i + 1}</td>
-                  <td className="pe-1.5 pb-2"><input value={r.device} onChange={(e) => set(i, { device: e.target.value })} list="pf-devices" placeholder="الجهاز" aria-label={`جهاز السطر ${i + 1}`} className={inp} /></td>
+                  <td className="pe-1.5 pb-2"><input value={r.device} onChange={(e) => set(i, { device: e.target.value })} list="pf-devices" placeholder="القسم" aria-label={`قسم السطر ${i + 1}`} className={inp} /></td>
                   <td className="pe-1.5 pb-2">
-                    <input value={r.name} onChange={(e) => set(i, { name: e.target.value })} list={`pf-items-${i}`} placeholder="المادة" aria-label={`مادة السطر ${i + 1}`} className={inp} />
+                    <input value={r.name} onChange={(e) => set(i, { name: e.target.value })} list={`pf-items-${i}`} placeholder="المنتج" aria-label={`منتج السطر ${i + 1}`} className={inp} />
                     <datalist id={`pf-items-${i}`}>{opts.map((x) => <option key={x.id} value={x.name}>{x.device}</option>)}</datalist>
                     {r.name.trim() && (k
                       ? <div className="mt-0.5 text-[10px] text-muted" data-testid="line-known">موجودة · الرصيد {k.quantity} · الكلفة {money(k.cost)} · البيع {money(k.price)}</div>
-                      : <div className="mt-0.5 text-[10px] font-semibold text-emerald-700" data-testid="line-new">مادة جديدة — تُنشأ بسعر البيع المكتوب</div>)}
+                      : <div className="mt-0.5 text-[10px] font-semibold text-emerald-700" data-testid="line-new">منتج جديد — تُنشأ بسعر البيع المكتوب</div>)}
                   </td>
                   <td className="pe-1.5 pb-2"><input value={r.qty} onChange={(e) => set(i, { qty: e.target.value })} inputMode="numeric" dir="ltr" aria-label={`عدد السطر ${i + 1}`} className={num} /></td>
                   <td className="pe-1.5 pb-2"><input type="date" value={r.expiry} onChange={(e) => set(i, { expiry: e.target.value })} aria-label={`إكسباير السطر ${i + 1}`} className={inp} /></td>
@@ -328,7 +328,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
                   <td className={`pe-1.5 pb-2 pt-2 tabular-nums ${profit != null && profit < 0 ? "text-red-600" : "text-muted"}`} data-testid="line-profit">{profit == null ? "—" : `${profit}%`}</td>
                   <td className="pb-2">
                     <div className="flex gap-1">
-                      <button type="button" onClick={() => addRow(i)} title="مادة أخرى لنفس الجهاز" aria-label={`مادة أخرى لجهاز السطر ${i + 1}`} className="grid size-8 place-items-center rounded-lg border border-line text-muted hover:bg-canvas"><Copy className="size-3.5" /></button>
+                      <button type="button" onClick={() => addRow(i)} title="منتج أخرى لنفس القسم" aria-label={`منتج أخرى لقسم السطر ${i + 1}`} className="grid size-8 place-items-center rounded-lg border border-line text-muted hover:bg-canvas"><Copy className="size-3.5" /></button>
                       <button type="button" onClick={() => removeRow(i)} title="حذف السطر" aria-label={`حذف السطر ${i + 1}`} className="grid size-8 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><X className="size-4" /></button>
                     </div>
                   </td>
@@ -346,7 +346,7 @@ export function PurchaseForm({ onSaved, accent = "amber", kind: kind0 = "purchas
         <div className="text-sm">{purchase ? "إجمالي الشراء" : "قيمة الإدخال"}: <b className="tabular-nums text-amber-700" data-testid="purchase-total">{money(total)} د.ع</b></div>
         <span className="text-xs text-muted">
           {purchase && !toStock ? <span className="text-amber-700">إدخال المشتريات إلى المخزن متوقف من إعدادات محطة البيع</span>
-            : `مادة موجودة لنفس الجهاز: يُضاف العدد وتصبح الكلفة بالمعدّل${prefs.suggestMargin ? ` · سعر البيع المقترح للمادة الجديدة: الشراء + ${prefs.defaultMargin}%` : ""}`}
+            : `منتج موجود لنفس القسم: يُضاف العدد وتصبح الكلفة بالمعدّل${prefs.suggestMargin ? ` · سعر البيع المقترح للمنتج الجديد: الشراء + ${prefs.defaultMargin}%` : ""}`}
         </span>
         <button type="button" onClick={save} data-testid="purchase-save" className={`ms-auto inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white ${btn}`}><Plus className="size-4" /> {edit ? "حفظ التعديل" : purchase ? "حفظ الشراء" : "حفظ الإدخال"}</button>
       </div>

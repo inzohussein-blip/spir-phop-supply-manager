@@ -24,7 +24,7 @@ function withoutImages(s: AppSettings): Record<string, unknown> {
 const SAMPLE_INVOICE: InvoiceData = {
   sale_no: 1001,
   sale_date: "2026-01-15",
-  lab_name: "مختبر الشفاء",
+  lab_name: "زينب علي",
   lab_phone: "07701234567",
   lab_address: "بغداد - الكرادة",
   gross_total: 340000,
@@ -34,9 +34,9 @@ const SAMPLE_INVOICE: InvoiceData = {
   notes: null,
   status: "done",
   lines: [
-    { item_name: "Glucose Kit", device_name: "Mindray BS-240", qty: 2, unit_price: 45000, discount_pct: 10, is_free: false, line_total: 81000, note: null },
-    { item_name: "TSH Kit (100T)", device_name: "Maglumi 800", qty: 1, unit_price: 250000, discount_pct: 5, is_free: false, line_total: 237500, note: "تسليم الأسبوع القادم" },
-    { item_name: "Urea Kit", device_name: "Mindray BS-240", qty: 1, unit_price: 50000, discount_pct: 0, is_free: true, line_total: 0, note: null },
+    { item_name: "Fit Me Foundation", device_name: "المكياج", qty: 2, unit_price: 45000, discount_pct: 10, is_free: false, line_total: 81000, note: null },
+    { item_name: "SHEIN Summer Dress", device_name: "الملابس", qty: 1, unit_price: 250000, discount_pct: 5, is_free: false, line_total: 237500, note: "تسليم الأسبوع القادم" },
+    { item_name: "Rom&nd Lip Tint", device_name: "المكياج", qty: 1, unit_price: 50000, discount_pct: 0, is_free: true, line_total: 0, note: null },
   ],
 };
 
@@ -149,9 +149,9 @@ export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSett
               </div>
               <F label="الشروط (أسفل الفاتورة)"><textarea {...txt("terms")} rows={3} className={field} /></F>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Toggle label="عمود الجهاز" checked={s.showDevice} onChange={(v) => set("showDevice", v)} />
+                <Toggle label="عمود القسم" checked={s.showDevice} onChange={(v) => set("showDevice", v)} />
                 <Toggle label="عمود وإجمالي الخصم" checked={s.showDiscount} onChange={(v) => set("showDiscount", v)} />
-                <Toggle label="ملاحظات المواد" checked={s.showNotes} onChange={(v) => set("showNotes", v)} />
+                <Toggle label="ملاحظات المنتجات" checked={s.showNotes} onChange={(v) => set("showNotes", v)} />
                 <Toggle label="الشروط" checked={s.showTerms} onChange={(v) => set("showTerms", v)} />
                 <Toggle label="التوقيع" checked={s.showSignature} onChange={(v) => set("showSignature", v)} />
                 <Toggle label="الختم" checked={s.showStamp} onChange={(v) => set("showStamp", v)} />
@@ -176,7 +176,7 @@ export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSett
               </F>
               <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
                 <F label="رمز الدولة"><input {...txt("countryCode")} dir="ltr" inputMode="numeric" className={field} /></F>
-                <F label="رسالة المشاركة على واتساب" hint="{document} اسم المستند، {company} الشركة، {lab} المختبر">
+                <F label="رسالة المشاركة على واتساب" hint="{document} اسم المستند، {company} الشركة، {lab} الزبون">
                   <input {...txt("shareMessage")} className={field} />
                 </F>
               </div>

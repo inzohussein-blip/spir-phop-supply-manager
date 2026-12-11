@@ -18,28 +18,28 @@ export default async function StockValuePage(props: { searchParams: Promise<{ sl
   const soon = (d: string | null) => !!d && d <= new Date(Date.parse(`${today()}T00:00:00Z`) + 60 * 86_400_000).toISOString().slice(0, 10);
   return (
     <div data-testid="stock-value">
-      <PageHeader title="تقييم المخزون" subtitle="قيمة المخزن بسعر الكلفة (الكمية × الكلفة)، وقيمته بسعر البيع، والمواد الراكدة" action={<div className="no-print"><PrintButton /></div>} />
+      <PageHeader title="تقييم المخزون" subtitle="قيمة المخزن بسعر الكلفة (الكمية × الكلفة)، وقيمته بسعر البيع، والمنتجات الراكدة" action={<div className="no-print"><PrintButton /></div>} />
       <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="stock-value-tiles">
-        <StatTile label="قيمة المخزون بالكلفة" value={<span data-testid="stock-value-total">{iqd(v.total)}</span>} tone="brand" icon={<Coins className="size-5" />} hint={`${v.items.filter((i) => i.qty > 0).length} مادة في المخزن`} />
+        <StatTile label="قيمة المخزون بالكلفة" value={<span data-testid="stock-value-total">{iqd(v.total)}</span>} tone="brand" icon={<Coins className="size-5" />} hint={`${v.items.filter((i) => i.qty > 0).length} منتج في المخزن`} />
         <StatTile label="قيمته بسعر البيع" value={iqd(v.totalSale)} tone="neutral" icon={<Tag className="size-5" />} hint={v.total ? `ربح متوقع ${money(v.totalSale - v.total)}` : undefined} />
-        <StatTile label={`راكد (لم يُبع ${slowDays} يوماً)`} value={iqd(v.slowValue)} tone={v.slow.length ? "warn" : "neutral"} icon={<Snail className="size-5" />} hint={`${v.slow.length} مادة`} />
+        <StatTile label={`راكد (لم يُبع ${slowDays} يوماً)`} value={iqd(v.slowValue)} tone={v.slow.length ? "warn" : "neutral"} icon={<Snail className="size-5" />} hint={`${v.slow.length} منتج`} />
         <StatTile label="أرصدة سالبة" value={String(v.negative)} tone={v.negative ? "danger" : "neutral"} icon={<AlertTriangle className="size-5" />} hint={v.negative ? "راجعها في الجرد" : "لا شيء"} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card className="data-table p-0">
-          <div className="px-4 pt-3 font-semibold">حسب الجهاز</div>
+          <div className="px-4 pt-3 font-semibold">حسب القسم</div>
           <table className="text-sm" data-testid="stock-value-devices">
-            <thead><tr><th>الجهاز</th><th>الكمية</th><th>القيمة</th><th>النسبة</th></tr></thead>
+            <thead><tr><th>القسم</th><th>الكمية</th><th>القيمة</th><th>النسبة</th></tr></thead>
             <tbody>
               {v.devices.map((d) => (
-                <tr key={d.device}><td>{d.device}<div className="text-[11px] text-muted">{d.n} مادة</div></td><td className="tabular-nums">{d.qty}</td><td className="font-semibold tabular-nums">{money(d.value)}</td><td className="tabular-nums text-muted">{v.total ? `${Math.round((d.value / v.total) * 100)}%` : "—"}</td></tr>
+                <tr key={d.device}><td>{d.device}<div className="text-[11px] text-muted">{d.n} منتج</div></td><td className="tabular-nums">{d.qty}</td><td className="font-semibold tabular-nums">{money(d.value)}</td><td className="tabular-nums text-muted">{v.total ? `${Math.round((d.value / v.total) * 100)}%` : "—"}</td></tr>
               ))}
             </tbody>
           </table>
         </Card>
         <Card className="data-table p-0">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
-            <span className="font-semibold">كل المواد</span>
+            <span className="font-semibold">كل المنتجات</span>
             <form className="no-print flex items-center gap-1 text-xs text-muted">الراكد بعد
               <select name="slow" defaultValue={slowDays} aria-label="أيام الركود" className="rounded-md border border-line bg-surface px-2 py-1 text-xs">
                 {[30, 60, 90, 180, 365].map((d) => <option key={d} value={d}>{d} يوم</option>)}
@@ -48,9 +48,9 @@ export default async function StockValuePage(props: { searchParams: Promise<{ sl
             </form>
           </div>
           <table className="text-sm" data-testid="stock-value-items">
-            <thead><tr><th>المادة</th><th>الرصيد</th><th>الكلفة</th><th>القيمة</th><th>آخر بيع</th><th>أقرب انتهاء</th></tr></thead>
+            <thead><tr><th>المنتج</th><th>الرصيد</th><th>الكلفة</th><th>القيمة</th><th>آخر بيع</th><th>أقرب انتهاء</th></tr></thead>
             <tbody>
-              {v.items.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-muted">لا مواد — أضفها من «المخزن والمواد»</td></tr>}
+              {v.items.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-muted">لا منتجات — أضفها من «المخزن والمنتجات»</td></tr>}
               {v.items.map((i) => (
                 <tr key={i.id} data-item={i.name}>
                   <td><Link href={`/inventory?q=${encodeURIComponent(i.name)}`} className="font-medium hover:underline">{i.name}</Link><div className="text-[11px] text-muted">{i.device ?? "—"}</div></td>

@@ -23,14 +23,14 @@ export default function StationQuotesPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><FileSignature className="size-6" /> عروض الأسعار</h1>
-          <p className="mt-1 text-sm text-muted">عرض السعر وطلب المندوب لا يُخصمان من المخزن؛ عند موافقة المختبر افتحه في لوحة البيع واضغط «تحويل إلى فاتورة».</p>
+          <p className="mt-1 text-sm text-muted">عرض السعر وطلب المندوب لا يُخصمان من المخزن؛ عند موافقة الزبون افتحه في لوحة البيع واضغط «تحويل إلى فاتورة».</p>
         </div>
         <Link href="/station?new=quote" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"><Plus className="size-4" /> عرض سعر جديد</Link>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمختبر أو رقم العرض…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالزبون أو رقم العرض…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         <select value={st} onChange={(e) => setSt(e.target.value as QuoteState | "all" | "rep")} aria-label="الحالة" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm">
           <option value="all">كل العروض</option>
@@ -40,7 +40,7 @@ export default function StationQuotesPage() {
       </div>
       <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <table className="w-full min-w-[720px] text-sm" data-testid="quotes-list">
-          <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">المختبر</th><th className="px-4 py-3 font-medium">الصافي</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3 font-medium">إجراءات</th></tr></thead>
+          <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">الزبون</th><th className="px-4 py-3 font-medium">الصافي</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3 font-medium">إجراءات</th></tr></thead>
           <tbody>
             {shown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">لا عروض</td></tr>}
             {shown.map((x) => {

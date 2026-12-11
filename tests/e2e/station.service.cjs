@@ -8,15 +8,15 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`)); p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الخدمة');
+  await sellTo(p, 'زبون الخدمة');
   const lab = (await kv(p, 'station.labs.v1'))[0];
   const ymdAgo = (days) => new Date(Date.now() - days * 86400000).toLocaleDateString('en-CA');
 
   // ── A device at the lab: warranty and maintenance every 6 months ──
   await nav(p, '/guide/service'); await p.waitForSelector('[data-testid="unit-new"]');
   await p.click('[data-testid="unit-new"]');
-  await p.selectOption('select[aria-label="مختبر الجهاز"]', lab.id);
-  await p.fill('input[aria-label="اسم الجهاز"]', 'Mindray BS-240');
+  await p.selectOption('select[aria-label="زبون الجهاز"]', lab.id);
+  await p.fill('input[aria-label="اسم الجهاز"]', 'المكياج');
   await p.fill('input[aria-label="الرقم التسلسلي"]', 'SN-7788');
   await p.click('[data-testid="unit-save"]'); await p.waitForSelector('[data-testid="unit-record"]');
   let unit = (await kv(p, 'station.units.v1'))[0];
@@ -36,7 +36,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok((await p.getByTestId('unit-next').innerText()).trim() === next.toLocaleDateString('en-CA'), 'maintenance done today → the next one in 6 months');
 
   // ── A fault report, closed with its fix ──
-  await p.locator('tr[data-unit="Mindray BS-240"] button:has-text("السجل")').click(); await p.waitForSelector('[data-testid="unit-record"]');
+  await p.locator('tr[data-unit="المكياج"] button:has-text("السجل")').click(); await p.waitForSelector('[data-testid="unit-record"]');
   await p.fill('input[aria-label="وصف العطل"]', 'خطأ في الحرارة'); await p.click('[data-testid="ticket-open"]'); await p.waitForTimeout(300);
   const t = (await kv(p, 'station.tickets.v1'))[0];
   ok(t && t.status === 'open' && /^T\d+$/.test(t.ticket_ref), `fault report ${t?.ticket_ref} opened`);
@@ -53,18 +53,18 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   const s0 = sales[0];
   await kvPut(p, 'station.sales.v1', [{ ...s0, id: 'old-1', sale_no: 900, sale_ref: '900', sale_date: ymdAgo(60) }, { ...s0, sale_date: ymdAgo(30) }]);
   await p.goto(B + '/accounts/forecast'); await p.waitForSelector('[data-testid="forecast-list"]');
-  ok(await p.locator('[data-lab="مختبر الخدمة"] tr[data-item="Test Kit"]').count() === 1, 'the lab is expected to need Test Kit (every 30 days)');
+  ok(await p.locator('[data-lab="زبون الخدمة"] tr[data-item="Test Kit"]').count() === 1, 'the lab is expected to need Test Kit (every 30 days)');
   ok((await p.getByTestId('forecast-next').first().innerText()).includes('اليوم'), 'due today');
   await p.click('[data-testid="forecast-quote"]'); await p.waitForURL(/\/station\?quote=/);
   const fq = (await kv(p, 'station.quotes.v1')).at(-1);
-  ok(fq && fq.lab_name === 'مختبر الخدمة' && fq.lines[0].qty === 1, 'a quotation with the usual quantity opens on the board');
+  ok(fq && fq.lab_name === 'زبون الخدمة' && fq.lines[0].qty === 1, 'a quotation with the usual quantity opens on the board');
 
   // ── Rep order from the phone ──
   const phone = await ctx.newPage();
   await phone.setViewportSize({ width: 390, height: 844 });
   await phone.goto(B + '/reps/order'); await phone.waitForSelector('[data-testid="rep-items"]');
   await phone.fill('input[aria-label="اسم المندوب"]', 'مندوب الهاتف');
-  await phone.fill('[data-testid="rep-lab"]', 'مختبر الخدمة');
+  await phone.fill('[data-testid="rep-lab"]', 'زبون الخدمة');
   for (let i = 0; i < 3; i++) await phone.click('button[aria-label="إضافة Test Kit"]');
   await phone.click('[data-testid="rep-send"]'); await phone.waitForSelector('[data-testid="rep-sent"]');
   const ro = (await kv(phone, 'station.quotes.v1')).find((x) => x.origin === 'rep');
@@ -73,12 +73,12 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.goto(B + '/station/quotes?show=rep'); await p.waitForSelector('[data-testid="quotes-list"]'); await p.waitForTimeout(300);
   ok(await p.getByTestId('rep-order-badge').count() === 1 && await p.locator('[data-testid="quotes-list"] tbody tr').count() === 1, 'the station lists it as «طلب مندوب»');
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-attention"]');
-  ok((await p.locator('[data-testid="dash-attention"] li[data-kind="repOrders"]').innerText()).includes('مختبر الخدمة'), 'the board\'s «يحتاج انتباهك» lists the rep order');
+  ok((await p.locator('[data-testid="dash-attention"] li[data-kind="repOrders"]').innerText()).includes('زبون الخدمة'), 'the board\'s «يحتاج انتباهك» lists the rep order');
   // The separate boxes are there when chosen in the settings.
   const sp = (await kv(p, 'station.prefs.v1')) || {};
   await kvPut(p, 'station.prefs.v1', { ...sp, dashV: 2, dashParts: { ...(sp.dashParts || {}), repOrders: true, service: true, forecast: true } });
   await p.reload(); await p.waitForSelector('[data-testid="dash-rep"]');
-  ok((await p.getByTestId('dash-rep').innerText()).includes('مختبر الخدمة') && await p.getByTestId('dash-service').count() === 1 && await p.getByTestId('dash-forecast').count() === 1, 'chosen in the settings: rep orders, service and the forecast boxes');
+  ok((await p.getByTestId('dash-rep').innerText()).includes('زبون الخدمة') && await p.getByTestId('dash-service').count() === 1 && await p.getByTestId('dash-forecast').count() === 1, 'chosen in the settings: rep orders, service and the forecast boxes');
   await phone.close();
 
   // ── Staff sign-in, permissions and the activity log ──
@@ -103,7 +103,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.goto(B + '/station/settings'); await p.waitForSelector('[data-testid="no-perm"]');
   ok(true, 'and the settings page says «لا تملك صلاحية»');
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await boardSale(p, 'مختبر الخدمة', [{ item: 'Test Kit', qty: 2 }]);
+  await boardSale(p, 'زبون الخدمة', [{ item: 'Test Kit', qty: 2 }]);
   await p.click('[data-testid="staff-signout"]'); await p.waitForSelector('[data-testid="staff-lock"]');
   for (const d of '1234') await p.keyboard.press(d);
   await p.keyboard.press('Enter'); await p.waitForSelector('aside');

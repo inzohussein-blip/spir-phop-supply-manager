@@ -11,7 +11,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`));
   p.on('dialog', (d) => { dialogs.push(d.message()); return d.type() === 'prompt' ? d.accept(d.defaultValue()) : d.accept(); });
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الدفعات'); // Test Kit: 500 without a batch, 1 sold
+  await sellTo(p, 'زبون الدفعات'); // Test Kit: 500 without a batch, 1 sold
   const kit = async () => (await kv(p, 'station.items.v1')).find((i) => i.name === 'Test Kit');
   const lotOf = async (name) => (await kv(p, 'station.lots.v1')).find((l) => l.lot === name);
   const balance = async (lotId) => (await kv(p, 'station.moves.v1')).filter((m) => m.lotId === lotId).reduce((a, m) => a + m.qty, 0);
@@ -36,7 +36,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   // ── A sale warns before taking from an expired batch ──
   dialogs.length = 0;
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر الدفعات');
+  await p.fill('[data-testid="board-lab"]', 'زبون الدفعات');
   await p.fill('[data-testid="board-search"]', 'Test Kit'); await p.locator('[data-testid="board-item"][data-name="Test Kit"]').first().click();
   await p.click('[data-testid="board-save"]'); await p.waitForURL(/\/station\?edit=/, { timeout: 15000 });
   ok(dialogs.some((m) => m.includes('منتهية') && m.includes('LOT-OLD')), 'warned: the sale takes from an expired batch');
@@ -44,7 +44,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
 
   // ── A batch chosen by hand ──
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر اليد');
+  await p.fill('[data-testid="board-lab"]', 'زبون اليد');
   await p.fill('[data-testid="board-search"]', 'Test Kit'); await p.locator('[data-testid="board-item"][data-name="Test Kit"]').first().click();
   const line = p.locator('[data-testid="board-line"][data-name="Test Kit"]');
   await line.getByTestId('line-qty').fill('2');
@@ -68,7 +68,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   // ── Trace a lot: where it came from and where it went ──
   await p.goto(B + '/store/lots?q=LOT-OLD'); await p.waitForSelector('[data-testid="lot-trace"]');
   const tr = await p.getByTestId('lot-trace').innerText();
-  ok((await p.getByTestId('lot-labs').innerText()).includes('مختبر الدفعات') && tr.includes('إتلاف') && (await p.getByTestId('lot-balance').innerText()).includes('0'), 'traced: the lab it reached, the write-off, balance 0');
+  ok((await p.getByTestId('lot-labs').innerText()).includes('زبون الدفعات') && tr.includes('إتلاف') && (await p.getByTestId('lot-balance').innerText()).includes('0'), 'traced: the lab it reached, the write-off, balance 0');
   await p.goto(B + '/store/lots'); await p.waitForSelector('[data-testid="lots-all"]');
   ok((await p.getByTestId('lots-all').innerText()).includes('منتهية'), 'all batches by expiry, the expired one marked');
 
@@ -78,17 +78,17 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   ok(await p.getByTestId('camera-scan').count() >= 1, 'a camera scan button beside the scan field');
   await p.fill('[data-testid="purchase-scan"]', '(01)01234567890128(17)300131(10)GS1LOT'); await p.press('[data-testid="purchase-scan"]', 'Enter');
   ok((await p.inputValue('input[aria-label="لوت السطر 1"]')) === 'GS1LOT' && (await p.inputValue('input[aria-label="إكسباير السطر 1"]')) === '2030-01-31', 'GS1 read: lot GS1LOT, expiry 2030-01-31');
-  await p.fill('input[aria-label="جهاز السطر 1"]', 'Test Device'); await p.fill('input[aria-label="مادة السطر 1"]', 'Test Kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', 'Test Device'); await p.fill('input[aria-label="منتج السطر 1"]', 'Test Kit');
   await p.fill('input[aria-label="سعر السطر 1"]', '12345');
   await p.click('[data-testid="purchase-save"]'); await p.waitForTimeout(500);
   ok((await kit()).gtin === '01234567890128' && (await balance((await lotOf('GS1LOT')).id)) === 1, 'saved: the kit keeps its code, the batch received');
   await p.fill('[data-testid="purchase-scan"]', '01012345678901281730013110GS1LOT2'); await p.press('[data-testid="purchase-scan"]', 'Enter');
-  ok((await p.inputValue('input[aria-label="مادة السطر 1"]')) === 'Test Kit' && (await p.inputValue('input[aria-label="لوت السطر 1"]')) === 'GS1LOT2', 'the next scan (no brackets) finds the kit by its code');
+  ok((await p.inputValue('input[aria-label="منتج السطر 1"]')) === 'Test Kit' && (await p.inputValue('input[aria-label="لوت السطر 1"]')) === 'GS1LOT2', 'the next scan (no brackets) finds the kit by its code');
 
   // ── The sale's cost from its batch (Settings) ──
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), lotCost: true });
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر الكلفة');
+  await p.fill('[data-testid="board-lab"]', 'زبون الكلفة');
   await p.fill('[data-testid="board-search"]', 'Test Kit'); await p.locator('[data-testid="board-item"][data-name="Test Kit"]').first().click();
   await p.locator('[data-testid="board-line"][data-name="Test Kit"]').getByTestId('line-more').click();
   await p.locator('[data-testid="board-line"][data-name="Test Kit"]').getByTestId('line-lot').selectOption((await lotOf('GS1LOT')).id);

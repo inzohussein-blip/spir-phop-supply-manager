@@ -80,13 +80,13 @@ export default function MandoobVisits() {
       </section>
       {due.length > 0 && (
         <section data-testid="visits-due">
-          <h2 className="mb-2 font-bold text-amber-800">مختبرات تحتاج زيارة</h2>
+          <h2 className="mb-2 font-bold text-amber-800">زبائن تحتاج زيارة</h2>
           <ul className="flex flex-col gap-2">{due.map((l) => card(l, "due"))}</ul>
         </section>
       )}
       {rest.length > 0 && (
         <section>
-          <h2 className="mb-2 font-bold text-muted">بقية مختبراتي</h2>
+          <h2 className="mb-2 font-bold text-muted">بقية زبائني</h2>
           <ul className="flex flex-col gap-2">{rest.map((l) => card(l, "rest"))}</ul>
         </section>
       )}

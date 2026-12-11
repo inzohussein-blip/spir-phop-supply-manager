@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Local store of the «دليل الأجهزة والمواد» station — a knowledge base of the devices the company
+ * Local store of the «دليل الأقسام والمنتجات» station — a knowledge base of the devices the company
  * supplies: what each device is, its materials, how to use it, the tests it supports, its
  * maintenance, tips and troubleshooting, with pictures. Text lives in the browser store
  * (lib/local/kv) under "guide.*"; images live in IndexedDB (see ./media).
@@ -157,7 +157,7 @@ export function contentMatch(t: GuideDevice, term: string): { field: string; bef
   if (!q) return null;
   const fields: [string, string | undefined][] = [
     ["الاستخدام", t.purpose], ["مبدأ العمل", t.summary], ["المواصفات", t.specs], ["الشركة المصنّعة", t.manufacturer],
-    ...t.materials.map((m) => ["مادة", `${m.name} ${m.role ?? ""} ${m.note ?? ""}`] as [string, string]),
+    ...t.materials.map((m) => ["منتج", `${m.name} ${m.role ?? ""} ${m.note ?? ""}`] as [string, string]),
     ...t.steps.map((s, i) => [`الخطوة ${i + 1}`, s.text] as [string, string]),
     ...t.tests.map((x) => ["فحص", `${x.name} ${x.code ?? ""} ${x.sample ?? ""} ${x.note ?? ""}`] as [string, string]),
     ["الصيانة", t.maintenance],
@@ -279,11 +279,11 @@ export function removeImageRefs(imageId: string): void {
 // ── Settings ─────────────────────────────────────────────────────────────────
 export function getSettings(): GuideSettings {
   return read<GuideSettings>(K_SETTINGS, {
-    title: "شركة سبير للتجهيزات المختبرية",
-    subtitle: "دليل الأجهزة والمواد",
+    title: "شركة سبير للتجهيزات التجميلية",
+    subtitle: "دليل الأقسام والمنتجات",
     footer: "",
     defaultSafety:
-      "ارتدِ القفازات والصدرية ونظارات الوقاية.\nتعامل مع كل عينة على أنها معدية محتملة.\nلا تفتح غطاء الجهاز أثناء التشغيل.\nشغّل عينة السيطرة (QC) قبل عينات المرضى ودوّن نتيجتها.\nتخلّص من المخلفات حسب تعليمات الشركة المصنّعة.",
+      "ارتدِ القفازات والصدرية ونظارات الوقاية.\nتعامل مع كل عينة على أنها معدية محتملة.\nلا تفتح غطاء القسم أثناء التشغيل.\nشغّل عينة السيطرة (QC) قبل عينات المرضى ودوّن نتيجتها.\nتخلّص من المخلفات حسب تعليمات الشركة المصنّعة.",
   });
 }
 export function saveSettings(s: GuideSettings): void { write(K_SETTINGS, s); }
@@ -387,13 +387,13 @@ function seedData(): GuideDevice[] {
   const base = { gallery: [] as TGalleryItem[], links: [] as TLink[], updated_at: now };
   return [
     {
-      ...base, id: "g-xn350", name: "Sysmex XN-350", name_en: "Automated Hematology Analyzer", abbr: "XN", kind: "Hematology — دم", manufacturer: "Sysmex (اليابان)",
+      ...base, id: "g-xn350", name: "العناية بالبشرة", name_en: "Automated Hematology Analyzer", abbr: "XN", kind: "Skincare — عناية بالبشرة", manufacturer: "Sysmex (اليابان)",
       purpose: "محلل دم آلي لعدّ الكريات الحمر والبيض والصفائح وقياس الهيموغلوبين وحساب المؤشرات (CBC مع تفريق 5 أجزاء).",
       summary: "يعتمد التدفق الخلوي الفلوري (Fluorescence Flow Cytometry) لتفريق الكريات البيض، والمقاومة الكهربائية (Impedance) لعدّ الكريات الحمر والصفائح، وطريقة SLS لقياس الهيموغلوبين.",
       specs: "السرعة: حتى 60 عينة/ساعة.\nحجم العينة: 88 µL دم كامل (EDTA).\nعدد العوامل: 24 عاملاً للتقرير.",
-      materials: [mat("CELLPACK DCL", "محلول مخفِّف", "يوضع تحت الجهاز ويُستبدل عند إنذار النفاد"), mat("SULFOLYSER", "محلول تحليل للهيموغلوبين"), mat("Lysercell WDF", "محلول تحليل للتفريق"), mat("Fluorocell WDF", "صبغة فلورية للتفريق", "تُحفظ بعيداً عن الضوء"), mat("XN CHECK", "عينة سيطرة (3 مستويات)", "تُحفظ 2–8°م")],
+      materials: [mat("CELLPACK DCL", "محلول مخفِّف", "يوضع تحت القسم ويُستبدل عند إنذار النفاد"), mat("SULFOLYSER", "محلول تحليل للهيموغلوبين"), mat("Lysercell WDF", "محلول تحليل للتفريق"), mat("Fluorocell WDF", "صبغة فلورية للتفريق", "تُحفظ بعيداً عن الضوء"), mat("XN CHECK", "عينة سيطرة (3 مستويات)", "تُحفظ 2–8°م")],
       steps: [
-        step("شغّل الجهاز وانتظر انتهاء الفحص الذاتي والتسخين (Start-up)."),
+        step("شغّل القسم وانتظر انتهاء الفحص الذاتي والتسخين (Start-up)."),
         step("تأكّد من كفاية المحاليل وصلاحيتها من شاشة Reagent."),
         step("شغّل عينة السيطرة XN CHECK بالمستويات الثلاثة وراجع النتائج قبل عينات المرضى.", true),
         step("اقلب أنبوب EDTA بلطف 8–10 مرات، ثم ضعه في وضع التحليل اليدوي (Manual) واضغط Start."),
@@ -402,42 +402,42 @@ function seedData(): GuideDevice[] {
       ],
       tests: [test("صورة الدم الكاملة", "CBC", "دم كامل EDTA"), test("تفريق الكريات البيض (5 أجزاء)", "WBC DIFF", "دم كامل EDTA"), test("الشبكيات", "RET", "دم كامل EDTA", "حسب الطراز")],
       maintenance: "يومياً: Shutdown مع CELLCLEAN.\nأسبوعياً: تنظيف المقبس (Probe) وفحص خراطيم المحاليل.\nشهرياً أو حسب الإنذار: معايرة (Calibration) من الوكيل.",
-      tips: ["العينة المتخثرة تسدّ الجهاز — افحص الأنبوب قبل التحليل.", "لا تستعمل محلولاً مفتوحاً بعد مدة الثبات المكتوبة على العبوة بعد الفتح."],
+      tips: ["العينة المتخثرة تسدّ القسم — افحص الأنبوب قبل التحليل.", "لا تستعمل محلولاً مفتوحاً بعد مدة الثبات المكتوبة على العبوة بعد الفتح."],
       troubles: [{ id: uid(), problem: "إنذار انسداد (Clog)", cause: "عينة متخثرة أو ترسبات", fix: "شغّل برنامج التنظيف وأعد الفحص، وافحص العينة" }],
     },
     {
-      ...base, id: "g-bs240", name: "Mindray BS-240", name_en: "Chemistry Analyzer", abbr: "BS", kind: "Chemistry — كيمياء", manufacturer: "Mindray (الصين)",
+      ...base, id: "g-bs240", name: "المكياج", name_en: "Chemistry Analyzer", abbr: "BS", kind: "Makeup — مكياج", manufacturer: "Mindray (الصين)",
       purpose: "محلل كيمياء سريرية آلي لفحوص الكيمياء الروتينية (السكر، وظائف الكلى والكبد، الدهون…).",
       summary: "قياس ضوئي (Photometry) بأطوال موجية متعددة، بطرق النقطة النهائية والحركية.",
-      specs: "السرعة: 200 فحص/ساعة.\nمواقع العينات والكواشف: 40.\nحجم التفاعل: 180–500 µL.",
-      materials: [mat("كواشف الكيمياء (Glucose, Urea, Creatinine…)", "كاشف", "حسب قائمة الفحوص"), mat("محلول الغسيل (Wash Solution)", "محلول"), mat("معايرات ومواد سيطرة", "معايرة/سيطرة")],
+      specs: "السرعة: 200 فحص/ساعة.\nمواقع العينات والمنتجات: 40.\nحجم التفاعل: 180–500 µL.",
+      materials: [mat("منتجات الكيمياء (Glucose, Urea, Creatinine…)", "منتج", "حسب قائمة الفحوص"), mat("محلول الغسيل (Wash Solution)", "محلول"), mat("معايرات ومنتجات سيطرة", "معايرة/سيطرة")],
       steps: [
-        step("شغّل الجهاز واتركه يسخّن حتى تستقر حرارة التفاعل 37°م."),
-        step("حمّل الكواشف في مواقعها وتحقّق من الكميات في شاشة Reagent."),
+        step("شغّل القسم واتركه يسخّن حتى تستقر حرارة التفاعل 37°م."),
+        step("حمّل المنتجات في مواقعها وتحقّق من الكميات في شاشة Reagent."),
         step("اعمل المعايرة عند الحاجة، ثم شغّل عينات السيطرة.", true),
         step("سجّل العينات (Sample Request) واختر الفحوص، ثم ضع الأنابيب في مواقعها واضغط Start."),
         step("راجع النتائج والإنذارات واطبعها أو صدّرها."),
       ],
       tests: [test("سكر الدم", "GLU", "مصل/بلازما"), test("اليوريا", "UREA", "مصل"), test("الكرياتينين", "CREA", "مصل"), test("إنزيمات الكبد", "ALT/AST", "مصل"), test("الدهون", "CHOL/TG", "مصل")],
       maintenance: "يومياً: غسيل المقبس وتفريغ النفايات.\nأسبوعياً: تنظيف الكيوفيتات وفحص المصباح.\nعند الإنذار: استبدال المصباح (Lamp).",
-      tips: ["العينات المتحللة والدهنية تشوّش القراءة — دوّن ذلك.", "لا تخلط كواشف من دفعات مختلفة دون معايرة جديدة."],
-      troubles: [{ id: uid(), problem: "السيطرة خارج الحدود", cause: "كاشف منتهي أو معايرة قديمة", fix: "تحقّق من الصلاحية وأعد المعايرة ثم السيطرة" }],
+      tips: ["العينات المتحللة والدهنية تشوّش القراءة — دوّن ذلك.", "لا تخلط منتجات من دفعات مختلفة دون معايرة جديدة."],
+      troubles: [{ id: uid(), problem: "السيطرة خارج الحدود", cause: "منتج منتهي أو معايرة قديمة", fix: "تحقّق من الصلاحية وأعد المعايرة ثم السيطرة" }],
     },
     {
-      ...base, id: "g-maglumi", name: "Maglumi 800", name_en: "Chemiluminescence Immunoassay Analyzer", abbr: "CLIA", kind: "Immunology — هرمونات", manufacturer: "Snibe (الصين)",
+      ...base, id: "g-maglumi", name: "الملابس", name_en: "Chemiluminescence Immunoassay Analyzer", abbr: "CLIA", kind: "Clothing — ملابس", manufacturer: "Snibe (الصين)",
       purpose: "محلل مناعي بالتألق الكيميائي لفحوص الهرمونات والفيتامينات ودلالات الأورام والأمراض المعدية.",
-      summary: "مقايسة مناعية بجزيئات مغناطيسية وتألق كيميائي (CLIA)؛ شدة الضوء تتناسب مع تركيز المادة.",
-      specs: "السرعة: حتى 180 فحص/ساعة.\nمواقع الكواشف: 9.",
-      materials: [mat("كتات الفحوص (TSH, Vitamin D…)", "كاشف", "لكل فحص كت خاص به"), mat("Starter 1+2", "محلول بدء التفاعل"), mat("Wash Concentrate", "محلول غسيل مركّز"), mat("Reaction Modules", "مستهلكات")],
+      summary: "مقايسة مناعية بجزيئات مغناطيسية وتألق كيميائي (CLIA)؛ شدة الضوء تتناسب مع تركيز المنتج.",
+      specs: "السرعة: حتى 180 فحص/ساعة.\nمواقع المنتجات: 9.",
+      materials: [mat("قطع الفحوص (TSH, Vitamin D…)", "منتج", "لكل فحص قطعة خاص به"), mat("Starter 1+2", "محلول بدء التفاعل"), mat("Wash Concentrate", "محلول غسيل مركّز"), mat("Reaction Modules", "مستهلكات")],
       steps: [
-        step("شغّل الجهاز وتحقّق من المحاليل والمستهلكات."),
-        step("حمّل الكتات؛ عند فتح كت جديد اعمل معايرة (Calibration).", true),
-        step("شغّل مواد السيطرة ثم سجّل العينات واختر الفحوص."),
+        step("شغّل القسم وتحقّق من المحاليل والمستهلكات."),
+        step("حمّل القطع؛ عند فتح قطعة جديد اعمل معايرة (Calibration).", true),
+        step("شغّل منتجات السيطرة ثم سجّل العينات واختر الفحوص."),
         step("ضع العينات واضغط Start، وراجع النتائج بعد انتهاء زمن الفحص."),
       ],
       tests: [test("الهرمون المحفّز للدرقية", "TSH", "مصل"), test("فيتامين د", "25-OH Vit D", "مصل"), test("هرمون الحمل", "β-HCG", "مصل"), test("الفيريتين", "FERRITIN", "مصل")],
       maintenance: "يومياً: فحص المحاليل وتفريغ النفايات.\nأسبوعياً: تنظيف المقبس.",
-      tips: ["تُحفظ الكتات في الثلاجة 2–8°م وتُترك 30 دقيقة لتصل حرارة الغرفة قبل الاستعمال."],
+      tips: ["تُحفظ القطع في الثلاجة 2–8°م وتُترك 30 دقيقة لتصل حرارة الغرفة قبل الاستعمال."],
       troubles: [],
     },
   ];

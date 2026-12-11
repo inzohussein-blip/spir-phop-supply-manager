@@ -64,7 +64,7 @@ export default async function TodayPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Box icon={TrendingUp} title="مبيعات اليوم" href="/sales" testId="today-sales">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Num label="الفواتير" value={String(sales?.n ?? 0)} /><Num label="الكتات" value={String(sales?.kits ?? 0)} />
+            <Num label="الفواتير" value={String(sales?.n ?? 0)} /><Num label="القطع" value={String(sales?.kits ?? 0)} />
             <Num label="الصافي" value={money(sales?.net ?? 0)} /><Num label="الربح" value={money(sales?.profit ?? 0)} tone={(sales?.profit ?? 0) < 0 ? "text-red-600" : "text-brand-dark"} />
           </div>
           {(sales?.credit ?? 0) > 0 && <p className="mt-2 text-xs text-muted">منها آجل: <b className="tabular-nums">{money(sales!.credit)}</b></p>}

@@ -27,7 +27,7 @@ export async function receiveStock(v: ReceiveLine & { sale_price?: number | null
   if (sale != null && sale > 0 && unitIn != null && sale < unitIn && (await getPanelPrefs()).belowCostPolicy === "block")
     return { ok: false, error: "سعر البيع أقل من سعر الشراء — عدّله أو غيّر هذا من الإعدادات" };
   const r = await tx((c) => receiveInTx(c, u.id, { ...v, po_item_id: null })).catch((e: Error) => e);
-  if (r instanceof Error) return { ok: false, error: r.message === "item" ? "اختر المادة" : "أدخل كمية صحيحة" };
+  if (r instanceof Error) return { ok: false, error: r.message === "item" ? "اختر المنتج" : "أدخل كمية صحيحة" };
   if (sale != null && sale > 0) {
     const before = await snapshot("item", r.item_id);
     const changed = await query(`update items set price = $2 where id = $1 and price <> $2 returning id`, [r.item_id, sale]);
@@ -125,7 +125,7 @@ export async function saveCount(v: { date?: string; note?: string; lines: { item
   if (!u) return { ok: false, error: "لا تملك الصلاحية" };
   await ensurePanel();
   const lines = (v.lines ?? []).filter((l) => l.item_id && String(l.counted) !== "" && Number.isFinite(Number(l.counted)) && Number(l.counted) >= 0);
-  if (!lines.length) return { ok: false, error: "أدخل الكمية المعدودة لمادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false, error: "أدخل الكمية المعدودة لمنتج واحد على الأقل" };
   const id = await tx(async (c) => {
     const r = await c.query(`insert into stock_counts (count_date, note, created_by) values ($1,$2,$3) returning id`, [isoDate(v.date, today()), String(v.note ?? "").trim().slice(0, 300) || null, u.id]);
     const cid = String(r.rows[0].id);

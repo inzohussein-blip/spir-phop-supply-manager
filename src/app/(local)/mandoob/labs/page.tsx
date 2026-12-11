@@ -10,7 +10,7 @@ const METHOD = { cash: "نقداً", transfer: "تحويل", cheque: "صك" } as
 /** An Iraqi number as WhatsApp wants it (07… → 9647…). */
 const waPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.startsWith("00") ? d.slice(2) : d.startsWith("0") ? `964${d.slice(1)}` : d; };
 
-/** «مختبراتي»: one lab's statement (sent on WhatsApp), money taken from it, and a fault reported. */
+/** «زبائني»: one lab's statement (sent on WhatsApp), money taken from it, and a fault reported. */
 export default function MandoobLabs() {
   const { me, code, reload, setMe } = useMandoob();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- fresh accounts once, when the page opens
@@ -52,9 +52,9 @@ export default function MandoobLabs() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-3">
-      <h1 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="size-6 text-brand" /> مختبراتي</h1>
-      <select value={lab} onChange={(e) => { setLab(e.target.value); setMsg(""); setErr(""); setUnit(""); }} aria-label="المختبر" className={field} data-testid="labs-pick">
-        <option value="">اختر المختبر…</option>
+      <h1 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="size-6 text-brand" /> زبائني</h1>
+      <select value={lab} onChange={(e) => { setLab(e.target.value); setMsg(""); setErr(""); setUnit(""); }} aria-label="الزبون" className={field} data-testid="labs-pick">
+        <option value="">اختر الزبون…</option>
         {me.labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
       {msg && <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-brand-dark" role="status" data-testid="labs-msg">{msg}</p>}
@@ -70,7 +70,7 @@ export default function MandoobLabs() {
 
           {tab === "account" && (
             <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]" data-testid="lab-statement">
-              {!info ? <p className="text-sm text-muted">لم تنشر الشركة حساب هذا المختبر بعد.</p> : (
+              {!info ? <p className="text-sm text-muted">لم تنشر الشركة حساب هذا الزبون بعد.</p> : (
                 <>
                   <div className="grid grid-cols-2 gap-2 text-center">
                     <div className="rounded-xl bg-brand-light/40 p-2"><div className="text-[11px] text-muted">الرصيد المستحق</div><div className="font-bold tabular-nums" data-testid="lab-balance">{money(info.balance)}</div></div>
@@ -108,7 +108,7 @@ export default function MandoobLabs() {
 
           {tab === "ticket" && (
             <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]" data-testid="lab-ticket">
-              {(info?.units.length ?? 0) === 0 ? <p className="text-sm text-muted">لا أجهزة مسجّلة لهذا المختبر.</p> : (
+              {(info?.units.length ?? 0) === 0 ? <p className="text-sm text-muted">لا أجهزة مسجّلة لهذا الزبون.</p> : (
                 <>
                   <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="الجهاز" className={field}>
                     <option value="">اختر الجهاز…</option>
@@ -123,7 +123,7 @@ export default function MandoobLabs() {
           )}
 
           <section>
-            <h2 className="mb-2 font-bold">ما أرسلته لهذا المختبر</h2>
+            <h2 className="mb-2 font-bold">ما أرسلته لهذا الزبون</h2>
             <ul className="flex flex-col gap-1.5" data-testid="lab-events">
               {mine.length === 0 && <li className="text-sm text-muted">لا شيء بعد.</li>}
               {mine.map((e) => (

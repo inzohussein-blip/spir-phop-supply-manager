@@ -64,11 +64,11 @@ export function UiTopBar({ themeKey }: { themeKey?: string }) {
     // The records themselves: labs (their statement), items, invoices (by number or lab).
     const has = (x: string | null | undefined) => !!x && x.toLowerCase().includes(t);
     const labs = getLabs().filter((l) => has(l.name) || has(l.phone)).slice(0, 5)
-      .map((l) => ({ href: `/station/statement/${l.id}`, label: l.name, hint: "كشف حساب المختبر", icon: Building2, group: "المختبرات" }));
-    // Items open in the sales station only when its «المواد والأسعار» is shown (the purchasing station's setting).
+      .map((l) => ({ href: `/station/statement/${l.id}`, label: l.name, hint: "كشف حساب الزبون", icon: Building2, group: "الزبائن" }));
+    // Items open in the sales station only when its «المنتجات والأسعار» is shown (the purchasing station's setting).
     const itemsHref = getPrefs().stationItems ? "/station/items" : "/store/inventory";
     const items = getItems().filter((i) => i.is_active && has(i.name)).slice(0, 5)
-      .map((i) => ({ href: itemsHref, label: i.name, hint: `الرصيد ${i.quantity} · ${i.price.toLocaleString("en-US")}`, icon: Tag, group: "المواد" }));
+      .map((i) => ({ href: itemsHref, label: i.name, hint: `الرصيد ${i.quantity} · ${i.price.toLocaleString("en-US")}`, icon: Tag, group: "المنتجات" }));
     const sales = getSales().filter((x) => x.status === "done" && (has(saleRef(x)) || has(x.lab_name))).slice(-5).reverse()
       .map((x) => ({ href: `/station/invoice/${x.id}`, label: `${saleRef(x)} — ${x.lab_name}`, hint: `${x.sale_date} · ${x.net_total.toLocaleString("en-US")}`, icon: ReceiptText, group: "الفواتير" }));
     return [...found, ...labs, ...items, ...sales];
@@ -91,7 +91,7 @@ export function UiTopBar({ themeKey }: { themeKey?: string }) {
       <header data-testid="ui-topbar" className="no-print mb-5 hidden items-center gap-3 rounded-[28px] bg-surface px-5 py-3 shadow-[var(--shadow-card)] md:flex">
         <button type="button" onClick={() => { setQ(""); setSel(0); setPal(true); }} aria-label="بحث" data-testid="ui-search"
           className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-canvas px-4 text-start text-sm text-muted md:max-w-md">
-          <Search className="size-[18px] shrink-0" /><span className="flex-1 truncate">ابحث عن صفحة أو مختبر أو مادة أو فاتورة…</span>
+          <Search className="size-[18px] shrink-0" /><span className="flex-1 truncate">ابحث عن صفحة أو زبون أو منتج أو فاتورة…</span>
           <kbd className="hidden rounded-md border border-line bg-surface px-1.5 text-[10px] sm:block" dir="ltr">⌘K</kbd>
         </button>
         <div className="ms-auto flex items-center gap-1.5">
@@ -141,7 +141,7 @@ export function UiTopBar({ themeKey }: { themeKey?: string }) {
           <div role="dialog" aria-label="بحث" data-testid="ui-palette" onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-lg overflow-hidden rounded-3xl bg-surface shadow-[var(--shadow-pop)]">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="size-[18px] text-muted" />
-              <input ref={input} autoFocus value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="ابحث عن صفحة أو مختبر أو مادة أو فاتورة…" aria-label="ابحث"
+              <input ref={input} autoFocus value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="ابحث عن صفحة أو زبون أو منتج أو فاتورة…" aria-label="ابحث"
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setPal(false);
                   else if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, results.length - 1)); }

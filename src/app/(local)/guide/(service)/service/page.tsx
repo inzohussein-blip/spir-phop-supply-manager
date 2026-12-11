@@ -20,7 +20,7 @@ const inp = "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outlin
 const W_LABEL = { none: "", active: "بالضمان", ending: "الضمان ينتهي قريباً", ended: "انتهى الضمان" } as const;
 const W_TONE = { none: "", active: "bg-emerald-50 text-emerald-700", ending: "bg-amber-50 text-amber-700", ended: "bg-canvas text-muted" } as const;
 
-/** «أجهزة المختبرات والصيانة»: devices at the labs, their warranty and maintenance, and fault reports. */
+/** «أجهزة الزبائن والصيانة»: devices at the labs, their warranty and maintenance, and fault reports. */
 export default function StationServicePage() {
   const prefs = getPrefs();
   const [tick, setTick] = useState(0);
@@ -50,7 +50,7 @@ export default function StationServicePage() {
   const models = useMemo(() => [...new Set([...getDevices().map((d) => d.name), ...getGuideDevices().map((g) => g.name)])].sort(), []);
   const labs = useMemo(() => getLabs(), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!prefs.service) return <p className="text-sm text-muted">أجهزة المختبرات والصيانة مطفأة من الإعدادات.</p>;
+  if (!prefs.service) return <p className="text-sm text-muted">أجهزة الزبائن والصيانة مطفأة من الإعدادات.</p>;
   const term = q.trim().toLowerCase();
   const shown = data.units.filter(({ u }) => !term || [u.lab_name, u.model, u.serial].some((x) => x.toLowerCase().includes(term)));
   const unit = data.units.find((x) => x.u.id === sel);
@@ -73,8 +73,8 @@ export default function StationServicePage() {
     <div>
       <div className="no-print mb-5 flex flex-wrap items-end gap-3">
         <div className="flex-1">
-          <h1 className="flex items-center gap-2 text-2xl font-bold"><Wrench className="size-6" /> أجهزة المختبرات والصيانة</h1>
-          <p className="mt-1 text-sm text-muted">كل جهاز باعته الشركة أو نصّبته في مختبر: رقمه التسلسلي وضمانه، ومواعيد صيانته مع التذكير، وبلاغات الأعطال وسجل الزيارات.</p>
+          <h1 className="flex items-center gap-2 text-2xl font-bold"><Wrench className="size-6" /> أجهزة الزبائن والصيانة</h1>
+          <p className="mt-1 text-sm text-muted">كل جهاز باعته الشركة أو نصّبته في زبون: رقمه التسلسلي وضمانه، ومواعيد صيانته مع التذكير، وبلاغات الأعطال وسجل الزيارات.</p>
         </div>
         <button onClick={() => { setForm(blank()); setMsg(""); }} data-testid="unit-new" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"><Plus className="size-4" /> تسجيل جهاز</button>
       </div>
@@ -89,10 +89,10 @@ export default function StationServicePage() {
 
       {form && (
         <div className="no-print mb-4 rounded-2xl border border-brand/40 bg-surface p-4 shadow-[var(--shadow-card)]" data-testid="unit-form">
-          <div className="mb-3 flex items-center text-sm font-bold">{form.id ? "تعديل جهاز" : "تسجيل جهاز في مختبر"}<button onClick={() => setForm(null)} aria-label="إغلاق" className="ms-auto text-muted"><X className="size-4" /></button></div>
+          <div className="mb-3 flex items-center text-sm font-bold">{form.id ? "تعديل جهاز" : "تسجيل جهاز في زبون"}<button onClick={() => setForm(null)} aria-label="إغلاق" className="ms-auto text-muted"><X className="size-4" /></button></div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="flex flex-col gap-1 text-xs text-muted">المختبر *
-              <select value={form.lab_id ?? ""} onChange={(e) => setForm({ ...form, lab_id: e.target.value, lab_name: labs.find((l) => l.id === e.target.value)?.name ?? "" })} aria-label="مختبر الجهاز" className={inp}>
+            <label className="flex flex-col gap-1 text-xs text-muted">الزبون *
+              <select value={form.lab_id ?? ""} onChange={(e) => setForm({ ...form, lab_id: e.target.value, lab_name: labs.find((l) => l.id === e.target.value)?.name ?? "" })} aria-label="زبون الجهاز" className={inp}>
                 <option value="">اختر…</option>{labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
             </label>
@@ -126,7 +126,7 @@ export default function StationServicePage() {
         ))}
         {tab === "units" && (
           <div className="ms-auto flex min-w-56 items-center gap-2 rounded-lg border border-line bg-surface px-3">
-            <Search className="size-4 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="المختبر أو الجهاز أو الرقم التسلسلي…" className="w-full bg-transparent py-2 text-sm outline-none" />
+            <Search className="size-4 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="الزبون أو الجهاز أو الرقم التسلسلي…" className="w-full bg-transparent py-2 text-sm outline-none" />
           </div>
         )}
       </div>
@@ -134,7 +134,7 @@ export default function StationServicePage() {
       {tab === "units" && (
         <div className="no-print overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <table className="w-full min-w-[760px] text-sm" data-testid="units-list">
-            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">المختبر</th><th className="px-4 py-3 font-medium">الجهاز</th><th className="px-4 py-3 font-medium">التسلسلي</th><th className="px-4 py-3 font-medium">الضمان</th><th className="px-4 py-3 font-medium">الصيانة القادمة</th><th className="px-4 py-3" /></tr></thead>
+            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">الزبون</th><th className="px-4 py-3 font-medium">الجهاز</th><th className="px-4 py-3 font-medium">التسلسلي</th><th className="px-4 py-3 font-medium">الضمان</th><th className="px-4 py-3 font-medium">الصيانة القادمة</th><th className="px-4 py-3" /></tr></thead>
             <tbody>
               {shown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">لا أجهزة مسجّلة{term ? " بهذا البحث" : " — «تسجيل جهاز» لإضافة أول جهاز"}</td></tr>}
               {shown.map(({ u, next, w, open }) => (
@@ -170,7 +170,7 @@ export default function StationServicePage() {
       {tab === "tickets" && (
         <div className="no-print overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <table className="w-full min-w-[760px] text-sm" data-testid="tickets-list">
-            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">المختبر والجهاز</th><th className="px-4 py-3 font-medium">العطل</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3" /></tr></thead>
+            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">الزبون والجهاز</th><th className="px-4 py-3 font-medium">العطل</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3" /></tr></thead>
             <tbody>
               {data.tickets.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">لا بلاغات — يُفتح البلاغ من سجل الجهاز.</td></tr>}
               {data.tickets.map((t) => {
@@ -261,7 +261,7 @@ function UnitRecord({ u, onEdit, onChanged, onClose, onDeleted, print, setPrint 
           <div>
             <div className="mb-2 text-xs font-semibold text-muted">بلاغ عطل</div>
             <div className="flex flex-wrap gap-2">
-              <input value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="وصف العطل كما أبلغ عنه المختبر" aria-label="وصف العطل" className={`${inp} min-w-48 flex-1`} />
+              <input value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="وصف العطل كما أبلغ عنه الزبون" aria-label="وصف العطل" className={`${inp} min-w-48 flex-1`} />
               <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> عاجل</label>
               <button onClick={async () => { const r = await openTicket({ unit_id: u.id, problem, urgent }); if (r.ok) { setProblem(""); onChanged("فُتح البلاغ."); } }} data-testid="ticket-open" className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">فتح بلاغ</button>
             </div>
@@ -294,11 +294,11 @@ function UnitRecord({ u, onEdit, onChanged, onClose, onDeleted, print, setPrint 
               s={s}
               x={printExtras(getPrefs(), s)}
               title="بطاقة جهاز وسجل صيانة"
-              meta={[["المختبر", u.lab_name], ["الجهاز", u.model], ["الرقم التسلسلي", u.serial || "—"], ["التنصيب", u.installed_on], ["الضمان حتى", u.warranty_until || "—"], ["الصيانة القادمة", next || "—"]]}
+              meta={[["الزبون", u.lab_name], ["الجهاز", u.model], ["الرقم التسلسلي", u.serial || "—"], ["التنصيب", u.installed_on], ["الضمان حتى", u.warranty_until || "—"], ["الصيانة القادمة", next || "—"]]}
               cols={[{ key: "date", label: "التاريخ", width: 90 }, { key: "kind", label: "النوع", width: 90 }, { key: "note", label: "التفاصيل" }, { key: "tech", label: "المهندس", width: 110 }]}
               rows={[...visits].reverse().map((v) => ({ date: v.date, kind: VISIT_LABEL[v.kind], note: v.note ?? "", tech: v.tech ?? "" }))}
               notes={u.notes}
-              signLeft={<div style={{ color: "#6b7280" }}>توقيع المختبر<div style={{ height: 50, borderBottom: "1px solid #9ca3af" }} /></div>}
+              signLeft={<div style={{ color: "#6b7280" }}>توقيع الزبون<div style={{ height: 50, borderBottom: "1px solid #9ca3af" }} /></div>}
             />
           </DocFrame>
         </div>

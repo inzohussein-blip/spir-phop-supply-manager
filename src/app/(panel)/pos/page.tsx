@@ -57,7 +57,7 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     <div>
       <PageHeader
         title={edit ? `تعديل الفاتورة ${edit.saleNo}` : fromQuote ? `تحويل عرض السعر ${fromQuote.quoteNo} إلى فاتورة` : "محطة البيع المباشر"}
-        subtitle={edit ? "غيّر المواد أو الكميات أو الأسعار ثم احفظ — المخزن يُعدَّل بالفرق" : "اختر المختبر ثم المواد، حدّد الكمية والسعر — والمواد المجانية (Free) تُخصم من المخزن بقيمة صفر، ويمكن البيع نقداً أو آجلاً"}
+        subtitle={edit ? "غيّر المنتجات أو الكميات أو الأسعار ثم احفظ — المخزن يُعدَّل بالفرق" : "اختر الزبون ثم المنتجات، حدّد الكمية والسعر — والمنتجات المجانية (Free) تُخصم من المخزن بقيمة صفر، ويمكن البيع نقداً أو آجلاً"}
       />
       <AdminPos key={edit?.id ?? fromQuote?.id ?? startNew ?? "new"} labs={labs} items={items} initialLab={lab ?? ""} defaultDate={today()} edit={edit} creditDays={prefs.creditDays}
         fromQuote={fromQuote} labPrices={labPrices} promos={promos} startAsQuote={startNew === "quote"} reps={prefs.reps} belowCostPolicy={prefs.belowCostPolicy} warnExpired={prefs.warnExpiredSale} />

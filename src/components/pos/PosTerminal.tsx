@@ -211,7 +211,7 @@ export function PosTerminal({
   function repeatLast() {
     const last = history?.last;
     if (!last) return;
-    if (lines.length && !window.confirm("استبدال البنود الحالية ببنود آخر فاتورة لهذا المختبر؟")) return;
+    if (lines.length && !window.confirm("استبدال البنود الحالية ببنود آخر فاتورة لهذا الزبون؟")) return;
     let k = seq;
     const next: Line[] = [];
     for (const l of last.lines) {
@@ -232,12 +232,12 @@ export function PosTerminal({
     if (!p) return;
     setLines((ls) => withPromos(ls.map((l) => (l.free ? l : { ...l, pct: compose(l.pct, p) }))));
     setAllDisc("");
-    toast.info(allDiscKind === "pct" ? `خصم ${v}% على كل المواد` : `خصم ${money(v)} موزّع على المواد`);
+    toast.info(allDiscKind === "pct" ? `خصم ${v}% على كل المنتجات` : `خصم ${money(v)} موزّع على المنتجات`);
   }
   /** Enter in the search: the first match goes on the invoice (also what a barcode reader types). */
   function addFirstMatch() {
     const first = itemMatches.find((i) => i.quantity - used(i.id) > 0 || mode === "quote");
-    if (!first) return void toast.error("لا توجد مادة مطابقة متوفرة");
+    if (!first) return void toast.error("لا توجد منتج مطابق متوفرة");
     add(first); setQ("");
   }
   /** Put the invoice aside on this browser, and start a new one. */
@@ -251,7 +251,7 @@ export function PosTerminal({
     toast.info("عُلّقت الفاتورة — تجدها في «فواتير معلّقة»");
   }
   function resumeDraft(d: PosDraft) {
-    if (lines.length && !window.confirm("في السلة مواد — استبدالها بالفاتورة المعلّقة؟")) return;
+    if (lines.length && !window.confirm("في السلة منتجات — استبدالها بالفاتورة المعلّقة؟")) return;
     let k = seq;
     const next: Line[] = [];
     for (const l of d.lines) { const item = byItem.get(l.itemId); if (item) next.push({ key: k++, item, qty: l.qty, price: l.price, pct: l.pct, free: l.free, note: l.note }); }
@@ -280,8 +280,8 @@ export function PosTerminal({
   const belowCost = mode === "invoice" ? lines.filter(underCost) : [];
 
   function save() {
-    if (!lab) return void toast.error("اختر المختبر أولاً");
-    if (!lines.length) return void toast.error("أضف مادة واحدة على الأقل");
+    if (!lab) return void toast.error("اختر الزبون أولاً");
+    if (!lines.length) return void toast.error("أضف منتج واحد على الأقل");
     if (belowCost.length && belowCostPolicy === "block") return void toast.error(`لا يُحفظ: ${belowCost.map((l) => l.item.name).join("، ")} تُباع بأقل من كلفتها (الإعدادات: منع الحفظ)`);
     if (belowCost.length && !window.confirm(`سعر ${belowCost.map((l) => l.item.name).join("، ")} بعد الخصم أقل من الكلفة — حفظ الفاتورة رغم ذلك؟`)) return;
     const input: SaleInput = {
@@ -334,7 +334,7 @@ export function PosTerminal({
             {drafts.map((d) => (
               <span key={d.id} className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-surface px-2 py-0.5 text-xs">
                 <button type="button" onClick={() => resumeDraft(d)} data-testid="pos-draft-resume" className="inline-flex items-center gap-1 font-semibold text-brand-dark">
-                  <PlayCircle className="size-3.5" /> {labs.find((l) => l.id === d.labId)?.name ?? "بدون مختبر"} · {d.lines.length} مادة
+                  <PlayCircle className="size-3.5" /> {labs.find((l) => l.id === d.labId)?.name ?? "بدون زبون"} · {d.lines.length} منتج
                 </button>
                 <button type="button" onClick={() => dropDraft(d.id)} aria-label="حذف الفاتورة المعلّقة" className="text-muted hover:text-red-600"><X className="size-3" /></button>
               </span>
@@ -344,7 +344,7 @@ export function PosTerminal({
         {/* ── 1. Lab ── */}
         <Card>
           <div className="mb-2 flex items-center gap-2 font-semibold">
-            <span className="grid size-6 place-items-center rounded-full bg-brand text-xs text-white">1</span> المختبر
+            <span className="grid size-6 place-items-center rounded-full bg-brand text-xs text-white">1</span> الزبون
           </div>
           {lab ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-light px-4 py-3" data-testid="pos-lab">
@@ -361,7 +361,7 @@ export function PosTerminal({
             </div>
           ) : (
             <>
-              <input value={labQ} onChange={(e) => setLabQ(e.target.value)} placeholder="ابحث عن مختبر…" className={field} autoFocus />
+              <input value={labQ} onChange={(e) => setLabQ(e.target.value)} placeholder="ابحث عن زبون…" className={field} autoFocus />
               <div className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
                 {labMatches.map((l) => (
                   <button
@@ -376,7 +376,7 @@ export function PosTerminal({
                     </div>
                   </button>
                 ))}
-                {labMatches.length === 0 && <p className="p-2 text-sm text-muted">لا يوجد مختبر — أضفه من «المختبرات»</p>}
+                {labMatches.length === 0 && <p className="p-2 text-sm text-muted">لا يوجد زبون — أضفه من «الزبائن»</p>}
               </div>
             </>
           )}
@@ -402,12 +402,12 @@ export function PosTerminal({
         {/* ── 2. Items ── */}
         <Card>
           <div className="mb-2 flex items-center gap-2 font-semibold">
-            <span className="grid size-6 place-items-center rounded-full bg-brand text-xs text-white">2</span> المواد
+            <span className="grid size-6 place-items-center rounded-full bg-brand text-xs text-white">2</span> المنتجات
           </div>
           <div className="mb-2 flex flex-wrap gap-2">
             <div className="relative min-w-48 flex-1">
               <Search className="pointer-events-none absolute top-2.5 right-3 size-4 text-muted" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) { e.preventDefault(); addFirstMatch(); } }} placeholder="ابحث عن مادة… (Enter يضيف أول نتيجة، ويصلح لقارئ الباركود)" className={`${field} pr-9`} data-testid="pos-item-search" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) { e.preventDefault(); addFirstMatch(); } }} placeholder="ابحث عن منتج… (Enter يضيف أول نتيجة، ويصلح لقارئ الباركود)" className={`${field} pr-9`} data-testid="pos-item-search" />
             </div>
           </div>
           <div className="mb-3 flex flex-wrap gap-1.5">
@@ -418,7 +418,7 @@ export function PosTerminal({
                 onClick={() => setDevice(d)}
                 className={cn("rounded-full border px-3 py-1 text-xs", device === d ? "border-brand bg-brand text-white" : "border-line hover:bg-canvas")}
               >
-                {d || "كل الأجهزة"}
+                {d || "كل الأقسام"}
               </button>
             ))}
           </div>
@@ -439,26 +439,26 @@ export function PosTerminal({
                     <button type="button" onClick={() => add(i)} disabled={left <= 0} className="flex-1 rounded-lg bg-brand px-2 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark disabled:opacity-50">
                       <Plus className="inline size-3.5" /> إضافة
                     </button>
-                    <button type="button" onClick={() => add(i, true)} disabled={left <= 0} title="مادة مجانية" className="rounded-lg border border-green-300 px-2 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50 disabled:opacity-50">
+                    <button type="button" onClick={() => add(i, true)} disabled={left <= 0} title="منتج مجاني" className="rounded-lg border border-green-300 px-2 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50 disabled:opacity-50">
                       <Gift className="inline size-3.5" /> Free
                     </button>
                   </div>
                 </div>
               );
             })}
-            {itemMatches.length === 0 && <p className="p-2 text-sm text-muted">لا توجد مواد — أدخلها من «المخزن والأسعار»</p>}
+            {itemMatches.length === 0 && <p className="p-2 text-sm text-muted">لا توجد منتجات — أدخلها من «المخزن والأسعار»</p>}
           </div>
         </Card>
 
         {/* ── Cart ── */}
         <Card className="data-table p-0">
           {lines.length === 0 ? (
-            <EmptyState icon={<ShoppingCart className="size-6" />} title="السلة فارغة" hint="أضف المواد من الأعلى" />
+            <EmptyState icon={<ShoppingCart className="size-6" />} title="السلة فارغة" hint="أضف المنتجات من الأعلى" />
           ) : (
             <table className="text-sm" data-testid="pos-cart">
               <thead className="border-b border-line text-right text-muted">
                 <tr>
-                  <th className="px-3 py-2.5 font-medium">المادة</th>
+                  <th className="px-3 py-2.5 font-medium">المنتج</th>
                   <th className="w-28 px-3 py-2.5 font-medium">الكمية</th>
                   <th className="w-28 px-3 py-2.5 font-medium">السعر</th>
                   <th className="w-20 px-3 py-2.5 font-medium">خصم %</th>
@@ -478,7 +478,7 @@ export function PosTerminal({
                         <div className="text-xs text-muted" dir="auto">{l.item.device_name ?? ""}</div>
                         <input value={l.note} onChange={(e) => update(l.key, { note: e.target.value })} placeholder="ملاحظة…" className="mt-1 w-full border-0 bg-transparent p-0 text-xs text-muted outline-none" />
                         {short && mode === "invoice" && <div className="text-xs text-red-600">أكثر من المتوفر ({l.item.quantity})</div>}
-                        {!l.free && labPrices[labId]?.[l.item.id] && <div className="text-[11px] font-semibold text-violet-700" data-testid="pos-special">سعر خاص بالمختبر</div>}
+                        {!l.free && labPrices[labId]?.[l.item.id] && <div className="text-[11px] font-semibold text-violet-700" data-testid="pos-special">سعر خاص بالزبون</div>}
                         {mode === "invoice" && underCost(l) && <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600" data-testid="pos-below-cost"><AlertTriangle className="size-3" /> أقل من الكلفة ({money(l.item.cost ?? 0)})</div>}
                       </td>
                       <td className="px-3 py-2">
@@ -527,7 +527,7 @@ export function PosTerminal({
               ))}
             </div>
             <button type="button" onClick={applyAllDiscount} disabled={!(Number(allDisc.replace(/,/g, "")) > 0)} data-testid="pos-all-discount-apply" className="rounded-md bg-brand px-2.5 py-1 font-semibold text-white disabled:opacity-40">تطبيق</button>
-            <span className="text-muted">يُضاف فوق خصم كل مادة، ولا يمسّ المجاني</span>
+            <span className="text-muted">يُضاف فوق خصم كل منتج، ولا يمسّ المجاني</span>
           </div>
         )}
       </div>
@@ -578,7 +578,7 @@ export function PosTerminal({
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={`mt-1 ${field}`} />
           </label>
           <div className="rounded-xl border border-line text-sm">
-            <Row label="عدد الكتات" value={String(totals.kits)} />
+            <Row label="عدد القطع" value={String(totals.kits)} />
             <Row label="الإجمالي" value={money(totals.gross)} unit />
             <Row label="الخصم (من المجاني)" value={money(totals.discount)} unit tone="text-amber-600" />
             <Row label="منه المجاني بسعره" value={money(totals.free)} unit tone="text-green-700" />
@@ -593,12 +593,12 @@ export function PosTerminal({
             {pending ? "جارٍ الحفظ…" : edit ? "حفظ التعديل" : mode === "quote" ? "حفظ عرض السعر" : "حفظ وإصدار الفاتورة"}
           </Button>
           {!edit && (
-            <button type="button" onClick={holdDraft} disabled={!labId && !lines.length} title="حفظها جانباً على هذا المتصفح لخدمة مختبر آخر" data-testid="pos-hold"
+            <button type="button" onClick={holdDraft} disabled={!labId && !lines.length} title="حفظها جانباً على هذا المتصفح لخدمة زبون آخر" data-testid="pos-hold"
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas disabled:opacity-40">
               <PauseCircle className="size-4" /> تعليق الفاتورة
             </button>
           )}
-          {!lab && <p className="text-center text-xs text-muted">اختر المختبر لتفعيل الحفظ</p>}
+          {!lab && <p className="text-center text-xs text-muted">اختر الزبون لتفعيل الحفظ</p>}
           {over && <p className="text-center text-xs text-red-600">بعض الكميات أكثر من المتوفر في المخزن</p>}
         </Card>
       </div>
@@ -607,7 +607,7 @@ export function PosTerminal({
       {lines.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur xl:hidden" data-testid="pos-mobile-bar">
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">{totals.kits} كت · {lab?.name ?? "اختر المختبر"}</div>
+            <div className="text-xs text-muted">{totals.kits} قطعة · {lab?.name ?? "اختر الزبون"}</div>
             <div className="font-bold tabular-nums text-brand-dark">{money(totals.net)} <span className="text-xs font-normal">{CURRENCY}</span></div>
           </div>
           <Button type="button" onClick={save} disabled={pending || !lab || !lines.length || over} className="px-5 py-2.5">

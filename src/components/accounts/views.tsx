@@ -51,8 +51,8 @@ export function ReportView({ from, to, setExport }: ViewProps) {
     if (!v) return;
     const t = v.data.totals;
     setExport?.(() => [
-      { name: "الملخص", rows: [["من", from || "البداية"], ["إلى", to || "اليوم"], ["المختبر", v.data.labLabel], ["الفواتير", t.sales_count], ["الكتات", t.kits], ["الإجمالي", t.gross], ["الخصومات", t.discount], ["المجاني", t.free_value], ["المرتجعات", t.returns ?? 0], ["الصافي", t.net], ["الكلفة", t.cost], ["الربح", t.profit]] },
-      { name: "حسب المختبر", rows: [["المختبر", "الفواتير", "الإجمالي", "الخصم", "المجاني", "الصافي", "الربح"], ...v.data.byLab.map((r) => [r.label, r.sales_count ?? 0, r.gross, r.discount, r.free_value, r.net, r.profit])] },
+      { name: "الملخص", rows: [["من", from || "البداية"], ["إلى", to || "اليوم"], ["الزبون", v.data.labLabel], ["الفواتير", t.sales_count], ["القطع", t.kits], ["الإجمالي", t.gross], ["الخصومات", t.discount], ["المجاني", t.free_value], ["المرتجعات", t.returns ?? 0], ["الصافي", t.net], ["الكلفة", t.cost], ["الربح", t.profit]] },
+      { name: "حسب الزبون", rows: [["الزبون", "الفواتير", "الإجمالي", "الخصم", "المجاني", "الصافي", "الربح"], ...v.data.byLab.map((r) => [r.label, r.sales_count ?? 0, r.gross, r.discount, r.free_value, r.net, r.profit])] },
       { name: "الفواتير", rows: [["الفاتورة", "التفاصيل", "الإجمالي", "الخصم", "المجاني", "الصافي", "الربح"], ...v.data.sales.map((r) => [r.label, r.sub ?? "", r.gross, r.discount, r.free_value, r.net, r.profit])] },
     ]);
   }, [v, from, to, setExport]);
@@ -62,9 +62,9 @@ export function ReportView({ from, to, setExport }: ViewProps) {
   return (
     <div>
       <div className="no-print mb-3 flex flex-wrap items-end gap-2">
-        <label className="text-xs text-muted">المختبر
+        <label className="text-xs text-muted">الزبون
           <select value={lab} onChange={(e) => setLab(e.target.value)} className={`mt-1 ${field} w-52`} data-testid="accounts-lab">
-            <option value="">كل المختبرات</option>
+            <option value="">كل الزبائن</option>
             {v.labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </label>
@@ -85,7 +85,7 @@ export function ReportView({ from, to, setExport }: ViewProps) {
   );
 }
 
-// ── المختبرات: what each lab bought in the period, the active ones and the lapsed ──
+// ── الزبائن: what each lab bought in the period, the active ones and the lapsed ──
 export function LabsView({ from, to, setExport }: ViewProps) {
   const [prefs] = useState(getStatsPrefs);
   const read = useCallback(() => {
@@ -108,35 +108,35 @@ export function LabsView({ from, to, setExport }: ViewProps) {
   }, [from, to, prefs]);
   const [rows] = useLocal(read);
   useEffect(() => {
-    if (rows) setExport?.(() => [{ name: "المختبرات", rows: [["المختبر", "العنوان", "الحالة", "الفواتير", "الكتات", "الصافي", "الربح", "آخر شراء"], ...rows.map((r) => [r.name, r.city, r.active ? "نشط" : "غير نشط", r.sales, r.kits, r.net, r.profit, r.last ?? ""])] }]);
+    if (rows) setExport?.(() => [{ name: "الزبائن", rows: [["الزبون", "العنوان", "الحالة", "الفواتير", "القطع", "الصافي", "الربح", "آخر شراء"], ...rows.map((r) => [r.name, r.city, r.active ? "نشط" : "غير نشط", r.sales, r.kits, r.net, r.profit, r.last ?? ""])] }]);
   }, [rows, setExport]);
   if (!rows) return null;
   const active = rows.filter((r) => r.active);
   const buying = rows.filter((r) => r.sales > 0);
   return (
     <div>
-      <h2 className="mb-3 text-base font-bold">إحصائية المختبرات الفعّالة</h2>
+      <h2 className="mb-3 text-base font-bold">إحصائية الزبائن الفعّالة</h2>
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <StatTile label="المختبرات الفعّالة" value={active.length} hint={`من ${rows.length} مختبر`} icon={<CheckCircle2 className="size-5" />} />
+        <StatTile label="الزبائن الفعّالة" value={active.length} hint={`من ${rows.length} زبون`} icon={<CheckCircle2 className="size-5" />} />
         <StatTile label="اشترت في الفترة" value={buying.length} icon={<ShoppingBag className="size-5" />} tone="neutral" />
         <StatTile label="نشطة بلا شراء" value={active.filter((r) => r.sales === 0).length} hint={prefs.lapseDays ? `منها ${rows.filter((r) => r.lapsed).length} منقطعة (أكثر من ${prefs.lapseDays} يوماً)` : "تستحق المتابعة"} icon={<Building2 className="size-5" />} tone="warn" />
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card>
-          <div className="mb-1 font-semibold">صافي المشتريات لكل مختبر</div>
+          <div className="mb-1 font-semibold">صافي المشتريات لكل زبون</div>
           <p className="mb-4 text-xs text-muted">{CURRENCY}</p>
           <HBarList data={buying.slice(0, 10).map((r) => ({ label: r.name, value: r.net }))} format={money} empty="لا مبيعات في هذه الفترة" />
         </Card>
         <Card className="data-table p-0">
-          {rows.length === 0 ? <EmptyState title="لا توجد مختبرات" hint="أضفها من «محطة البيع ← المختبرات»" /> : (
+          {rows.length === 0 ? <EmptyState title="لا توجد زبائن" hint="أضفها من «محطة البيع ← الزبائن»" /> : (
             <table className="text-sm" data-testid="labs-table">
               <thead className="border-b border-line text-right text-muted">
-                <tr><th className="px-4 py-3 font-medium">المختبر</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3 font-medium">الفواتير</th><th className="px-4 py-3 font-medium">الكتات</th><th className="px-4 py-3 font-medium">الصافي</th><th className="px-4 py-3 font-medium">الربح</th><th className="px-4 py-3 font-medium">آخر شراء</th></tr>
+                <tr><th className="px-4 py-3 font-medium">الزبون</th><th className="px-4 py-3 font-medium">الحالة</th><th className="px-4 py-3 font-medium">الفواتير</th><th className="px-4 py-3 font-medium">القطع</th><th className="px-4 py-3 font-medium">الصافي</th><th className="px-4 py-3 font-medium">الربح</th><th className="px-4 py-3 font-medium">آخر شراء</th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="px-4 py-2.5 font-medium"><Link href={`/station/statement/${r.id}`} className="hover:text-brand-dark hover:underline" title="كشف حساب المختبر">{r.name}</Link>{r.city && <span className="block text-xs text-muted">{r.city}</span>}</td>
+                    <td className="px-4 py-2.5 font-medium"><Link href={`/station/statement/${r.id}`} className="hover:text-brand-dark hover:underline" title="كشف حساب الزبون">{r.name}</Link>{r.city && <span className="block text-xs text-muted">{r.city}</span>}</td>
                     <td className="px-4 py-2.5"><Badge tone={r.active ? "brand" : "neutral"}>{r.active ? "نشط" : "غير نشط"}</Badge>{r.lapsed && <span className="ms-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800" data-testid="lab-lapsed">منقطع</span>}</td>
                     <td className="px-4 py-2.5 tabular-nums">{r.sales}</td>
                     <td className="px-4 py-2.5 tabular-nums">{r.kits}</td>
@@ -154,14 +154,14 @@ export function LabsView({ from, to, setExport }: ViewProps) {
   );
 }
 
-// ── الأجهزة والمواد: kits and profit per device and type, the months, the shortages ──
+// ── الأقسام والمنتجات: kits and profit per device and type, the months, the shortages ──
 export function DevicesView({ from, to, setExport }: ViewProps) {
   const read = useCallback(() => statsData(from, todayYmd(), to), [from, to]);
   const [data] = useLocal(read);
   useEffect(() => {
     if (data) setExport?.(() => [
-      { name: "الأجهزة", rows: [["الجهاز", "النوع", "الكتات", "الربح"], ...data.byDevice.map((d) => [d.label, d.sub ?? "", d.kits, d.profit])] },
-      { name: "أنواع الأجهزة", rows: [["النوع", "الكتات", "الربح"], ...data.byKind.map((d) => [d.label, d.kits, d.profit])] },
+      { name: "الأقسام", rows: [["القسم", "النوع", "القطع", "الربح"], ...data.byDevice.map((d) => [d.label, d.sub ?? "", d.kits, d.profit])] },
+      { name: "أنواع الأقسام", rows: [["النوع", "القطع", "الربح"], ...data.byKind.map((d) => [d.label, d.kits, d.profit])] },
       { name: "الأشهر", rows: [["الشهر", "الصافي", "الربح"], ...data.months.map((m) => [m.m, m.net, m.profit])] },
     ]);
   }, [data, setExport]);
@@ -175,8 +175,8 @@ export function DebtsView({ setExport }: { setExport?: SetExport }) {
   const [v] = useLocal(read);
   useEffect(() => {
     if (v) setExport?.(() => [
-      { name: "الديون", rows: [["المختبر", "الرصيد", "المتأخر"], ...v.accounts.map((a) => [a.lab.name, a.balance, a.overdue])] },
-      { name: "الفواتير المتأخرة", rows: [["الفاتورة", "المختبر", "الاستحقاق", "أيام التأخر", "المتبقي"], ...v.late.map((x) => [x.sale.sale_ref ?? String(x.sale.sale_no), x.sale.lab_name, x.sale.due_date ?? "", x.days, x.due.remaining])] },
+      { name: "الديون", rows: [["الزبون", "الرصيد", "المتأخر"], ...v.accounts.map((a) => [a.lab.name, a.balance, a.overdue])] },
+      { name: "الفواتير المتأخرة", rows: [["الفاتورة", "الزبون", "الاستحقاق", "أيام التأخر", "المتبقي"], ...v.late.map((x) => [x.sale.sale_ref ?? String(x.sale.sale_no), x.sale.lab_name, x.sale.due_date ?? "", x.days, x.due.remaining])] },
     ]);
   }, [v, setExport]);
   if (!v) return null;
@@ -187,12 +187,12 @@ export function DebtsView({ setExport }: { setExport?: SetExport }) {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Figure label="مجموع الديون" value={money(total)} hint={HINTS.debts} testId="debts-total" />
         <Figure label="المتأخر" value={money(overdue)} hint={HINTS.overdue} tone={overdue ? "text-red-600" : undefined} />
-        <Figure label="مختبرات مدينة" value={String(owed.length)} />
+        <Figure label="زبائن مدينة" value={String(owed.length)} />
       </div>
       <Card className="data-table p-0">
-        {v.accounts.length === 0 ? <EmptyState title="لا ديون" hint="كل المختبرات مسدّدة" /> : (
+        {v.accounts.length === 0 ? <EmptyState title="لا ديون" hint="كل الزبائن مسدّدة" /> : (
           <table className="text-sm" data-testid="debts-table">
-            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">المختبر</th><th className="px-4 py-3 font-medium">الرصيد</th><th className="px-4 py-3 font-medium">المتأخر</th><th className="px-4 py-3 font-medium" /></tr></thead>
+            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">الزبون</th><th className="px-4 py-3 font-medium">الرصيد</th><th className="px-4 py-3 font-medium">المتأخر</th><th className="px-4 py-3 font-medium" /></tr></thead>
             <tbody>
               {v.accounts.map((a) => (
                 <tr key={a.lab.id} data-lab={a.lab.name} className="border-b border-line last:border-0">
@@ -237,7 +237,7 @@ export function StockView({ setExport }: { setExport?: SetExport }) {
     const dn = new Map(getDevices().map((d) => [d.id, d.name]));
     const byDev = new Map<string, { name: string; value: number; qty: number; items: number }>();
     for (const i of getItems().filter((x) => x.is_active && x.quantity > 0)) {
-      const k = dn.get(i.deviceId ?? "") ?? "بلا جهاز";
+      const k = dn.get(i.deviceId ?? "") ?? "بلا قسم";
       const o = byDev.get(k) ?? { name: k, value: 0, qty: 0, items: 0 };
       o.value += i.quantity * i.cost; o.qty += i.quantity; o.items++; byDev.set(k, o);
     }
@@ -249,7 +249,7 @@ export function StockView({ setExport }: { setExport?: SetExport }) {
     if (v) setExport?.(() => [
       { name: `شهراً بشهر ${year}`, rows: [["الشهر", "المشتريات", "المبيعات", "كلفة المباع", "مجمل الربح"], ...v.rows.map((r) => [r.m, r.bought, r.net, r.cost, r.profit])] },
       { name: "ما للموردين", rows: [["المورّد", "العمليات", "المبلغ"], ...v.owed.map((o) => [o.name, o.n, o.total])] },
-      { name: "المخزن لكل جهاز", rows: [["الجهاز", "المواد", "الكمية", "القيمة"], ...v.devices.map((d) => [d.name, d.items, d.qty, d.value])] },
+      { name: "المخزن لكل قسم", rows: [["القسم", "المنتجات", "الكمية", "القيمة"], ...v.devices.map((d) => [d.name, d.items, d.qty, d.value])] },
     ]);
   }, [v, year, setExport]);
   if (!v) return null;
@@ -284,9 +284,9 @@ export function StockView({ setExport }: { setExport?: SetExport }) {
           </table>
         </Card>
         <Card className="data-table p-0">
-          <div className="flex items-center px-4 pt-3 font-semibold">المخزن لكل جهاز<Link href="/store/inventory" className="ms-auto text-xs font-normal text-brand-dark hover:underline">المخزن</Link></div>
+          <div className="flex items-center px-4 pt-3 font-semibold">المخزن لكل قسم<Link href="/store/inventory" className="ms-auto text-xs font-normal text-brand-dark hover:underline">المخزن</Link></div>
           <table className="text-sm" data-testid="acc-devices">
-            <thead><tr><th>الجهاز</th><th>المواد</th><th>الكمية</th><th>القيمة</th></tr></thead>
+            <thead><tr><th>القسم</th><th>المنتجات</th><th>الكمية</th><th>القيمة</th></tr></thead>
             <tbody>{v.devices.length === 0 ? <tr><td colSpan={4} className="py-6 text-center text-muted">المخزن فارغ</td></tr> : v.devices.map((d) => <tr key={d.name} data-device={d.name}><td>{d.name}</td><td className="tabular-nums">{d.items}</td><td className="tabular-nums">{d.qty}</td><td className="tabular-nums font-semibold">{money(d.value)}</td></tr>)}</tbody>
           </table>
         </Card>

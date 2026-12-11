@@ -63,7 +63,7 @@ export async function analysis(from: string, to: string): Promise<Analysis> {
   const labName = new Map(ls.map((l) => [l.lab_key, l.lab_name]));
   const items = finish(group(all, (x) => x.item_id ?? x.item_name, (x) => x.item_name, (x) => x.qty, (x) => x.net, (x) => x.cost, (x) => x.device_name ?? undefined));
   const labs = finish(group(all, (x) => x.lab_key, (x) => labName.get(x.lab_key) ?? x.lab_name, (x) => x.qty, (x) => x.net, (x) => x.cost));
-  const devices = finish(group(all, (x) => x.device_name ?? "—", (x) => x.device_name ?? "بدون جهاز", (x) => x.qty, (x) => x.net, (x) => x.cost));
+  const devices = finish(group(all, (x) => x.device_name ?? "—", (x) => x.device_name ?? "بدون قسم", (x) => x.qty, (x) => x.net, (x) => x.cost));
   const top = [...items].sort((a, b) => b.qty - a.qty).slice(0, 10);
 
   // The period before, of the same length (this month so far when no dates are given).
@@ -82,7 +82,7 @@ export async function analysis(from: string, to: string): Promise<Analysis> {
     { label: "صافي المبيعات", now: now.net, before: before.net },
     { label: "صافي الأرباح", now: now.profit, before: before.profit },
     { label: "عدد الفواتير", now: now.sales, before: before.sales },
-    { label: "الكتات", now: now.qty, before: before.qty },
+    { label: "القطع", now: now.qty, before: before.qty },
   ];
 
   // What labs owe, by how long it has been due (credit invoices with something left).

@@ -11,7 +11,7 @@ const OTHER = B.replace('localhost', '127.0.0.1');
   p.on('pageerror', (e) => errs.push(e.message.slice(0, 140)));
   p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  const LAB = 'مختبر النقل ' + Date.now().toString(36);
+  const LAB = 'زبون النقل ' + Date.now().toString(36);
   await sellTo(p, LAB);
 
   await p.goto(B + '/sync/move'); await p.waitForSelector('[data-testid="move-page"]', { timeout: 20000 });

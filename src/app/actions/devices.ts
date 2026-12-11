@@ -11,14 +11,14 @@ export async function saveDevice(formData: FormData): Promise<{ ok: boolean; err
   if (!(await requireRole("sales"))) return { ok: false, error: "لا تملك الصلاحية" };
   const id = t(formData, "id", 40);
   const name = t(formData, "name", 120);
-  if (!name) return { ok: false, error: "اسم الجهاز مطلوب" };
+  if (!name) return { ok: false, error: "اسم القسم مطلوب" };
   const kind = t(formData, "kind", 120) || null;
   const notes = t(formData, "notes", 300) || null;
   try {
     if (id) await query(`update devices set name=$1, kind=$2, notes=$3 where id=$4`, [name, kind, notes, id]);
     else await query(`insert into devices (name, kind, notes) values ($1,$2,$3)`, [name, kind, notes]);
   } catch {
-    return { ok: false, error: "يوجد جهاز بهذا الاسم" };
+    return { ok: false, error: "يوجد قسم بهذا الاسم" };
   }
   revalidatePath("/devices");
   revalidatePath("/inventory");

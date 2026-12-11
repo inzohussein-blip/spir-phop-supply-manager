@@ -10,7 +10,7 @@ import { type Res, t } from "./internal";
 export async function saveLab(f: FormData): Promise<Res> {
   const id = t(f, "id", 60);
   const name = t(f, "name", 120);
-  if (!name) return { ok: false, error: "اسم المختبر مطلوب" };
+  if (!name) return { ok: false, error: "اسم الزبون مطلوب" };
   const v = {
     name,
     owner_name: t(f, "owner_name", 120) || undefined,
@@ -36,9 +36,9 @@ export async function deleteLab(id: string): Promise<void> {
 export async function saveDevice(f: FormData): Promise<Res> {
   const id = t(f, "id", 60);
   const name = t(f, "name", 120);
-  if (!name) return { ok: false, error: "اسم الجهاز مطلوب" };
+  if (!name) return { ok: false, error: "اسم القسم مطلوب" };
   const devices = getDevices();
-  if (devices.some((d) => d.id !== id && d.name.toLowerCase() === name.toLowerCase())) return { ok: false, error: "يوجد جهاز بهذا الاسم" };
+  if (devices.some((d) => d.id !== id && d.name.toLowerCase() === name.toLowerCase())) return { ok: false, error: "يوجد قسم بهذا الاسم" };
   const v = { name, kind: t(f, "kind", 120) || undefined, notes: t(f, "notes", 300) || undefined };
   writeLS(K.devices, id ? devices.map((d) => (d.id === id ? { ...d, ...v } : d)) : [...devices, { id: newId(), ...v }]);
   return { ok: true };

@@ -115,7 +115,7 @@ export function analyticsData(days: 7 | 30 | 90, today = todayYmd()) {
     kpis: [
       { key: "net", label: "صافي المبيعات", value: now.net, change: pct(now.net, before.net), spark: cur.map((d) => d.net), money: true },
       { key: "invoices", label: "الفواتير", value: now.invoices, change: pct(now.invoices, before.invoices), spark: cur.map((d) => d.invoices) },
-      { key: "kits", label: "الكتات المبيوعة", value: kitsOf(inRange), change: pct(kitsOf(inRange), prevKits), spark: kitsSeries },
+      { key: "kits", label: "القطع المبيوعة", value: kitsOf(inRange), change: pct(kitsOf(inRange), prevKits), spark: kitsSeries },
       { key: "profit", label: "صافي الربح", value: now.profit, change: pct(now.profit, before.profit), spark: cur.map((d) => d.profit), money: true },
     ],
     trend: { now: cur.map((_, i) => Math.round(avg(cur.map((d) => d.net), i))), before: prev.map((_, i) => Math.round(avg(prev.map((d) => d.net), i))), labels: cur.map((d, i) => (i % step === 0 || i === cur.length - 1 ? d.date.slice(5) : "")) },
@@ -133,7 +133,7 @@ const setStage = (key: string, stage: string | null) => { const s = { ...stages(
 
 export const QUOTE_STAGES = [
   { id: "new", label: "جديد", tone: "bg-slate-400" },
-  { id: "sent", label: "مُرسل للمختبر", tone: "bg-amber-400" },
+  { id: "sent", label: "مُرسل للزبون", tone: "bg-amber-400" },
   { id: "accepted", label: "مقبول", tone: "bg-indigo-500" },
   { id: "done", label: "تحوّل إلى فاتورة", tone: "bg-emerald-500" },
 ] as const;

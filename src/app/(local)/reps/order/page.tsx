@@ -52,8 +52,8 @@ export default function RepOrderPage() {
 
   async function send() {
     setErr("");
-    if (!lab.trim()) { setErr("اكتب اسم المختبر"); return; }
-    if (!lines.length) { setErr("أضف مادة واحدة على الأقل"); return; }
+    if (!lab.trim()) { setErr("اكتب اسم الزبون"); return; }
+    if (!lines.length) { setErr("أضف منتج واحد على الأقل"); return; }
     const labId = ensureLab(lab, { phone });
     const r = await saveQuote({
       labId, labName: lab, labPhone: phone || known?.phone, rep: rep || undefined, notes: notes || undefined, validDays: prefs.quoteValidDays, origin: "rep",
@@ -79,19 +79,19 @@ export default function RepOrderPage() {
   return (
     <div className="mx-auto max-w-lg pb-28">
       <h1 className="mb-1 flex items-center gap-2 text-xl font-bold"><Smartphone className="size-5" /> طلب مندوب</h1>
-      <p className="mb-4 text-xs text-muted">صفحة للهاتف: خذ طلب المختبر وأرسله إلى محطة البيع. لا يُخصم شيء من المخزن حتى يُحوَّل إلى فاتورة.</p>
+      <p className="mb-4 text-xs text-muted">صفحة للهاتف: خذ طلب الزبون وأرسله إلى محطة البيع. لا يُخصم شيء من المخزن حتى يُحوَّل إلى فاتورة.</p>
 
       <div className="mb-3 grid gap-2 rounded-2xl border border-line bg-surface p-3">
         <input value={rep} onChange={(e) => setRep(e.target.value)} list="rep-names" placeholder="اسم المندوب" aria-label="اسم المندوب" disabled={!!currentUser()} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand" />
         <datalist id="rep-names">{prefs.reps.map((r) => <option key={r} value={r} />)}</datalist>
-        <input value={lab} onChange={(e) => setLab(e.target.value)} list="rep-labs" placeholder="المختبر" aria-label="المختبر" data-testid="rep-lab" className="rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand" />
+        <input value={lab} onChange={(e) => setLab(e.target.value)} list="rep-labs" placeholder="الزبون" aria-label="الزبون" data-testid="rep-lab" className="rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand" />
         <datalist id="rep-labs">{labs.map((l) => <option key={l.id} value={l.name} />)}</datalist>
-        {lab.trim() && !known && <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="هاتف المختبر (مختبر جديد)" inputMode="tel" dir="ltr" className="rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand" />}
+        {lab.trim() && !known && <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="هاتف الزبون (زبون جديد)" inputMode="tel" dir="ltr" className="rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand" />}
       </div>
 
       <div className="sticky top-14 z-10 mb-2 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 md:top-0">
         <Search className="size-4 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن مادة أو جهاز…" aria-label="بحث المواد" className="w-full bg-transparent py-2.5 text-base outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج أو قسم…" aria-label="بحث المنتجات" className="w-full bg-transparent py-2.5 text-base outline-none" />
         {q && <button onClick={() => setQ("")} aria-label="مسح البحث"><X className="size-4 text-muted" /></button>}
       </div>
       <ul className="flex flex-col gap-1.5" data-testid="rep-items">
@@ -123,7 +123,7 @@ export default function RepOrderPage() {
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 p-3 backdrop-blur md:start-72">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{lines.length} مادة</div><div className="font-bold tabular-nums">{money(total)} {CURRENCY}</div></div>
+          <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{lines.length} منتج</div><div className="font-bold tabular-nums">{money(total)} {CURRENCY}</div></div>
           {err && <span className="text-xs text-red-600" role="alert">{err}</span>}
           <button onClick={send} data-testid="rep-send" className="inline-flex items-center gap-2 rounded-2xl bg-brand px-5 py-3 font-semibold text-white"><Send className="size-4" /> إرسال الطلب</button>
         </div>

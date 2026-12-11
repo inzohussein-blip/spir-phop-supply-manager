@@ -20,7 +20,7 @@ export default async function NewPurchaseOrderPage(props: { searchParams: Promis
   const supplier = suppliers.some((s) => s.id === sp.supplier) ? sp.supplier! : null;
   return (
     <div>
-      <PageHeader title="أمر شراء جديد" subtitle={fromReorder ? `من «اقتراح الشراء»: ${lines.length} مادة بالكمية المقترحة — عدّل أو احذف ما تريد قبل الحفظ` : "اختر المورّد والمواد والكميات؛ يُحفظ مسودة ثم يُرسل للمورّد"} />
+      <PageHeader title="أمر شراء جديد" subtitle={fromReorder ? `من «اقتراح الشراء»: ${lines.length} منتج بالكمية المقترحة — عدّل أو احذف ما تريد قبل الحفظ` : "اختر المورّد والمنتجات والكميات؛ يُحفظ مسودة ثم يُرسل للمورّد"} />
       <Card><PoForm suppliers={suppliers} items={items} initial={{ supplier_id: supplier, lines }} /></Card>
     </div>
   );

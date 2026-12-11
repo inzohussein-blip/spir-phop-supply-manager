@@ -61,12 +61,12 @@ export interface AppSettings {
 }
 
 export const DEFAULT_LETTER_BODY =
-  "نخوّل بموجب هذا الكتاب السيد/ة {name} {title_line}{id_line} بمراجعة {recipient} لاستلام المواد المذكورة أدناه نيابةً عنّا، ويكون توقيعه على الاستلام ملزماً لنا.";
+  "نخوّل بموجب هذا الكتاب السيد/ة {name} {title_line}{id_line} بمراجعة {recipient} لاستلام المنتجات المذكورة أدناه نيابةً عنّا، ويكون توقيعه على الاستلام ملزماً لنا.";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  companyName: "شركة سبير للتجهيزات المختبرية",
+  companyName: "شركة سبير للتجهيزات التجميلية",
   companyNameEn: "Spir Laboratory Supplies",
-  tagline: "تجهيز المختبرات بالأجهزة والكواشف",
+  tagline: "تجهيز الزبائن بالأقسام والمنتجات",
   address: "",
   phone: "",
   email: "",
@@ -77,7 +77,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   footerText: "",
   invoiceTitle: "فاتورة مبيعات",
   reportTitle: "كشف الحسابات والأرباح",
-  terms: "البضاعة المباعة لا تُرد ولا تُستبدل إلا بعيب مصنعي.\nيرجى فحص المواد عند الاستلام.",
+  terms: "البضاعة المباعة لا تُرد ولا تُستبدل إلا بعيب مصنعي.\nيرجى فحص المنتجات عند الاستلام.",
   letterTitle: "كتاب تخويل",
   letterBody: DEFAULT_LETTER_BODY,
   letterClosing: "مع التقدير والاحترام",

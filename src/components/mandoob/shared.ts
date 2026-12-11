@@ -45,10 +45,10 @@ export const ERR: Record<string, string> = {
   unreachable: "لا يوجد اتصال بالإنترنت.",
   offline: "لا يوجد اتصال بالشركة — تُعرض آخر بيانات وصلت، وما ترسله يُحفظ على الهاتف ويُرسل تلقائياً عند عودة الاتصال.",
   disabled: "نافذة المندوب غير مفعّلة على هذا الموقع.",
-  bad_lab: "اختر مختبراً من مختبراتك.",
-  no_lines: "أضف مادة واحدة على الأقل.",
+  bad_lab: "اختر زبوناً من زبائنك.",
+  no_lines: "أضف منتج واحد على الأقل.",
   bad_amount: "اكتب المبلغ المستلم.",
-  bad_unit: "اختر الجهاز.",
+  bad_unit: "اختر القسم.",
   no_problem: "اكتب وصف العطل.",
 };
 export const field = "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand";

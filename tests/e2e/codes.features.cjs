@@ -5,7 +5,7 @@ const { B, OWNER, ok, launch, done } = require('./lib.cjs');
 const { PG, freshDb, waitFor } = require('./pgfake.cjs');
 const HDR = { 'x-forwarded-for': '10.20.30.44' };
 const TAG = Date.now().toString(36);
-const LAB = 'مختبر الأجهزة ' + TAG;
+const LAB = 'زبون الأجهزة ' + TAG;
 
 (async () => {
   const b = await launch();
@@ -75,7 +75,7 @@ const LAB = 'مختبر الأجهزة ' + TAG;
   const { p: s1 } = await device();
   await s1.reload(); await s1.waitForSelector('[data-testid="signup-link"]', { timeout: 15000 });
   await s1.click('[data-testid="signup-link"]'); await s1.waitForSelector('[data-testid="signup"] form', { timeout: 15000 });
-  const SELF = 'مختبر مسجّل ذاتياً ' + TAG;
+  const SELF = 'زبون مسجّل ذاتياً ' + TAG;
   await s1.locator('label:has-text("اسم الشركة") input').fill(SELF);
   await s1.locator('label:has-text("رقم الهاتف") input').fill('07711112222');
   await s1.click('button:has-text("تسجيل وبدء التجربة")');
@@ -106,8 +106,8 @@ const LAB = 'مختبر الأجهزة ' + TAG;
   await d1.goto(B + '/'); await d1.goto(B + '/login'); await d1.waitForSelector('input[name="username"]', { timeout: 20000 });
   await d1.fill('input[name="username"]', 'devadmin'); await d1.fill('input[name="password"]', 'dev-pass-1');
   await d1.click('button[type="submit"]'); await d1.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 }).catch(() => {});
-  const PATIENT = 'مختبر التصدير ' + TAG;
-  await d1.goto(B + '/labs'); await d1.click('button:has-text("إضافة مختبر")');
+  const PATIENT = 'زبون التصدير ' + TAG;
+  await d1.goto(B + '/labs'); await d1.click('button:has-text("إضافة زبون")');
   await d1.getByRole('dialog').locator('input[name=name]').fill(PATIENT);
   await d1.getByRole('dialog').getByRole('button', { name: 'حفظ' }).click();
   await d1.locator('tr', { hasText: PATIENT }).first().waitFor({ timeout: 15000 }).catch(() => {});
@@ -131,7 +131,7 @@ const LAB = 'مختبر الأجهزة ' + TAG;
   if (process.env.E2E_SAVE_XLSX) require('node:fs').writeFileSync(process.env.E2E_SAVE_XLSX, file); // to open it by hand
   ok(dl.suggestedFilename().endsWith('.xlsx') && file.slice(0, 2).toString() === 'PK', `export: an .xlsx file (${dl.suggestedFilename()}, ${file.length} bytes)`);
   const text = file.toString('utf8');
-  ok(text.includes('xl/workbook.xml') && text.includes(PATIENT) && text.includes('المختبرات'), 'the workbook holds the company\'s labs (sheet «المختبرات»)');
+  ok(text.includes('xl/workbook.xml') && text.includes(PATIENT) && text.includes('الزبائن'), 'the workbook holds the company\'s labs (sheet «الزبائن»)');
   ok(text.includes('devadmin') && !text.includes('password_hash'), 'accounts without their passwords');
   await em.locator('button:has-text("إغلاق")').click();
 

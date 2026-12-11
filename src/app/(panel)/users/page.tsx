@@ -17,7 +17,7 @@ export default async function UsersPage() {
 
   return (
     <div className="max-w-4xl">
-      <PageHeader title="المستخدمون" subtitle="حسابات الموظفين وأدوارهم وحدودهم — ما يتجاوز حدود المستخدم (خصم أكبر، دين فوق سقف المختبر، مرتجع) يُرسل إلى المدير في «الموافقات»" />
+      <PageHeader title="المستخدمون" subtitle="حسابات الموظفين وأدوارهم وحدودهم — ما يتجاوز حدود المستخدم (خصم أكبر، دين فوق سقف الزبون، مرتجع) يُرسل إلى المدير في «الموافقات»" />
 
       <Card className="mb-4">
         <div className="mb-3 text-sm font-semibold">إضافة مستخدم</div>
@@ -26,7 +26,7 @@ export default async function UsersPage() {
           <input name="username" placeholder="اسم المستخدم" required className={field} />
           <input name="password" type="password" placeholder="كلمة المرور" required className={field} />
           <select name="role" className={field} defaultValue="sales">
-            <option value="sales">مبيعات — البيع والمختبرات والمخزن</option>
+            <option value="sales">مبيعات — البيع والزبائن والمخزن</option>
             <option value="accountant">محاسب — التقارير والإحصائيات</option>
             <option value="rep">مندوب — «طلب مندوب» فقط (طلباته باسمه وبأسعار الشركة)</option>
             <option value="admin">مدير — كل شيء</option>

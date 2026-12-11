@@ -51,8 +51,8 @@ export default function ControlPage() {
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi dark testId="control-kpi-net" label="صافي مبيعات الشهر" value={money(k.net)} note={k.netChange == null ? CURRENCY : `${k.netChange > 0 ? "+" : ""}${k.netChange}% عن الفترة نفسها من الشهر الماضي`} href="/accounts/reports" />
-        <Kpi testId="control-kpi-debt" label="الديون على المختبرات" value={money(k.debt)} note={k.overdue ? `${k.overdue} فاتورة متأخرة` : "لا فواتير متأخرة"} href="/accounts/reports?tab=debts" />
-        <Kpi testId="control-kpi-low" label="مواد تحت الحد الأدنى" value={String(k.low)} note="اقتراح الشراء في المخزن" href="/store/reorder" />
+        <Kpi testId="control-kpi-debt" label="الديون على الزبائن" value={money(k.debt)} note={k.overdue ? `${k.overdue} فاتورة متأخرة` : "لا فواتير متأخرة"} href="/accounts/reports?tab=debts" />
+        <Kpi testId="control-kpi-low" label="منتجات تحت الحد الأدنى" value={String(k.low)} note="اقتراح الشراء في المخزن" href="/store/reorder" />
         <Kpi testId="control-kpi-open" label="طلبات وعروض مفتوحة" value={String(k.open)} note={`${k.quotes} عرض · ${k.orders} طلب مندوب`} href="/accounts/tasks" />
       </div>
 

@@ -42,8 +42,8 @@ export function ReceiveForm({ items, suppliers = [], policy = { suggestMargin: t
   const profit = sale > 0 && unit > 0 ? Math.round(((sale - unit) / unit) * 1000) / 10 : null;
   return (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="receive-form">
-      <label className="text-xs text-muted lg:col-span-2">المادة
-        <select value={v.item_id} onChange={set("item_id")} aria-label="مادة الاستلام" className={`mt-1 ${field}`}>
+      <label className="text-xs text-muted lg:col-span-2">المنتج
+        <select value={v.item_id} onChange={set("item_id")} aria-label="منتج الاستلام" className={`mt-1 ${field}`}>
           <option value="">اختر…</option>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
         </select>
         {it && <span className="mt-0.5 block text-[11px]">الكلفة الحالية {money(it.cost)} · سعر البيع {money(it.price ?? 0)}</span>}
@@ -130,14 +130,14 @@ export function CountForm({ rows }: { rows: CountRow[] }) {
     <div>
       <div className="data-table overflow-x-auto">
         <table className="text-sm" data-testid="count-list">
-          <thead><tr><th>الجهاز</th><th>المادة</th><th>الدفعة</th><th>الإكسباير</th><th>ما تم بيعه</th><th>ما أُعطي مجاناً</th><th>المتبقي (في النظام)</th><th>العدد الفعلي</th><th>الفرق</th><th>سعر البيع</th></tr></thead>
+          <thead><tr><th>القسم</th><th>المنتج</th><th>الدفعة</th><th>الإكسباير</th><th>ما تم بيعه</th><th>ما أُعطي مجاناً</th><th>المتبقي (في النظام)</th><th>العدد الفعلي</th><th>الفرق</th><th>سعر البيع</th></tr></thead>
           <tbody>
             {rows.map((r, i) => {
               const c = counted[r.key];
               const diff = c === undefined || c === "" ? null : Number(c) - r.system;
-              const dev = r.device ?? "بدون جهاز";
-              const newDev = i === 0 || (rows[i - 1].device ?? "بدون جهاز") !== dev;
-              const span = newDev ? rows.slice(i).findIndex((x) => (x.device ?? "بدون جهاز") !== dev) : 0;
+              const dev = r.device ?? "بدون قسم";
+              const newDev = i === 0 || (rows[i - 1].device ?? "بدون قسم") !== dev;
+              const span = newDev ? rows.slice(i).findIndex((x) => (x.device ?? "بدون قسم") !== dev) : 0;
               return (
                 <tr key={r.key} data-item={r.label}>
                   {newDev && <td rowSpan={span < 0 ? rows.length - i : span} className="align-top font-semibold">{dev}</td>}

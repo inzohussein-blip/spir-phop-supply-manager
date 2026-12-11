@@ -1,4 +1,4 @@
-// «سندات القبض»: its own window under «المختبرات والديون»; the receipt form (the lab, part of what it owes,
+// «سندات القبض»: its own window under «الزبائن والديون»; the receipt form (the lab, part of what it owes,
 // the amount in words, the balance before and after); the voucher on its own printed form (half an A4 by
 // default, the invoice's letterhead, its own settings); the amount off the lab's debts and account; the
 // accounts' figures; deleting a voucher gives the amount back.
@@ -10,22 +10,22 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 140)));
   p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الهلالي');
+  await sellTo(p, 'زبون الهلالي');
   // What the lab owed before: an opening balance of 832,000.
   const labs = await kv(p, 'station.labs.v1');
-  await kvPut(p, 'station.labs.v1', labs.map((l) => (l.name === 'مختبر الهلالي' ? { ...l, opening_balance: 832000 } : l)));
-  const lab = labs.find((l) => l.name === 'مختبر الهلالي');
+  await kvPut(p, 'station.labs.v1', labs.map((l) => (l.name === 'زبون الهلالي' ? { ...l, opening_balance: 832000 } : l)));
+  const lab = labs.find((l) => l.name === 'زبون الهلالي');
 
-  // ── The window, under «المختبرات والديون» ──
+  // ── The window, under «الزبائن والديون» ──
   await p.goto(B + '/station'); await p.waitForSelector('aside nav a', { timeout: 20000 });
   const nav = await p.locator('aside nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  ok(nav.indexOf('/station/receipts') === nav.findIndex((h) => h.startsWith('/station/labs')) + 1, '«سندات القبض» right under «المختبرات والديون» in the menu');
+  ok(nav.indexOf('/station/receipts') === nav.findIndex((h) => h.startsWith('/station/labs')) + 1, '«سندات القبض» right under «الزبائن والديون» in the menu');
   await p.locator('aside a[href="/station/receipts"]').first().click();
   await p.waitForSelector('[data-testid="receipts-page"]', { timeout: 20000 });
 
   // ── The receipt form ──
   await p.click('[data-testid="receipt-new"]');
-  await p.fill('input[aria-label="المختبر"]', 'مختبر الهلالي');
+  await p.fill('input[aria-label="الزبون"]', 'زبون الهلالي');
   ok((await p.getByTestId('receipt-prev').innerText()).includes('832,000'), 'typing the lab\'s name shows what it owes (الطلب السابق)');
   ok((await p.inputValue('input[aria-label="المبلغ"]')) === '832000', 'and fills in the amount with it at once');
   await p.fill('input[aria-label="المبلغ"]', '250,000');
@@ -40,7 +40,7 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   // ── The voucher ──
   const v = p.getByTestId('voucher');
   ok((await v.getAttribute('data-paper')) === 'A5L', 'printed on half an A4 sheet by default');
-  ok((await p.getByTestId('voucher-from').innerText()).includes('مختبر الهلالي') && (await p.getByTestId('voucher-amount').innerText()).includes('250,000'), 'received from the lab, the amount');
+  ok((await p.getByTestId('voucher-from').innerText()).includes('زبون الهلالي') && (await p.getByTestId('voucher-amount').innerText()).includes('250,000'), 'received from the lab, the amount');
   ok((await p.getByTestId('voucher-words').innerText()).includes('فقط مئتان وخمسون ألف دينار عراقي لا غير'), 'the amount in words');
   const bal = await p.getByTestId('voucher-balances').innerText();
   ok(bal.includes('832,000') && bal.includes('582,000'), 'the balance before and after (الطلب السابق / الحالي)');
@@ -66,7 +66,7 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   const pay = (await kv(p, 'station.payments.v1'))[0];
   ok(pay.amount === 250000 && pay.prev_balance === 832000 && pay.new_balance === 582000 && pay.time && pay.received_by === 'مرتضى', 'kept with its time, receiver and the balances as printed');
   await p.goto(B + '/station/debts'); await p.waitForTimeout(800);
-  ok((await p.locator('tr', { hasText: 'مختبر الهلالي' }).first().innerText()).includes('582,000'), 'the lab\'s debt is 582,000 now');
+  ok((await p.locator('tr', { hasText: 'زبون الهلالي' }).first().innerText()).includes('582,000'), 'the lab\'s debt is 582,000 now');
   await p.goto(B + '/accounts'); await p.waitForTimeout(1200);
   ok((await p.getByTestId('dash-collections').innerText()).includes('250,000'), 'counted in the accounts\' «مقبوضات اليوم»');
 
@@ -86,7 +86,7 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   ok(await p.getByTestId('receipt-row').count() === 1 && (await p.getByTestId('receipts-total').innerText()).includes('250,000'), 'the voucher in the list, with the total');
   await p.click('button[aria-label="حذف السند"]'); await p.waitForTimeout(500);
   await p.goto(B + '/station/debts'); await p.waitForTimeout(800);
-  ok((await p.locator('tr', { hasText: 'مختبر الهلالي' }).first().innerText()).includes('832,000'), 'deleted: the amount is back on the lab\'s debt');
+  ok((await p.locator('tr', { hasText: 'زبون الهلالي' }).first().innerText()).includes('832,000'), 'deleted: the amount is back on the lab\'s debt');
   ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
   await b.close();
   done();

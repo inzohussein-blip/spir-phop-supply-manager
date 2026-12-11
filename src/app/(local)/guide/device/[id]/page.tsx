@@ -20,11 +20,11 @@ import { Presentation } from "@/components/guide/Presentation";
 type Tab = "card" | "materials" | "usage" | "tests" | "maintenance" | "links";
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "card", label: "البطاقة التعريفية", icon: IdCard },
-  { id: "materials", label: "المواد", icon: Package },
+  { id: "materials", label: "المنتجات", icon: Package },
   { id: "usage", label: "طريقة الاستعمال", icon: ListOrdered },
   { id: "tests", label: "الفحوص المدعومة", icon: FlaskConical },
   { id: "maintenance", label: "الصيانة والصور", icon: Wrench },
-  { id: "links", label: "أجهزة مرتبطة", icon: Network },
+  { id: "links", label: "أقسام مرتبطة", icon: Network },
 ];
 
 const money = (n: number) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -96,7 +96,7 @@ export default function GuideDevicePage() {
   return (
     <div>
       <div className="no-print">
-        <Link href="/guide" className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-ink"><ArrowRight className="size-3.5" /> مكتبة الأجهزة</Link>
+        <Link href="/guide" className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-ink"><ArrowRight className="size-3.5" /> مكتبة الأقسام</Link>
 
         {/* Header */}
         <div className="mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
@@ -130,7 +130,7 @@ export default function GuideDevicePage() {
             </label>
             <button
               onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setPresent(true); }}
-              title="عرض بطاقة الجهاز كشرائح على الشاشة للعملاء أو الفنيين"
+              title="عرض بطاقة القسم كشرائح على الشاشة للعملاء أو الفنيين"
               data-testid="guide-present"
               className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"
             >
@@ -145,7 +145,7 @@ export default function GuideDevicePage() {
             <Link href={`/guide/edit?id=${device.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas">
               <Pencil className="size-4" /> تعديل
             </Link>
-            <button onClick={remove} title="حذف الجهاز من الدليل" className="grid size-9 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
+            <button onClick={remove} title="حذف القسم من الدليل" className="grid size-9 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
           </div>
         </div>
 
@@ -163,10 +163,10 @@ export default function GuideDevicePage() {
 
         {tab === "card" && (
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card title="استخدام الجهاز" icon={IdCard}>{device.purpose ? <RichText text={device.purpose} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
+            <Card title="استخدام القسم" icon={IdCard}>{device.purpose ? <RichText text={device.purpose} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
             <Card title="مبدأ العمل" icon={Cpu}>{device.summary ? <RichText text={device.summary} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
             <div className="lg:col-span-2">
-              <Card title="بيانات الجهاز" icon={Cpu}>
+              <Card title="بيانات القسم" icon={Cpu}>
                 <Row k="النوع" v={device.kind} /><Row k="الشركة المصنّعة" v={device.manufacturer} /><Row k="المواصفات" v={device.specs} />
                 {!device.kind && !device.manufacturer && !device.specs && <p className="text-sm text-muted">—</p>}
               </Card>
@@ -205,21 +205,21 @@ export default function GuideDevicePage() {
 
         {tab === "materials" && (
           <div className="grid gap-4">
-            <Card title="مواد الجهاز في محطة البيع (السعر والمخزون)" icon={Package}>
+            <Card title="منتجات القسم في محطة البيع (السعر والمخزون)" icon={Package}>
               <div className="mb-3 flex flex-wrap gap-2" data-testid="guide-device-links">
-                <Link href={`/store?device=${encodeURIComponent(device.name)}`} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:bg-canvas">شراء مواد لهذا الجهاز</Link>
-                <Link href={`/station?device=${encodeURIComponent(device.name)}`} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:bg-canvas">بيع مواد هذا الجهاز</Link>
+                <Link href={`/store?device=${encodeURIComponent(device.name)}`} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:bg-canvas">شراء منتجات لهذا الجهاز</Link>
+                <Link href={`/station?device=${encodeURIComponent(device.name)}`} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:bg-canvas">بيع منتجات هذا الجهاز</Link>
                 <Link href="/store/inventory" className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:bg-canvas">المخزن</Link>
               </div>
               {materials.length === 0 ? (
                 <p className="text-sm text-muted">
-                  لا مواد مربوطة بجهاز باسم «{device.name}» في محطة البيع على هذا الجهاز. أضفها أو اشترِها من{" "}
+                  لا منتجات مربوطة بقسم باسم «{device.name}» في محطة البيع على هذا الجهاز. أضفها أو اشترِها من{" "}
                   <Link href="/store/inventory" className="font-semibold text-brand-dark underline">المشتريات والمخزن</Link> بهذا الجهاز فتُضاف تلقائياً.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[520px] text-sm" data-testid="guide-station-materials">
-                    <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المادة</th><th className="py-2 font-medium">السعر</th><th className="py-2 font-medium">الخصم</th><th className="py-2 font-medium">المخزون</th><th className="py-2 font-medium">ملاحظات</th></tr></thead>
+                    <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المنتج</th><th className="py-2 font-medium">السعر</th><th className="py-2 font-medium">الخصم</th><th className="py-2 font-medium">المخزون</th><th className="py-2 font-medium">ملاحظات</th></tr></thead>
                     <tbody>
                       {materials.map((m) => (
                         <tr key={m.id} className="border-b border-line last:border-0">
@@ -235,7 +235,7 @@ export default function GuideDevicePage() {
                 </div>
               )}
             </Card>
-            <Card title="مواد أخرى يستعملها الجهاز (كواشف، محاليل، مستهلكات)" icon={FlaskConical}>
+            <Card title="منتجات أخرى يستعملها القسم (منتجات، محاليل، مستهلكات)" icon={FlaskConical}>
               {device.materials.length === 0 ? <p className="text-sm text-muted">—</p> : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {device.materials.map((m) => (
@@ -296,7 +296,7 @@ export default function GuideDevicePage() {
         )}
 
         {tab === "tests" && (
-          <Card title={`الفحوص التي يدعمها الجهاز (${device.tests.length})`} icon={FlaskConical}>
+          <Card title={`الفحوص التي يدعمها القسم (${device.tests.length})`} icon={FlaskConical}>
             {device.tests.length === 0 ? <p className="text-sm text-muted">لم تُضف فحوص بعد — أضفها من «تعديل».</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-sm" data-testid="guide-tests">
@@ -351,7 +351,7 @@ export default function GuideDevicePage() {
                 </div>
               )}
             </Card>
-            <Card title="أجهزة تشير إلى هذا الجهاز" icon={Network}>
+            <Card title="أقسام تشير إلى هذا الجهاز" icon={Network}>
               {back.length === 0 ? <p className="text-sm text-muted">—</p> : (
                 <div className="flex flex-col gap-2">
                   {back.map((b) => (

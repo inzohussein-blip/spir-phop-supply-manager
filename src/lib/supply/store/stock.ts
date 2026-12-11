@@ -95,17 +95,17 @@ export function itemLots(itemId: string, bal = lotBalances()): (Lot & { balance:
 export async function saveItem(f: FormData): Promise<Res> {
   const id = t(f, "id", 60);
   const name = t(f, "name", 160);
-  if (!name) return { ok: false, error: "اسم المادة مطلوب" };
+  if (!name) return { ok: false, error: "اسم المنتج مطلوب" };
   const dev = deviceId(t(f, "device", 120));
   const items = getItems();
-  if (items.some((i) => i.id !== id && i.name.toLowerCase() === name.toLowerCase() && i.deviceId === dev)) return { ok: false, error: "هذه المادة موجودة لنفس الجهاز" };
+  if (items.some((i) => i.id !== id && i.name.toLowerCase() === name.toLowerCase() && i.deviceId === dev)) return { ok: false, error: "هذا المنتج موجود لنفس القسم" };
   const v = {
     name,
     deviceId: dev,
     price: Math.max(0, n(f, "price")),
     discount_pct: Math.min(100, Math.max(0, n(f, "discount_pct"))),
     cost: Math.max(0, n(f, "cost")),
-    unit: t(f, "unit", 20) || "كت",
+    unit: t(f, "unit", 20) || "قطعة",
     notes: t(f, "notes", 300) || undefined,
   };
   if (id) {
@@ -181,7 +181,7 @@ export function ensureStockItem(name: string, deviceName: string, unitCost: numb
   }
   const cost = Math.max(0, Math.round(Number(unitCost) || 0));
   const price = salePrice != null && Number(salePrice) > 0 ? Math.round(Number(salePrice)) : cost;
-  const item: Item = { id: newId(), name: nm, deviceId: dev, price, discount_pct: 0, cost, quantity: 0, unit: "كت", is_active: true, ledger: true };
+  const item: Item = { id: newId(), name: nm, deviceId: dev, price, discount_pct: 0, cost, quantity: 0, unit: "قطعة", is_active: true, ledger: true };
   writeLS(K.items, [...items, item]);
   return item.id;
 }
@@ -269,7 +269,7 @@ export async function saveCount(input: { date?: string; note?: string; lines: { 
     lines.push({ item_id: it.id, item_name: it.name, lot_id: lot?.id, lot: lot?.lot, system, counted, diff, value: diff * it.cost });
     if (diff) ops.push({ itemId: it.id, qty: diff, kind: "adjust", unit_cost: it.cost, countId: id, note: `جرد ${date}`, ...(lot ? { lotId: lot.id } : {}) });
   }
-  if (!lines.length) return { ok: false, error: "أدخل الكمية المعدودة لمادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false, error: "أدخل الكمية المعدودة لمنتج واحد على الأقل" };
   applyOps(ops);
   writeLS(K.counts, [...getCounts(), { id, date, note: String(input.note ?? "").trim().slice(0, 300) || null, lines, created_at: Date.now() }]);
   return { ok: true, id };

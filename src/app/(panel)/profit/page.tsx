@@ -70,7 +70,7 @@ export default async function ProfitPage(props: { searchParams: Promise<{ p?: st
             <tbody>
               {[
                 ["صافي المبيعات (بعد الخصم والمرتجعات)", sales, ""],
-                ["− كلفة المواد المباعة (مع المجاني)", -cogs, "text-muted"],
+                ["− كلفة المنتجات المباعة (مع المجاني)", -cogs, "text-muted"],
                 ["= مجمل الربح", gross, "font-bold"],
                 ...costs.byCat.map((c) => [`− ${c.category}`, -c.amount, "text-muted"] as [string, number, string]),
                 ["− عمولات المندوبين", -commission, "text-muted"],
@@ -80,7 +80,7 @@ export default async function ProfitPage(props: { searchParams: Promise<{ p?: st
               ))}
             </tbody>
           </table>
-          <p className="px-5 py-3 text-[11px] text-muted">المشتريات ({money(costs.purchases)}) لا تُطرح هنا: تدخل الكلفة عند بيع المواد. المصروفات من <Link href="/expenses" className="text-brand-dark hover:underline">المصروفات</Link>، والعمولات حسب نسب المندوبين في الإعدادات.</p>
+          <p className="px-5 py-3 text-[11px] text-muted">المشتريات ({money(costs.purchases)}) لا تُطرح هنا: تدخل الكلفة عند بيع المنتجات. المصروفات من <Link href="/expenses" className="text-brand-dark hover:underline">المصروفات</Link>، والعمولات حسب نسب المندوبين في الإعدادات.</p>
         </Card>
         <Card className="p-0">
           <div className="border-b border-line px-5 py-3 font-semibold">سنة {year} شهراً بشهر</div>

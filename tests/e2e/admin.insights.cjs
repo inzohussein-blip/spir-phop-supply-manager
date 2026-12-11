@@ -45,11 +45,11 @@ function makeXlsx(rows) {
 
   const stamp = Date.now().toString(36);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-'));
-  const I1 = `Imported Kit ${stamp}`, I2 = `Imported Calib ${stamp}`, DEV = `Device ${stamp}`, L1 = `مختبر مستورد ${stamp}`, L2 = `مختبر الأمل ${stamp}`;
+  const I1 = `Imported Kit ${stamp}`, I2 = `Imported Calib ${stamp}`, DEV = `Device ${stamp}`, L1 = `زبون مستورد ${stamp}`, L2 = `زبون الأمل ${stamp}`;
 
   // ── Import items from a CSV ──
   const csv = path.join(dir, 'items.csv');
-  fs.writeFileSync(csv, `﻿اسم المادة,الجهاز,السعر,الكلفة,الكمية\n${I1},${DEV},"120,000",80000,7\n${I2},${DEV},50000,30000,0\n,${DEV},1,1,1\n`);
+  fs.writeFileSync(csv, `﻿اسم المنتج,القسم,السعر,الكلفة,الكمية\n${I1},${DEV},"120,000",80000,7\n${I2},${DEV},50000,30000,0\n,${DEV},1,1,1\n`);
   await p.goto(B + '/import'); await p.waitForSelector('[data-testid="importer"]');
   await p.setInputFiles('[data-testid="import-file"]', csv);
   await p.waitForSelector('[data-testid="import-preview"]', { timeout: 15000 });
@@ -59,18 +59,18 @@ function makeXlsx(rows) {
   ok((await p.getByTestId('import-done').innerText()).includes('أُضيف 2'), 'imported: 2 items added');
   await p.goto(B + '/inventory?q=' + encodeURIComponent(I1));
   const irow = await p.locator('tr', { hasText: I1 }).first().innerText();
-  ok(/7\s*كت/.test(irow) && irow.includes('120,000') && irow.includes(DEV), 'the item is in the stock with its device, price and quantity (and the link\'s search shows it)');
+  ok(/7\s*قطعة/.test(irow) && irow.includes('120,000') && irow.includes(DEV), 'the item is in the stock with its device, price and quantity (and the link\'s search shows it)');
 
   // ── Import labs from a real .xlsx; then again with an update ──
   const x1 = path.join(dir, 'labs.xlsx');
-  fs.writeFileSync(x1, makeXlsx([['اسم المختبر', 'الهاتف', 'المدينة'], [L1, '07700000001', 'البصرة'], [L2, '07700000002', 'النجف']]));
+  fs.writeFileSync(x1, makeXlsx([['اسم الزبون', 'الهاتف', 'المدينة'], [L1, '07700000001', 'البصرة'], [L2, '07700000002', 'النجف']]));
   await p.goto(B + '/import'); await p.click('[data-testid="import-kind-labs"]');
   await p.setInputFiles('[data-testid="import-file"]', x1);
   await p.waitForSelector('[data-testid="import-preview"]', { timeout: 15000 });
   ok((await p.getByTestId('import-new').innerText()) === '2', '.xlsx preview (deflated, shared strings): 2 new labs');
   await p.click('[data-testid="import-save"]'); await p.waitForSelector('[data-testid="import-done"]', { timeout: 15000 });
   const x2 = path.join(dir, 'labs2.xlsx');
-  fs.writeFileSync(x2, makeXlsx([['المختبر', 'الهاتف'], [L1, '07709999999']]));
+  fs.writeFileSync(x2, makeXlsx([['الزبون', 'الهاتف'], [L1, '07709999999']]));
   await p.setInputFiles('[data-testid="import-file"]', x2);
   await p.waitForSelector('[data-testid="import-preview"]', { timeout: 15000 });
   ok((await p.getByTestId('import-have').innerText()) === '1', 'the same lab again: «موجود»');
@@ -96,8 +96,8 @@ function makeXlsx(rows) {
   await p.keyboard.press('Control+k');
   await p.waitForSelector('[data-testid="palette"]');
   await p.fill('input[aria-label="بحث سريع"]', `مستورد ${stamp}`);
-  await p.waitForSelector('[data-testid="palette"] button[data-hint^="مختبر"]', { timeout: 10000 }).catch(() => {});
-  ok((await p.locator('[data-testid="palette"] button[data-hint^="مختبر"]').allInnerTexts()).some((t) => t.includes(L1)), 'Ctrl+K: typing finds the lab');
+  await p.waitForSelector('[data-testid="palette"] button[data-hint^="زبون"]', { timeout: 10000 }).catch(() => {});
+  ok((await p.locator('[data-testid="palette"] button[data-hint^="زبون"]').allInnerTexts()).some((t) => t.includes(L1)), 'Ctrl+K: typing finds the lab');
   await p.fill('input[aria-label="بحث سريع"]', `#${saleNo}`);
   await p.waitForSelector('[data-testid="palette"] button[data-hint="فاتورة"]', { timeout: 10000 }).catch(() => {});
   await p.locator('[data-testid="palette"] button[data-hint="فاتورة"]', { hasText: `#${saleNo}` }).first().click();

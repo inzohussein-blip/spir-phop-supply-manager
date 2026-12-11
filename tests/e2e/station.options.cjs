@@ -13,8 +13,8 @@ const os = require('node:os');
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
 
   // Two sales to two labs (one with a free kit).
-  await sellTo(p, 'مختبر أ', { free: 1 });
-  await sellTo(p, 'مختبر ب');
+  await sellTo(p, 'زبون أ', { free: 1 });
+  await sellTo(p, 'زبون ب');
 
   // ── Settings: the company and the letterhead (lab-station style: saved on leaving a field, no tabs) ──
   await p.goto(B + '/station/settings'); await p.waitForSelector('[data-testid="set-company"]', { timeout: 20000 });
@@ -45,27 +45,27 @@ const os = require('node:os');
   await p.goto(B + '/station/sales'); await p.locator('tr', { hasText: '1001' }).getByRole('link', { name: /PDF/ }).click(); await p.waitForURL(/\/station\/invoice\//);
   const inv = p.locator('#doc-sheet');
   ok((await inv.innerText()).includes('شركة الاختبار للتجهيز'), 'invoice carries the company name');
-  ok(!(await inv.locator('th', { hasText: 'الجهاز' }).count()), 'the hidden «device» column is gone');
+  ok(!(await inv.locator('th', { hasText: 'القسم' }).count()), 'the hidden «device» column is gone');
   ok(await inv.locator('header img').count() === 1, 'the logo is on the letterhead');
 
   // ── Accounts and statistics: the report ──
   await p.goto(B + '/accounts/report'); await p.waitForSelector('#doc-sheet', { timeout: 20000 });
   let rep = await p.locator('#doc-sheet').innerText();
-  ok(rep.includes('مختبر أ') && rep.includes('مختبر ب') && rep.includes('200,000'), 'accounts: both labs and the total sold (200,000)');
+  ok(rep.includes('زبون أ') && rep.includes('زبون ب') && rep.includes('200,000'), 'accounts: both labs and the total sold (200,000)');
   ok(rep.includes('صافي الأرباح') && rep.includes('20,000'), 'accounts: net profit = 200,000 − 3 × 60,000');
-  const labB = (await kv(p, 'station.labs.v1')).find((l) => l.name === 'مختبر ب').id;
+  const labB = (await kv(p, 'station.labs.v1')).find((l) => l.name === 'زبون ب').id;
   await p.selectOption('[data-testid="accounts-lab"]', labB); await p.waitForTimeout(400);
   rep = await p.locator('#doc-sheet').innerText();
-  ok(rep.includes('مختبر ب') && !rep.includes('مختبر أ'), 'accounts: filtered to one lab');
+  ok(rep.includes('زبون ب') && !rep.includes('زبون أ'), 'accounts: filtered to one lab');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /تنزيل PDF/ }).click()]);
   ok(fs.readFileSync(await dl.path()).subarray(0, 5).toString('latin1') === '%PDF-', 'accounts: the report as PDF');
 
   // ── Accounts and statistics: the statistics ──
-  await p.goto(B + '/accounts/stats'); await p.waitForSelector('text=الكتات المبيوعة لكل جهاز', { timeout: 20000 });
+  await p.goto(B + '/accounts/stats'); await p.waitForSelector('text=القطع المبيوعة لكل قسم', { timeout: 20000 });
   const st = await p.locator('main').innerText();
-  ok(st.includes('Test Device') && st.includes('مختبر أ'), 'statistics: kits per device and the active labs');
-  await p.goto(B + '/accounts/labs'); await p.waitForSelector('text=إحصائية المختبرات الفعّالة');
-  const rowA = (await p.locator('tr', { hasText: 'مختبر أ' }).innerText()).split(/\t|\n/).map((x) => x.trim());
+  ok(st.includes('Test Device') && st.includes('زبون أ'), 'statistics: kits per device and the active labs');
+  await p.goto(B + '/accounts/labs'); await p.waitForSelector('text=إحصائية الزبائن الفعّالة');
+  const rowA = (await p.locator('tr', { hasText: 'زبون أ' }).innerText()).split(/\t|\n/).map((x) => x.trim());
   ok(rowA.includes('2'), `active labs: kits bought by the lab, 1 + 1 free (${rowA.join(' | ')})`);
 
   // ── Authorization letters (in the sales station): their texts in its settings, the fuller letter ──
@@ -80,25 +80,25 @@ const os = require('node:os');
   await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
   const lf = p.getByTestId('letter-form');
   ok((await lf.locator('select[name=from_gov]').inputValue()) === 'بغداد' && !!(await lf.locator('input[name=valid_to]').inputValue()), 'a new letter starts from Baghdad, valid for the set days');
-  await lf.locator('input[name=recipient]').fill('مذخر الرافدين');
+  await lf.locator('input[name=recipient]').fill('متجر الرافدين');
   await lf.locator('select[name=to_gov]').selectOption('البصرة');
-  await lf.locator('input[name=destination]').fill('مختبر الشفاء');
+  await lf.locator('input[name=destination]').fill('زينب علي');
   await lf.locator('input[name=purpose]').fill('توصيل ونصب');
   await lf.locator('input[name=authorized_name]').fill('علي حسن');
   await lf.locator('input[name=authorized_id]').fill('199012345678');
   await lf.locator('input[name=phone]').fill('07701234567');
   await lf.locator('input[name=driver]').fill('حسين علي');
   await lf.locator('input[name=plate]').fill('بغداد 12345');
-  await lf.locator('input[aria-label="المادة 1"]').fill('Glucose');
+  await lf.locator('input[aria-label="المنتج 1"]').fill('Glucose');
   await lf.locator('input[aria-label="الكمية 1"]').fill('2');
   await lf.locator('button:has-text("إضافة سطر")').click();
-  await lf.locator('input[aria-label="المادة 2"]').fill('Mindray BS-240');
+  await lf.locator('input[aria-label="المنتج 2"]').fill('المكياج');
   await lf.locator('input[aria-label="الرقم التسلسلي 2"]').fill('BS240-99812');
   await lf.getByRole('button', { name: /حفظ/ }).click();
   await p.waitForURL(/\/letters\/view\//);
   let lt = await p.locator('#doc-sheet').innerText();
-  ok(lt.includes('مذخر الرافدين') && lt.includes('علي حسن') && lt.includes('199012345678'), 'letter: recipient, person, ID');
-  ok(lt.includes('من محافظة بغداد إلى محافظة البصرة') && lt.includes('مختبر الشفاء') && lt.includes('توصيل ونصب') && lt.includes('يسري هذا التخويل'), 'letter: the route, destination, purpose and validity in its sentence');
+  ok(lt.includes('متجر الرافدين') && lt.includes('علي حسن') && lt.includes('199012345678'), 'letter: recipient, person, ID');
+  ok(lt.includes('من محافظة بغداد إلى محافظة البصرة') && lt.includes('زينب علي') && lt.includes('توصيل ونصب') && lt.includes('يسري هذا التخويل'), 'letter: the route, destination, purpose and validity in its sentence');
   ok(lt.includes('بغداد 12345') && lt.includes('حسين علي') && lt.includes('07701234567'), 'letter: the bearer\'s phone, driver and plate');
   ok(lt.includes('BS240-99812') && lt.includes('Glucose'), 'letter: the items with the serial number');
   ok(lt.includes('شركة الاختبار للتجهيز') && lt.includes('وتقبلوا فائق الاحترام'), 'letter: company letterhead, and the closing from the letters station');
@@ -153,7 +153,7 @@ const os = require('node:os');
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
   ok(await p.locator('[data-testid="board-item"]').count() === 0, 'device groups folded on the board');
   await p.selectOption('[data-testid="board-rep"]', 'مندوب الفحص');
-  await boardSale(p, 'مختبر الإعدادات', [{ item: 'Test Kit', qty: 1 }]);
+  await boardSale(p, 'زبون الإعدادات', [{ item: 'Test Kit', qty: 1 }]);
   ok((await kv(p, 'station.sales.v1')).some((s) => s.rep === 'مندوب الفحص'), 'the sale keeps its sales rep');
   const prev = p.getByTestId('board-preview');
   ok((await prev.innerText()).includes('مندوب الفحص'), 'the rep is printed on the invoice');
@@ -164,7 +164,7 @@ const os = require('node:os');
   await p.goto(B + '/accounts/report'); await p.waitForSelector('[data-testid="accounts-rep"]');
   await p.selectOption('[data-testid="accounts-rep"]', 'مندوب الفحص'); await p.waitForTimeout(400);
   const repDoc = await p.locator('#doc-sheet').innerText();
-  ok(repDoc.includes('المندوب: مندوب الفحص') && repDoc.includes('مختبر الإعدادات') && !repDoc.includes('مختبر أ'), 'accounts report filtered by sales rep');
+  ok(repDoc.includes('المندوب: مندوب الفحص') && repDoc.includes('زبون الإعدادات') && !repDoc.includes('زبون أ'), 'accounts report filtered by sales rep');
 
   // ── A custom side-menu page («واجهات مخصّصة») ──
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
@@ -172,8 +172,8 @@ const os = require('node:os');
   await p.click('aside button:has-text("إضافة واجهة")');
   await p.waitForURL(/\/station\/page\//);
   p.on('dialog', (d) => d.accept());
-  await p.fill('textarea', 'سعر خاص لمختبر الشفاء'); await p.click('button:has-text("حفظ")'); await p.waitForTimeout(300);
-  ok((await kv(p, 'station.pages.v1'))[0].content === 'سعر خاص لمختبر الشفاء' && await p.locator('aside a', { hasText: 'قائمة الأسعار الخاصة' }).count() === 1, 'custom page added to the side menu and saved');
+  await p.fill('textarea', 'سعر خاص لزينب علي'); await p.click('button:has-text("حفظ")'); await p.waitForTimeout(300);
+  ok((await kv(p, 'station.pages.v1'))[0].content === 'سعر خاص لزينب علي' && await p.locator('aside a', { hasText: 'قائمة الأسعار الخاصة' }).count() === 1, 'custom page added to the side menu and saved');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

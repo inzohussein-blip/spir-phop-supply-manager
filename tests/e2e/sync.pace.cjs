@@ -10,7 +10,7 @@ const KEY = process.env.E2E_HUB_KEY || '';
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 140))); p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الإيقاع ' + Date.now().toString(36));
+  await sellTo(p, 'زبون الإيقاع ' + Date.now().toString(36));
   await p.goto(B + '/sync/auto'); await p.waitForSelector('[data-testid="hub-key"]', { timeout: 20000 });
   await p.fill('input[aria-label="مفتاح الخادم"]', KEY); await p.click('[data-testid="hub-key"] button'); await p.waitForTimeout(500);
   await p.check('input[aria-label="المزامنة التلقائية"]');

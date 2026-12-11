@@ -17,8 +17,8 @@ export function UnitForm({ labs, models, sales, warrantyMonths, serviceMonths, t
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   return (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="unit-form">
-      <label className="text-xs text-muted">المختبر
-        <select value={v.lab_id} onChange={set("lab_id")} aria-label="مختبر الجهاز" className={`mt-1 ${field}`}><option value="">اختر…</option>{labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+      <label className="text-xs text-muted">الزبون
+        <select value={v.lab_id} onChange={set("lab_id")} aria-label="زبون الجهاز" className={`mt-1 ${field}`}><option value="">اختر…</option>{labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
       </label>
       <label className="text-xs text-muted">الجهاز<input list="unit-models" value={v.model} onChange={set("model")} aria-label="اسم الجهاز" className={`mt-1 ${field}`} /></label>
       <datalist id="unit-models">{models.map((m) => <option key={m} value={m} />)}</datalist>

@@ -12,13 +12,13 @@ export const TAB_GROUPS: TabGroup[] = [
     { href: "/station/trash", label: "سلة المحذوفات" },
   ] },
   { id: "labs", tabs: [
-    { href: "/station/labs", label: "سجل المختبرات" },
+    { href: "/station/labs", label: "سجل الزبائن" },
     { href: "/station/debts", label: "الديون والتحصيل", on: (p) => p.credit, also: ["/station/statement"] },
   ] },
   { id: "items", tabs: [
     // Hidden unless the purchasing station shows it (its settings → الخصوصية).
-    { href: "/station/items", label: "المواد والأسعار", on: (p) => p.stationItems },
-    { href: "/station/devices", label: "الأجهزة" },
+    { href: "/station/items", label: "المنتجات والأسعار", on: (p) => p.stationItems },
+    { href: "/station/devices", label: "الأقسام" },
     { href: "/station/pricing", label: "الأسعار الخاصة والعروض", on: (p) => p.labPrices || p.promos },
   ] },
 ];

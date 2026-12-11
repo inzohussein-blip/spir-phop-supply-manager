@@ -38,7 +38,7 @@ export default async function PurchaseOrderPage(props: { params: Promise<{ id: s
           s={s}
           title="أمر شراء"
           meta={[["الرقم", `PO-${po.po_no}`], ["التاريخ", po.order_date], ["المورّد", po.supplier_name ?? "—"], ...(po.expected_date ? [["الوصول المتوقع", po.expected_date] as [string, string]] : [])]}
-          cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المادة" }, { key: "qty", label: "الكمية", align: "center" }, { key: "cost", label: "كلفة الوحدة", money: true }, { key: "total", label: "المجموع", money: true }]}
+          cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المنتج" }, { key: "qty", label: "الكمية", align: "center" }, { key: "cost", label: "كلفة الوحدة", money: true }, { key: "total", label: "المجموع", money: true }]}
           rows={lines.map((l, i) => ({ n: i + 1, item: <>{l.item_name}{l.device ? <div style={{ fontSize: "0.82em", color: "#6b7280" }}>{l.device}</div> : null}</>, qty: l.qty, cost: l.unit_cost, total: Math.round(l.qty * l.unit_cost) }))}
           totals={[["الإجمالي", Math.round(po.total), "strong"]]}
           notes={po.notes}
@@ -54,7 +54,7 @@ export default async function PurchaseOrderPage(props: { params: Promise<{ id: s
         <Card className="data-table no-print mt-4 p-0">
           <div className="px-4 pt-3 font-semibold">ما استُلم ({po.received}/{po.qty})</div>
           <table className="text-sm" data-testid="po-receipts">
-            <thead><tr><th>الاستلام</th><th>التاريخ</th><th>المادة</th><th>الكمية</th><th>الدفعة</th><th>فاتورة المورّد</th></tr></thead>
+            <thead><tr><th>الاستلام</th><th>التاريخ</th><th>المنتج</th><th>الكمية</th><th>الدفعة</th><th>فاتورة المورّد</th></tr></thead>
             <tbody>{receipts.map((r) => <tr key={r.id}><td className="font-mono text-xs">{r.receipt_no}</td><td className="tabular-nums text-muted">{r.receipt_date}</td><td>{r.item_name}</td><td className="tabular-nums">{r.qty}</td><td className="font-mono text-xs" dir="ltr">{r.lot ?? "—"}{r.expiry ? ` · ${r.expiry}` : ""}</td><td className="text-xs">{r.ref ?? "—"}</td></tr>)}</tbody>
           </table>
         </Card>

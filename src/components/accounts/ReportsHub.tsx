@@ -13,13 +13,13 @@ import { ReportView, LabsView, DevicesView, DebtsView, StockView, Figure, type S
 
 export type ReportTab = "sales" | "labs" | "devices" | "debts" | "reps" | "stock";
 const TABS: [ReportTab, string, typeof TrendingUp][] = [
-  ["sales", "المبيعات والأرباح", TrendingUp], ["labs", "المختبرات", Building2], ["devices", "الأجهزة والمواد", Cpu],
+  ["sales", "المبيعات والأرباح", TrendingUp], ["labs", "الزبائن", Building2], ["devices", "الأقسام والمنتجات", Cpu],
   ["debts", "الديون", Wallet], ["reps", "المندوبون", Users], ["stock", "المخزون والمشتريات", Boxes],
 ];
 
 /**
  * «التقارير»: one page for what used to be five (كشف الحسابات، التقارير المتقدمة، لوحة الإحصائيات،
- * المختبرات الفعّالة، المشتريات والمخزون) — tabs over one period chosen at the top, a simple view with
+ * الزبائن الفعّالة، المشتريات والمخزون) — tabs over one period chosen at the top, a simple view with
  * the main figures and an advanced one with the rest, and one Excel / PDF button for the tab shown.
  */
 export function ReportsHub({ tab }: { tab: ReportTab }) {
@@ -80,7 +80,7 @@ export function ReportsHub({ tab }: { tab: ReportTab }) {
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="sales-figures">
             <Figure label="الفواتير" value={String(t.invoices)} hint={HINTS.invoices} />
-            <Figure label="الكتات" value={String(t.kits)} hint={HINTS.kits} href="/accounts/reports?tab=devices" />
+            <Figure label="القطع" value={String(t.kits)} hint={HINTS.kits} href="/accounts/reports?tab=devices" />
             <Figure label="صافي المبيعات" value={money(t.net)} hint={HINTS.net} />
             {advanced && <Figure label="الكلفة" value={money(t.cost)} hint={HINTS.cost} />}
             <Figure label="الربح" value={money(t.profit)} hint={HINTS.profit} tone={t.profit < 0 ? "text-red-600" : "text-brand-dark"} />

@@ -57,14 +57,14 @@ export default function MandoobOrder() {
     <div className="mx-auto max-w-lg pb-28">
       <h1 className="mb-3 flex items-center gap-2 text-2xl font-bold"><ShoppingBag className="size-6 text-brand" /> طلب جديد</h1>
       {err && <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{ERR[err] ?? "تعذّر الطلب."}</p>}
-      <select value={lab} onChange={(e) => setLab(e.target.value)} aria-label="المختبر" className={`mb-2 ${field}`} data-testid="mandoob-lab">
-        <option value="">اختر المختبر…</option>
+      <select value={lab} onChange={(e) => setLab(e.target.value)} aria-label="الزبون" className={`mb-2 ${field}`} data-testid="mandoob-lab">
+        <option value="">اختر الزبون…</option>
         {me.labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
-      {me.labs.length === 0 && <p className="mb-2 text-sm text-amber-800">لم تُسند إليك مختبرات بعد — راجع شركتك.</p>}
+      {me.labs.length === 0 && <p className="mb-2 text-sm text-amber-800">لم تُسند إليك زبائن بعد — راجع شركتك.</p>}
       <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-surface px-3">
         <Search className="size-4 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن مادة أو جهاز…" aria-label="بحث المواد" className="w-full bg-transparent py-2.5 text-base outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج أو قسم…" aria-label="بحث المنتجات" className="w-full bg-transparent py-2.5 text-base outline-none" />
       </div>
       <ul className="flex flex-col gap-1.5" data-testid="mandoob-items">
         {shown.map((it) => {
@@ -77,7 +77,7 @@ export default function MandoobOrder() {
                   <span className={`shrink-0 rounded-full px-1.5 text-[10px] font-semibold ${STOCK[stockOf(it)][1]}`} data-testid="item-stock" data-stock={stockOf(it)}>{STOCK[stockOf(it)][0]}</span>
                 </div>
                 <div className="text-[11px] text-muted">{it.device} · {money(p.price)}{p.pct ? ` −${p.pct}%` : ""}
-                  {special(it) && <span className="ms-1 rounded bg-violet-50 px-1 text-violet-700" data-testid="item-special">سعر خاص للمختبر</span>}
+                  {special(it) && <span className="ms-1 rounded bg-violet-50 px-1 text-violet-700" data-testid="item-special">سعر خاص للزبون</span>}
                   {it.promo && <span className="ms-1 rounded bg-amber-50 px-1 text-amber-800" data-testid="item-promo">عرض: {it.promo.buy} + {it.promo.free} مجاناً</span>}
                 </div>
               </div>
@@ -91,7 +91,7 @@ export default function MandoobOrder() {
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="ملاحظات للشركة (موعد التوصيل…)" aria-label="ملاحظات" className={`mt-3 ${field} text-sm`} />
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 p-3 backdrop-blur">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{lines.length} مادة</div><div className="font-bold tabular-nums" data-testid="mandoob-total">{money(total)} {CURRENCY}</div></div>
+          <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{lines.length} منتج</div><div className="font-bold tabular-nums" data-testid="mandoob-total">{money(total)} {CURRENCY}</div></div>
           <button type="button" disabled={busy} onClick={() => void send()} className="inline-flex items-center gap-2 rounded-2xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-60" data-testid="mandoob-send"><Send className="size-4" /> إرسال</button>
         </div>
       </div>

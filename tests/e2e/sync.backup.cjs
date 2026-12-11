@@ -9,7 +9,7 @@ const fs = require('node:fs');
   const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 140)));
   let downloads = 0; p.on('download', () => downloads++);
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر النسخ');
+  await sellTo(p, 'زبون النسخ');
   await p.goto(B + '/sync/backup'); await p.waitForSelector('[data-testid="backup-page"]', { timeout: 20000 });
   ok(await p.locator('aside a[href="/sync/backup"]').count() >= 1, 'sync station menu: «النسخ الاحتياطي»');
   await p.waitForTimeout(16000); // the schedule's first check runs 15 s after a station opens

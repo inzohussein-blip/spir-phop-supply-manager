@@ -7,9 +7,9 @@ import { cachedEvents, cachedOrders, getReps } from "@/lib/reps/store";
 const SECTIONS: SideSection[] = [
   { title: "العمل", items: [
     { href: "/reps", label: "الطلبات", hint: "ما أرسله المندوبون من هواتفهم", icon: Inbox, exact: true },
-    { href: "/reps/order", label: "طلب مندوب", hint: "أخذ طلب المختبر من الهاتف", icon: Smartphone },
+    { href: "/reps/order", label: "طلب مندوب", hint: "أخذ طلب الزبون من الهاتف", icon: Smartphone },
     { href: "/reps/field", label: "الميدان", hint: "خطة الزيارات والتحصيل وبلاغات الأعطال", icon: MapPin },
-    { href: "/reps/list", label: "المندوبون", hint: "البيانات والنسب والمختبرات والرموز", icon: Users },
+    { href: "/reps/list", label: "المندوبون", hint: "البيانات والنسب والزبائن والرموز", icon: Users },
     { href: "/reps/commissions", label: "العمولات", hint: "عمولة كل مندوب في الشهر", icon: Coins },
     { href: "/reps/performance", label: "الأداء", hint: "لوحة أداء المندوبين والأهداف", icon: BarChart3 },
   ] },

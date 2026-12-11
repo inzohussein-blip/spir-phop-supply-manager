@@ -123,7 +123,7 @@ function OrderBoard() {
     const lid = searchParams.get("lab");
     const l = lid ? allLabs.find((x) => x.id === lid) : undefined;
     if (l) { setLab(l.name); setPhone(l.phone ?? ""); setCity(l.city ?? ""); }
-    // From a device's page in «الأجهزة والصيانة» («بيع مواد هذا الجهاز»): its materials shown.
+    // From a device's page in «الأقسام والصيانة» («بيع منتجات هذا الجهاز»): its materials shown.
     const dev = searchParams.get("device");
     if (dev) setQ(dev.slice(0, 120));
   }, [searchParams]);
@@ -153,7 +153,7 @@ function OrderBoard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [knownLab?.id, saved]);
 
-  // What this lab paid for each item last time (Settings → «آخر سعر للمختبر»).
+  // What this lab paid for each item last time (Settings → «آخر سعر للزبون»).
   const lastPrices = useMemo(() => (knownLab && prefs?.lastPrice ? lastLabPrices(knownLab.id) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [knownLab?.id, saved, prefs?.lastPrice]);
@@ -170,7 +170,7 @@ function OrderBoard() {
       if (term && !it.name.toLowerCase().includes(term) && !(it.device_name ?? "").toLowerCase().includes(term)) continue;
       // An item already on this invoice stays visible even with no stock left.
       if (prefs?.hideOutOfStock && it.quantity <= 0 && !lines.has(it.id)) continue;
-      const k = it.device_name?.trim() || "مواد بدون جهاز";
+      const k = it.device_name?.trim() || "منتجات بدون قسم";
       (map.get(k) ?? map.set(k, []).get(k)!).push(it);
     }
     return Array.from(map.entries());
@@ -253,7 +253,7 @@ function OrderBoard() {
   function repeatLast() {
     const last = labHistory?.last;
     if (!last) return;
-    if (lines.size && !window.confirm("استبدال البنود الحالية ببنود آخر فاتورة لهذا المختبر؟")) return;
+    if (lines.size && !window.confirm("استبدال البنود الحالية ببنود آخر فاتورة لهذا الزبون؟")) return;
     const m = new Map<string, Line>();
     for (const [id, l] of fromSale(last)) {
       const it = byId.get(id);
@@ -324,11 +324,11 @@ function OrderBoard() {
   /** What the lines cost (the free quantity too), and the invoice's profit. */
   const costOf = (id: string) => { const l = lines.get(id); const it = byId.get(id); return l && it ? (l.qty + l.free) * (Number(it.cost) || 0) : 0; };
   const boardProfit = totals.net - chosen.reduce((a, id) => a + costOf(id), 0);
-  /** «اعتماده كسعر بيع للمادة»: the price typed on this invoice becomes the item's sale price (asked first). */
+  /** «اعتماده كسعر بيع للمنتج»: the price typed on this invoice becomes the item's sale price (asked first). */
   function adoptPrice(id: string) {
     const l = lines.get(id); const it = byId.get(id);
     if (!l || !it || l.price === Number(it.price)) return;
-    if (!window.confirm(`تغيير سعر البيع:\n• ${it.name}: ${money(Number(it.price))} ← ${money(l.price)}\n\nيصبح سعر البيع للمادة في الفواتير القادمة. حفظ؟`)) return;
+    if (!window.confirm(`تغيير سعر البيع:\n• ${it.name}: ${money(Number(it.price))} ← ${money(l.price)}\n\nيصبح سعر البيع للمنتج في الفواتير القادمة. حفظ؟`)) return;
     setItemPricing(id, { price: l.price });
     setItems(itemRows().filter((i) => i.is_active));
     setLines((cur) => { const n = new Map(cur); const x = n.get(id); if (x) n.set(id, { ...x, src: "list" }); return n; });
@@ -403,8 +403,8 @@ function OrderBoard() {
 
   /** Save (new or edit). Returns the saved invoice, or null after telling why. */
   async function save(): Promise<Sale | null> {
-    if (!lab.trim()) { toast.show("أدخل اسم المختبر أولاً", "warn"); labRef.current?.focus(); return null; }
-    if (!chosen.length || !toInput(lines).length) { toast.show("اختر مادة واحدة على الأقل", "warn"); return null; }
+    if (!lab.trim()) { toast.show("أدخل اسم الزبون أولاً", "warn"); labRef.current?.focus(); return null; }
+    if (!chosen.length || !toInput(lines).length) { toast.show("اختر منتج واحد على الأقل", "warn"); return null; }
     if (short.length) { toast.show(`الكمية غير كافية في المخزن: ${short.map((id) => byId.get(id)?.name).join("، ")}`, "warn"); return null; }
     if (pay === "credit" && account?.lab.credit_limit && account.balance + totals.net - Math.min(totals.net, paidTyped) > account.lab.credit_limit
       && !window.confirm(`سيتجاوز رصيد «${account.lab.name}» حدّه الأعلى (${money(account.lab.credit_limit)}). متابعة؟`)) return null;
@@ -422,7 +422,7 @@ function OrderBoard() {
     }
     // «سعر بيع أقل من الشراء» (Settings): refused, or asked.
     if (underCost.length && prefs?.belowCostPolicy === "block") { toast.show(`لا يُحفظ: ${underCost.map((id) => byId.get(id)?.name).join("، ")} تُباع بأقل من كلفتها (الإعدادات: منع الحفظ).`, "warn"); return null; }
-    if (underCost.length && !window.confirm(`${underCost.length} مادة تُباع بأقل من كلفتها:\n${underCost.map((id) => `• ${byId.get(id)?.name}`).join("\n")}\n\nمتابعة الحفظ؟`)) return null;
+    if (underCost.length && !window.confirm(`${underCost.length} منتج يُباع بأقل من كلفته:\n${underCost.map((id) => `• ${byId.get(id)?.name}`).join("\n")}\n\nمتابعة الحفظ؟`)) return null;
     const labId = ensureLab(lab, { phone, city });
     if (!labId) return null;
     const credit = prefs?.credit && pay === "credit";
@@ -441,8 +441,8 @@ function OrderBoard() {
   }
   /** Save the quotation (no stock is taken). */
   async function saveAsQuote(): Promise<Quote | null> {
-    if (!lab.trim()) { toast.show("أدخل اسم المختبر أولاً", "warn"); labRef.current?.focus(); return null; }
-    if (!toInput(lines).length) { toast.show("اختر مادة واحدة على الأقل", "warn"); return null; }
+    if (!lab.trim()) { toast.show("أدخل اسم الزبون أولاً", "warn"); labRef.current?.focus(); return null; }
+    if (!toInput(lines).length) { toast.show("اختر منتج واحد على الأقل", "warn"); return null; }
     const r = await saveQuote({ id: quote?.id, labId: knownLab?.id ?? null, labName: lab, labPhone: phone, date, notes, rep, lines: toInput(lines), validDays: prefs?.quoteValidDays ?? 15, validUntil: due });
     if (!r.ok || !r.id) { toast.show(r.error ?? "تعذّر الحفظ", "warn"); return null; }
     const qt = getQuote(r.id);
@@ -475,7 +475,7 @@ function OrderBoard() {
   async function onPrint() {
     if (prefs?.warnZeroPrice && zeroPrice.length) {
       const names = zeroPrice.map((id) => `• ${byId.get(id)?.name}`).join("\n");
-      if (!window.confirm(`${zeroPrice.length} مادة بسعر صفر (وليست مجانية):\n${names}\n\nهل تريد المتابعة؟`)) return;
+      if (!window.confirm(`${zeroPrice.length} منتج بسعر صفر (وليست مجانية):\n${names}\n\nهل تريد المتابعة؟`)) return;
     }
     if (isQuote) {
       const qt = unsaved || !quote ? await saveAsQuote() : quote;
@@ -560,10 +560,10 @@ function OrderBoard() {
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
               {isQuote
-                ? "عرض سعر للمختبر — لا يُخصم من المخزن، ويتحوّل إلى فاتورة متى وافق المختبر."
+                ? "عرض سعر للزبون — لا يُخصم من المخزن، ويتحوّل إلى فاتورة متى وافق الزبون."
                 : editId
                 ? "عدّل البيانات ثم احفظ — تُحدَّث الفاتورة نفسها ويُصحَّح المخزن."
-                : "أدخل المختبر ثم اختر المواد وحدّد الكميات والأسعار والمجاني — يعمل بدون إنترنت."}
+                : "أدخل الزبون ثم اختر المنتجات وحدّد الكميات والأسعار والمجاني — يعمل بدون إنترنت."}
               {quote && (
                 <span data-testid="quote-state" className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">{QUOTE_LABEL[quoteState(quote)]} · حتى {quote.valid_until}</span>
               )}
@@ -593,7 +593,7 @@ function OrderBoard() {
               </button>
             )}
             {!editId && !quote && (
-              <button onClick={holdDraft} disabled={!lab.trim() && !lines.size} title="حفظها جانباً على هذا الحاسوب لخدمة مختبر آخر" data-testid="board-hold" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas disabled:opacity-40">
+              <button onClick={holdDraft} disabled={!lab.trim() && !lines.size} title="حفظها جانباً على هذا الحاسوب لخدمة زبون آخر" data-testid="board-hold" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas disabled:opacity-40">
                 <PauseCircle className="size-4" /> تعليق
               </button>
             )}
@@ -626,7 +626,7 @@ function OrderBoard() {
             {drafts.map((d) => (
               <span key={d.id} className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-surface ps-1 pe-2 py-0.5">
                 <button type="button" onClick={() => resumeDraft(d)} data-testid="draft-resume" className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 hover:bg-amber-50" title="متابعة">
-                  <PlayCircle className="size-4 text-brand" /> {d.form.lab || "بلا مختبر"} <span className="text-[11px] text-muted tabular-nums">· {d.lines.length} مادة · {new Date(d.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
+                  <PlayCircle className="size-4 text-brand" /> {d.form.lab || "بلا زبون"} <span className="text-[11px] text-muted tabular-nums">· {d.lines.length} منتج · {new Date(d.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
                 </button>
                 <button type="button" onClick={() => { if (window.confirm("حذف الفاتورة المعلّقة؟")) dropDraft(d.id); }} aria-label="حذف المعلّقة" className="grid size-5 place-items-center rounded text-muted hover:text-red-600"><Trash2 className="size-3.5" /></button>
               </span>
@@ -640,7 +640,7 @@ function OrderBoard() {
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex flex-wrap items-center gap-2">
-                  <PanelTitle icon={Building2} title="بيانات المختبر" />
+                  <PanelTitle icon={Building2} title="بيانات الزبون" />
                   {prefs.autoDate && (
                     <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs tabular-nums text-muted" data-testid="board-when" title="تاريخ الفاتورة تلقائي — يُغيَّر من الإعدادات">
                       {editId && saved ? saved.sale_date : todayYmd()}{prefs.printTime && (saved?.created_at ?? clock) ? ` · ${hm(saved?.created_at ?? clock)}` : ""}
@@ -648,13 +648,13 @@ function OrderBoard() {
                   )}
                 </div>
                 {knownLab
-                  ? <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-brand-dark">مختبر مسجّل</span>
-                  : lab.trim() && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">يُضاف إلى سجل المختبرات عند الحفظ</span>}
+                  ? <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-brand-dark">زبون مسجّل</span>
+                  : lab.trim() && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">يُضاف إلى سجل الزبائن عند الحفظ</span>}
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm font-medium">
-                  اسم المختبر *
+                  اسم الزبون *
                   <div className="relative">
                     <input
                       ref={labRef}
@@ -745,7 +745,7 @@ function OrderBoard() {
 
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between">
-                <PanelTitle icon={ListChecks} title="اختيار المواد" hint="اضغط على المادة لإضافتها" />
+                <PanelTitle icon={ListChecks} title="اختيار المنتجات" hint="اضغط على المنتج لإضافتها" />
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${lines.size ? "bg-brand-light font-semibold text-brand-dark" : "text-muted"}`}>{lines.size} محدَّد</span>
                   {lines.size > 0 && (
@@ -761,12 +761,12 @@ function OrderBoard() {
                   if (e.key === "Enter" && q.trim()) { e.preventDefault(); addFirstMatch(); }
                   // ↓ from the search: to the last line's quantity (the keyboard way through the lines).
                   else if (e.key === "ArrowDown" && !q.trim()) { const all = document.querySelectorAll<HTMLInputElement>('[data-testid="board-line"] [data-kb="qty"]'); const last = all[all.length - 1]; if (last) { e.preventDefault(); last.focus(); last.select(); } }
-                }} data-testid="board-search" placeholder="ابحث عن مادة أو جهاز… (Enter يضيف أول نتيجة، ويصلح لقارئ الباركود)" className={`${inp} pr-9`} />
+                }} data-testid="board-search" placeholder="ابحث عن منتج أو قسم… (Enter يضيف أول نتيجة، ويصلح لقارئ الباركود)" className={`${inp} pr-9`} />
               </div>
               {items.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted">لا توجد مواد. أضفها من <Link href={prefs.stationItems ? "/station/items" : "/store/inventory"} className="font-semibold text-brand-dark underline">{prefs.stationItems ? "المواد والأسعار" : "المشتريات والمخزن"}</Link>.</p>
+                <p className="py-6 text-center text-sm text-muted">لا توجد منتجات. أضفها من <Link href={prefs.stationItems ? "/station/items" : "/store/inventory"} className="font-semibold text-brand-dark underline">{prefs.stationItems ? "المنتجات والأسعار" : "المشتريات والمخزن"}</Link>.</p>
               ) : groups.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted">لا مواد مطابقة.</p>
+                <p className="py-6 text-center text-sm text-muted">لا منتجات مطابقة.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {groups.map(([cat, list]) => {
@@ -837,7 +837,7 @@ function OrderBoard() {
           <div className="min-w-0 lg:sticky lg:top-4 lg:self-start">
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <PanelTitle icon={ReceiptText} title="بنود الفاتورة" hint="الكمية والسعر والخصم والمجاني لكل مادة" />
+                <PanelTitle icon={ReceiptText} title="بنود الفاتورة" hint="الكمية والسعر والخصم والمجاني لكل منتج" />
                 {chosen.length > 0 && <span className="text-xs tabular-nums text-muted">{ready}/{chosen.length}</span>}
               </div>
               {chosen.length > 0 && (
@@ -846,7 +846,7 @@ function OrderBoard() {
                 </div>
               )}
               {chosen.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted">اختر مواد لإضافتها إلى الفاتورة.</p>
+                <p className="py-6 text-center text-sm text-muted">اختر منتجات لإضافتها إلى الفاتورة.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {chosen.map((id) => {
@@ -880,7 +880,7 @@ function OrderBoard() {
                           {promoOf(id) && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700" data-testid="line-promo"><BadgePercent className="size-3" /> {promoOf(id)!.buy}+{promoOf(id)!.free}</span>}
                           {hasInfo && (
                             <button type="button" onClick={() => setOpenInfo((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; })}
-                              aria-expanded={info} aria-label={`تفاصيل ${name}`} title={["ملاحظة", fi === "fold" && "المجاني", hasLots && "اللوت", lp && "آخر سعر لهذا المختبر", typed && "السعر في هذه الفاتورة", under && "السعر بعد الخصم أقل من الكلفة"].filter(Boolean).join(" · ")}
+                              aria-expanded={info} aria-label={`تفاصيل ${name}`} title={["ملاحظة", fi === "fold" && "المجاني", hasLots && "اللوت", lp && "آخر سعر لهذا الزبون", typed && "السعر في هذه الفاتورة", under && "السعر بعد الخصم أقل من الكلفة"].filter(Boolean).join(" · ")}
                               data-testid="line-more" data-under={under || undefined} data-last={lpDiff || undefined}
                               className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-1 py-0.5 text-[10px] ${under ? "border-amber-300 bg-amber-50 text-amber-700" : "border-line text-muted hover:bg-canvas"}`}>
                               {info ? <ChevronDown className="size-3" /> : <ChevronLeft className="size-3" />}
@@ -892,7 +892,7 @@ function OrderBoard() {
                               {l.note.trim() && <StickyNote className="size-3" />}
                             </button>
                           )}
-                          <button type="button" onClick={() => toggle(id)} title="إزالة المادة" className="grid size-6 place-items-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">
+                          <button type="button" onClick={() => toggle(id)} title="إزالة المنتج" className="grid size-6 place-items-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">
                             <X className="size-3.5" />
                           </button>
                         </div>
@@ -980,7 +980,7 @@ function OrderBoard() {
                         {info && (
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                             {fi === "fold" && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"><Gift className="size-3.5" /> مجاني {freeInput}</span>}
-                            <input value={l.note} onChange={(e) => setLine(id, { note: e.target.value })} placeholder="ملاحظة على المادة…" aria-label={`ملاحظة ${name}`} data-testid="line-note" className={`${box} min-w-24 flex-1`} />
+                            <input value={l.note} onChange={(e) => setLine(id, { note: e.target.value })} placeholder="ملاحظة على المنتج…" aria-label={`ملاحظة ${name}`} data-testid="line-note" className={`${box} min-w-24 flex-1`} />
                           </div>
                         )}
                         {info && prefs?.lots && (() => {
@@ -1000,7 +1000,7 @@ function OrderBoard() {
                           const same = !lpDiff;
                           return (
                             <p className={`mt-1.5 flex flex-wrap items-center gap-1 text-[11px] ${same ? "text-muted" : "text-violet-700"}`} data-testid="line-last-price">
-                              <History className="size-3" /> آخر سعر لهذا المختبر: <b className="tabular-nums">{money(lp.price)}</b>{lp.pct ? ` (خصم ${lp.pct}%)` : ""} · {lp.date}
+                              <History className="size-3" /> آخر سعر لهذا الزبون: <b className="tabular-nums">{money(lp.price)}</b>{lp.pct ? ` (خصم ${lp.pct}%)` : ""} · {lp.date}
                               {!same && <button type="button" onClick={() => setLine(id, { price: lp.price, pct: lp.pct, dk: "pct" })} className="rounded border border-violet-300 px-1.5 font-semibold hover:bg-violet-50">اعتماده</button>}
                             </p>
                           );
@@ -1010,7 +1010,7 @@ function OrderBoard() {
                           return (
                             <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-amber-800" data-testid="line-price-change">
                               السعر في هذه الفاتورة: من <b className="tabular-nums">{money(base)}</b> إلى <b className="tabular-nums">{money(l.price)}</b>
-                              {l.price !== Number(it2.price) && <button type="button" onClick={() => adoptPrice(id)} data-testid="line-adopt-price" className="rounded border border-amber-300 px-1.5 font-semibold hover:bg-amber-50">اعتماده كسعر بيع للمادة</button>}
+                              {l.price !== Number(it2.price) && <button type="button" onClick={() => adoptPrice(id)} data-testid="line-adopt-price" className="rounded border border-amber-300 px-1.5 font-semibold hover:bg-amber-50">اعتماده كسعر بيع للمنتج</button>}
                             </p>
                           );
                         })()}
@@ -1039,7 +1039,7 @@ function OrderBoard() {
                 const qty = ls.reduce((a, l) => a + l.qty, 0), free = ls.reduce((a, l) => a + l.free, 0);
                 return (
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-canvas px-3 py-2 text-xs" data-testid="board-summary">
-                    <span>المواد <b className="tabular-nums">{chosen.length}</b></span>
+                    <span>المنتجات <b className="tabular-nums">{chosen.length}</b></span>
                     <span>الكمية <b className="tabular-nums" data-testid="summary-qty">{qty}</b></span>
                     <span>المجاني <b className="tabular-nums text-emerald-700" data-testid="summary-free">{free}</b></span>
                     <span>الخصومات <b className="tabular-nums text-red-600" data-testid="summary-disc">{money(totals.disc - totals.free)}</b></span>
@@ -1077,14 +1077,14 @@ function OrderBoard() {
                     </button>
                   )}
                   {prefs.boardWhatsApp && !isQuote && (
-                    <button type="button" onClick={onWhatsApp} disabled={!!pdfBusy} data-testid="board-whatsapp" title="يحفظ الفاتورة ويرسلها ملف PDF إلى المختبر على واتساب" className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60">
+                    <button type="button" onClick={onWhatsApp} disabled={!!pdfBusy} data-testid="board-whatsapp" title="يحفظ الفاتورة ويرسلها ملف PDF إلى الزبون على واتساب" className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60">
                       <MessageCircle className="size-4" /> {pdfBusy === "wa" ? "جارٍ التجهيز…" : "واتساب"}
                     </button>
                   )}
                 </div>
               )}
               {short.length > 0 && (
-                <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{short.length} مادة تتجاوز المتوفر في المخزن — عدّل الكمية قبل الحفظ.</p>
+                <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{short.length} منتج يتجاوز المتوفر في المخزن — عدّل الكمية قبل الحفظ.</p>
               )}
             </div>
           </div>
@@ -1096,7 +1096,7 @@ function OrderBoard() {
         <>
           <div className="no-print h-16 lg:hidden" />
           <div className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden" data-testid="board-mobile-bar">
-            <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{chosen.length} مادة · الصافي</div><div className="font-bold tabular-nums text-brand-dark">{money(totals.net)} {CURRENCY}</div></div>
+            <div className="flex-1 leading-tight"><div className="text-[11px] text-muted">{chosen.length} منتج · الصافي</div><div className="font-bold tabular-nums text-brand-dark">{money(totals.net)} {CURRENCY}</div></div>
             <button onClick={onSave} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold"><Save className="size-4" /> حفظ</button>
             <button onClick={onPrint} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"><Printer className="size-4" /> طباعة</button>
           </div>

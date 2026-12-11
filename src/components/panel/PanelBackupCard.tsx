@@ -29,7 +29,7 @@ export function PanelBackupCard() {
     <div data-testid="panel-backup">
       <div className="mb-1 font-semibold">نسخة احتياطية للوحة</div>
       <p className="mb-3 text-xs leading-relaxed text-muted">
-        يُحفظ كل ما في اللوحة (المختبرات والمخزن والمبيعات والحسابات والمستخدمون) في ملف واحد. إدخال ملف يضيف ما ينقص اللوحة ولا يغيّر ما فيها — فيصلح أيضاً لجمع بيانات حاسوبين.
+        يُحفظ كل ما في اللوحة (الزبائن والمخزن والمبيعات والحسابات والمستخدمون) في ملف واحد. إدخال ملف يضيف ما ينقص اللوحة ولا يغيّر ما فيها — فيصلح أيضاً لجمع بيانات حاسوبين.
       </p>
       <div className="flex flex-wrap gap-2">
         <a href="/api/panel-backup" download className={btn} data-testid="panel-backup-download"><Download className="size-4" /> حفظ نسخة</a>

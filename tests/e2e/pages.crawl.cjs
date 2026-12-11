@@ -16,7 +16,7 @@ const routes = ['/welcome', '/station', '/station/sales', '/station/labs', '/sta
     await p.goto(B + '/welcome');
     await resetLocal(p, { theme, 'local.activation.v1': 'legacy' });
     // Some data, so the lists, charts and the invoice page have something to draw.
-    await sellTo(p, 'مختبر الفحص الشامل', { free: 1 });
+    await sellTo(p, 'زبون الفحص الشامل', { free: 1 });
     const first = ((await kv(p, 'station.sales.v1')) || [{ id: 'x' }])[0].id;
     // A custom side-menu page («واجهات مخصّصة»).
     await kvPut(p, 'station.pages.v1', [{ id: 'crawlpage', title: 'واجهة الفحص', content: 'نص' }]);

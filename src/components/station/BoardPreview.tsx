@@ -27,7 +27,7 @@ export function BoardPreview({ p }: { p: StationPrefs }) {
         <span className="text-muted">مثال يتغيّر مع الخيارات أعلاه — اضغط المثلث و🎁 لتجربتهما</span>
       </div>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-lg border border-line bg-surface px-2 py-1">المختبر: مختبر المثال</span>
+        <span className="rounded-lg border border-line bg-surface px-2 py-1">الزبون: زبون المثال</span>
         {p.autoDate
           ? <span className="inline-flex items-center gap-1 rounded-lg bg-surface px-2 py-1 text-muted"><CalendarDays className="size-3.5" /> تاريخ تلقائي (اليوم)</span>
           : <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-1"><CalendarDays className="size-3.5" /> حقل التاريخ</span>}
@@ -71,9 +71,9 @@ export function BoardPreview({ p }: { p: StationPrefs }) {
           <div className="mt-1.5 flex flex-col gap-1.5 text-[11px]">
             <div className="flex flex-wrap items-center gap-1.5">
               {fi === "fold" && <span className="inline-flex items-center gap-1 font-semibold text-emerald-700"><Gift className="size-3.5" /> مجاني {freeBox}</span>}
-              <span className={`${box} flex-1 text-muted`}>ملاحظة على المادة…</span>
+              <span className={`${box} flex-1 text-muted`}>ملاحظة على المنتج…</span>
             </div>
-            {p.lastPrice && <p className="flex items-center gap-1 text-violet-700"><History className="size-3" /> آخر سعر لهذا المختبر: <b>{money(95000)}</b> <span className="rounded border border-violet-300 px-1.5 font-semibold">اعتماده</span></p>}
+            {p.lastPrice && <p className="flex items-center gap-1 text-violet-700"><History className="size-3" /> آخر سعر لهذا الزبون: <b>{money(95000)}</b> <span className="rounded border border-violet-300 px-1.5 font-semibold">اعتماده</span></p>}
             <p className="flex items-center gap-1 font-medium text-amber-700"><AlertTriangle className="size-3.5" /> السعر بعد الخصم أقل من الكلفة (يظهر عند الحاجة)</p>
           </div>
         )}
@@ -81,7 +81,7 @@ export function BoardPreview({ p }: { p: StationPrefs }) {
       </div>
       {p.lineSummary && (
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-surface px-3 py-2 text-xs" data-testid="preview-summary">
-          <span>المواد <b>1</b></span><span>الكمية <b>{qty}</b></span><span>المجاني <b className="text-emerald-700">{free}</b></span>
+          <span>المنتجات <b>1</b></span><span>الكمية <b>{qty}</b></span><span>المجاني <b className="text-emerald-700">{free}</b></span>
           <span>الخصومات <b className="text-red-600">{money(qty * price - net)}</b></span>
         </div>
       )}

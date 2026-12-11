@@ -45,7 +45,7 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
         <TableDoc
           s={s}
           title="كشف حساب"
-          meta={[["المختبر", st.lab.name], ["التاريخ", today()], ["الرصيد", st.lab.balance.toLocaleString("en")]]}
+          meta={[["الزبون", st.lab.name], ["التاريخ", today()], ["الرصيد", st.lab.balance.toLocaleString("en")]]}
           cols={[{ key: "date", label: "التاريخ", width: 90 }, { key: "ref", label: "البيان" }, { key: "debit", label: "مدين", money: true }, { key: "credit", label: "دائن", money: true }, { key: "balance", label: "الرصيد", money: true }]}
           rows={st.rows.map((r) => ({ date: r.date, ref: <>{r.ref}{r.note ? <div style={{ fontSize: "0.82em", color: "#6b7280" }}>{r.note}</div> : null}</>, debit: r.debit, credit: r.credit, balance: r.balance }))}
           totals={[["الرصيد المستحق", st.lab.balance, "strong"]]}

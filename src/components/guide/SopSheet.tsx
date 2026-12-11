@@ -80,7 +80,7 @@ export function SopSheet({
         settings={settings}
         right={
           <>
-            <div className="font-bold" style={{ color: SOP_ACCENT }}>دليل استعمال جهاز</div>
+            <div className="font-bold" style={{ color: SOP_ACCENT }}>دليل استعمال قسم</div>
             <div>رمز الوثيقة: <span dir="ltr">{sopCode(device)}</span></div>
             <div>الإصدار: <b dir="ltr">v{device.version ?? 1}</b> · <span dir="ltr">{issued}</span></div>
             {device.nextReview && <div>المراجعة القادمة: <span dir="ltr">{device.nextReview}</span></div>}
@@ -107,7 +107,7 @@ export function SopSheet({
 
       {infoRows.length > 0 && (
         <>
-          <H>بيانات الجهاز</H>
+          <H>بيانات القسم</H>
           <table className="sop-keep w-full border-collapse text-[11.5px]">
             <tbody>
               {infoRows.map(([k, v]) => (
@@ -120,11 +120,11 @@ export function SopSheet({
 
       {(materials.length > 0 || device.materials.length > 0) && (
         <>
-          <H>المواد التابعة للجهاز</H>
+          <H>المنتجات التابعة للقسم</H>
           <table className="w-full border-collapse text-[11px]">
             <thead>
               <tr className="text-white" style={{ background: SOP_ACCENT, ...exact }}>
-                <th className={`${cell} text-right`}>المادة</th>
+                <th className={`${cell} text-right`}>المنتج</th>
                 <th className={`${cell} text-right`}>الدور / السعر</th>
                 <th className={`${cell} text-right`}>ملاحظات</th>
               </tr>
@@ -168,7 +168,7 @@ export function SopSheet({
 
       {device.tests.length > 0 && (
         <>
-          <H>الفحوص التي يدعمها الجهاز</H>
+          <H>الفحوص التي يدعمها القسم</H>
           <table className="w-full border-collapse text-[11px]">
             <thead>
               <tr className="text-white" style={{ background: SOP_ACCENT, ...exact }}>

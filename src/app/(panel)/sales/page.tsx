@@ -49,9 +49,9 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <form className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-xs text-muted">من<input type="date" name="from" defaultValue={from} className={`mt-1 ${field}`} /></label>
           <label className="text-xs text-muted">إلى<input type="date" name="to" defaultValue={to} className={`mt-1 ${field}`} /></label>
-          <label className="text-xs text-muted">المختبر
+          <label className="text-xs text-muted">الزبون
             <select name="lab" defaultValue={lab} className={`mt-1 ${field}`}>
-              <option value="">كل المختبرات</option>
+              <option value="">كل الزبائن</option>
               {labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           </label>
@@ -74,8 +74,8 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
               <tr>
                 <th className="px-4 py-3 font-medium">رقم</th>
                 <th className="px-4 py-3 font-medium">التاريخ</th>
-                <th className="px-4 py-3 font-medium">المختبر</th>
-                <th className="px-4 py-3 font-medium">الكتات</th>
+                <th className="px-4 py-3 font-medium">الزبون</th>
+                <th className="px-4 py-3 font-medium">القطع</th>
                 <th className="px-4 py-3 font-medium">الخصم</th>
                 <th className="px-4 py-3 font-medium">المجاني</th>
                 <th className="px-4 py-3 font-medium">الصافي</th>

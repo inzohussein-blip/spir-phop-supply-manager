@@ -18,8 +18,8 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   ok(await admin.locator('aside a[href="/approvals"]').count() === 1 && await admin.getByTestId('bell').count() === 1, 'side menu: «الموافقات», and the bell in the top bar');
 
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر الموافقات ${stamp}`, ITEM = `Approve Kit ${stamp}`, USER = `sl${stamp}`;
-  await admin.goto(B + '/labs'); await admin.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون الموافقات ${stamp}`, ITEM = `Approve Kit ${stamp}`, USER = `sl${stamp}`;
+  await admin.goto(B + '/labs'); await admin.click('button:has-text("إضافة زبون")');
   const d = admin.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB);
   await d.getByRole('button', { name: 'حفظ' }).click();

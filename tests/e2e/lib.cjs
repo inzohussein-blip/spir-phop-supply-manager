@@ -115,9 +115,9 @@ async function fillFree(line, n) {
 }
 async function sellTo(page, labName, { item = 'Test Kit', price = '100000', free = 0 } = {}) {
   await page.goto(B + '/station/labs');
-  await page.waitForSelector('button:has-text("إضافة مختبر")', { timeout: 20000 });
+  await page.waitForSelector('button:has-text("إضافة زبون")', { timeout: 20000 });
   if (!(await page.locator('tr', { hasText: labName }).count())) {
-    await page.click('button:has-text("إضافة مختبر")');
+    await page.click('button:has-text("إضافة زبون")');
     const d = page.getByRole('dialog');
     await d.locator('input[name=name]').fill(labName);
     await d.locator('input[name=phone]').fill('07701112233');
@@ -148,8 +148,8 @@ async function stockEntry(page, lines, { kind = 'purchase', supplier = '' } = {}
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i], n = i + 1;
     if (i > 0) await page.click('[data-testid="purchase-add-row"]');
-    if (l.device != null) await page.fill(`input[aria-label="جهاز السطر ${n}"]`, l.device);
-    await page.fill(`input[aria-label="مادة السطر ${n}"]`, l.name);
+    if (l.device != null) await page.fill(`input[aria-label="قسم السطر ${n}"]`, l.device);
+    await page.fill(`input[aria-label="منتج السطر ${n}"]`, l.name);
     await page.fill(`input[aria-label="عدد السطر ${n}"]`, String(l.qty ?? 1));
     if (l.lot) await page.fill(`input[aria-label="لوت السطر ${n}"]`, l.lot);
     if (l.expiry) await page.fill(`input[aria-label="إكسباير السطر ${n}"]`, l.expiry);

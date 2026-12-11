@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const WINDOWS = [7, 14, 30];
 const dueText = (n: Need) => (n.days < 0 ? `متأخر ${-n.days} يوم` : n.days === 0 ? "اليوم" : `بعد ${n.days} يوم`);
 
-/** «توقّع حاجة المختبرات»: which lab will need which item soon, from its buying rhythm. */
+/** «توقّع حاجة الزبائن»: which lab will need which item soon, from its buying rhythm. */
 export default async function ForecastPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   await ensurePanel();
   const sp = await searchParams;
@@ -23,7 +23,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid={testId}>
         <thead className="text-xs text-muted"><tr className="border-b border-line text-start">
-          <th className="p-2 text-start">المختبر</th><th className="p-2 text-start">المادة</th><th className="p-2">يشتري كل</th><th className="p-2">عادةً</th><th className="p-2">آخر شراء</th><th className="p-2">{lapsedList ? "المتوقع كان" : "المتوقع"}</th><th className="p-2" />
+          <th className="p-2 text-start">الزبون</th><th className="p-2 text-start">المنتج</th><th className="p-2">يشتري كل</th><th className="p-2">عادةً</th><th className="p-2">آخر شراء</th><th className="p-2">{lapsedList ? "المتوقع كان" : "المتوقع"}</th><th className="p-2" />
         </tr></thead>
         <tbody>
           {list.map((n) => (
@@ -50,7 +50,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
   );
   return (
     <div>
-      <PageHeader title="توقّع حاجة المختبرات" subtitle="من إيقاع شراء كل مختبر لكل مادة (مرتان على الأقل في يومين مختلفين): متى يحتاجها مرة أخرى وكم يأخذ عادةً" />
+      <PageHeader title="توقّع حاجة الزبائن" subtitle="من إيقاع شراء كل زبون لكل منتج (مرتان على الأقل في يومين مختلفين): متى يحتاجها مرة أخرى وكم يأخذ عادةً" />
       <div className="mb-4 flex flex-wrap gap-2">
         {WINDOWS.map((w) => (
           <Link key={w} href={`/forecast?days=${w}`} className={`rounded-full px-3 py-1 text-sm ${w === window ? "bg-brand text-white" : "border border-line hover:bg-canvas"}`}>خلال {w} يوماً</Link>
@@ -58,7 +58,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
       </div>
       <Card className="mb-4">
         <div className="mb-2 font-semibold">يحتاجونها قريباً ({soon.length})</div>
-        {soon.length ? table(soon, "forecast-soon") : <p className="text-sm text-muted">لا مختبرات متوقّع أن تطلب خلال {window} يوماً.</p>}
+        {soon.length ? table(soon, "forecast-soon") : <p className="text-sm text-muted">لا زبائن متوقّع أن تطلب خلال {window} يوماً.</p>}
       </Card>
       <Card>
         <div className="mb-2 font-semibold">انقطعوا عن الشراء ({lapsed.length})</div>

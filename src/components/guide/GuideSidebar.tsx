@@ -9,12 +9,12 @@ import { linkedStations } from "@/components/local/LinkedStations";
 
 const SECTIONS: SideSection[] = [
   { title: "الدليل", items: [
-    { href: "/guide", label: "مكتبة الأجهزة", hint: "المواد والاستعمال والفحوص", icon: Library, exact: true },
-    { href: "/guide/edit", label: "إضافة جهاز", hint: "بطاقة جهاز جديدة", icon: FilePlus2 },
-    { href: "/guide/media", label: "مكتبة الصور", hint: "صور الأجهزة والمواد", icon: Images },
+    { href: "/guide", label: "مكتبة الأقسام", hint: "المنتجات والاستعمال والفحوص", icon: Library, exact: true },
+    { href: "/guide/edit", label: "إضافة قسم", hint: "بطاقة قسم جديدة", icon: FilePlus2 },
+    { href: "/guide/media", label: "مكتبة الصور", hint: "صور الأقسام والمنتجات", icon: Images },
   ] },
-  { title: "عند المختبرات", items: [
-    { href: "/guide/service", label: "الصيانة والأعطال", hint: "الأجهزة المنصوبة والضمان والبلاغات", icon: Wrench, show: () => getPrefs().service },
+  { title: "عند الزبائن", items: [
+    { href: "/guide/service", label: "الصيانة والأعطال", hint: "الأقسام المنصوبة والضمان والبلاغات", icon: Wrench, show: () => getPrefs().service },
   ] },
   { title: "الإدارة", items: [
     { href: "/guide/manual", label: "طباعة الدليل", hint: "كتاب كامل مع فهرس", icon: BookOpen },
@@ -30,6 +30,6 @@ const badges = (): SideBadges => {
 };
 
 export function GuideSidebar() {
-  return <AppSidebar appName="الأجهزة والصيانة" appTag="الدليل · الصيانة · الأعطال" icon={Cpu} sections={SECTIONS} getBadges={badges}
-    footerNote="مواد كل جهاز تُقرأ من محطة البيع على هذا الجهاز بأسعارها ورصيدها." />;
+  return <AppSidebar appName="الأقسام والصيانة" appTag="الدليل · الصيانة · الأعطال" icon={Cpu} sections={SECTIONS} getBadges={badges}
+    footerNote="منتجات كل قسم تُقرأ من محطة البيع على هذا الجهاز بأسعارها ورصيدها." />;
 }

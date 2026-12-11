@@ -14,7 +14,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   const p = await fresh();
 
   // A sale gives the sales station a device («Test Device») with one item («Test Kit»).
-  await sellTo(p, 'مختبر الدليل');
+  await sellTo(p, 'زبون الدليل');
 
   await p.goto(B + '/guide'); await p.waitForSelector('[data-testid="guide-card"]', { timeout: 20000 });
   ok((await p.getByTestId('guide-card').count()) === 3, 'guide: three example devices on first run');
@@ -51,7 +51,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
 
   // Whole manual.
   await p.goto(B + '/guide/manual'); await p.waitForSelector('button:has-text("طباعة")', { timeout: 20000 });
-  ok((await p.locator('body').innerText()).includes('4 جهاز'), 'guide: manual lists every device');
+  ok((await p.locator('body').innerText()).includes('4 قسم'), 'guide: manual lists every device');
 
   // Backup → clean browser → restore.
   await p.goto(B + '/guide/settings#backup'); await p.waitForTimeout(1200);

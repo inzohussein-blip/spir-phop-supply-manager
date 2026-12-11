@@ -89,7 +89,7 @@ export function InvoiceTools({ id, canEdit, canDelete }: { id: string; canEdit: 
       {canEdit && <Link href={`/pos?edit=${id}`} className={btn} data-testid="sale-edit"><Pencil className="size-4" /> تعديل</Link>}
       {canDelete && (
         <button type="button" disabled={pending} data-testid="sale-trash" className={`${btn} text-red-600`}
-          onClick={() => { if (confirm("نقل الفاتورة إلى سلة المحذوفات؟ ترجع موادها إلى المخزن ويمكن استرجاعها.")) start(async () => { await trashSales([id]); toast.success("نُقلت إلى السلة"); router.push("/trash"); }); }}>
+          onClick={() => { if (confirm("نقل الفاتورة إلى سلة المحذوفات؟ ترجع منتجاتها إلى المخزن ويمكن استرجاعها.")) start(async () => { await trashSales([id]); toast.success("نُقلت إلى السلة"); router.push("/trash"); }); }}>
           <Trash2 className="size-4" /> حذف
         </button>
       )}
@@ -142,7 +142,7 @@ export function PanelPrefsForm(props: {
   const labels: Record<(typeof nums)[number], string> = {
     creditDays: "مدة سداد الفاتورة الآجلة (يوم)", trashDays: "حذف ما في السلة بعد (يوم، 0 أبداً)", expiryWarnDays: "التنبيه قبل انتهاء الصلاحية (يوم)",
     stocktakeEveryDays: "تذكير الجرد كل (يوم، 0 بلا تذكير)", reorderCoverDays: "اقتراح الشراء يغطي (يوم)", serviceWarnDays: "التذكير قبل الصيانة (يوم)",
-    warrantyMonths: "الضمان الافتراضي للجهاز (شهر)", serviceMonths: "الصيانة الافتراضية كل (شهر)",
+    warrantyMonths: "الضمان الافتراضي للقسم (شهر)", serviceMonths: "الصيانة الافتراضية كل (شهر)",
     letterValidDays: "مدة كتاب التخويل الجديد (يوم، 0 بلا نهاية)",
   };
   const [fromGov, setFromGov] = useState(props.letterFromGov);
@@ -204,7 +204,7 @@ export function PanelPrefsForm(props: {
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-3 text-sm" data-testid="panel-entry-prefs">
         <span className="font-semibold">الاستلام والأسعار</span>
-        <label className="flex items-center gap-1.5"><input type="checkbox" checked={sugg} onChange={(e) => setSugg(e.target.checked)} aria-label="اقتراح سعر البيع" /> اقتراح سعر البيع (لمادة بلا سعر) = الشراء +
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={sugg} onChange={(e) => setSugg(e.target.checked)} aria-label="اقتراح سعر البيع" /> اقتراح سعر البيع (لمنتج بلا سعر) = الشراء +
           <input value={margin} onChange={(e) => setMargin(e.target.value)} inputMode="numeric" aria-label="هامش الربح الافتراضي" className="w-14 rounded-md border border-line px-2 py-0.5 text-center" /> %</label>
         <label>سعر بيع أقل من الشراء
           <select value={below} onChange={(e) => setBelow(e.target.value as "warn" | "block")} aria-label="سعر بيع أقل من الشراء" className="ms-1 rounded-lg border border-line px-2 py-1"><option value="warn">تنبيه فقط</option><option value="block">منع الحفظ</option></select>
@@ -215,12 +215,12 @@ export function PanelPrefsForm(props: {
         <span className="font-semibold">الفاتورة المطبوعة</span>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={invLots} onChange={(e) => setInvLots(e.target.checked)} aria-label="الإكسباير واللوت في الفاتورة" /> عمودا الإكسباير واللوت</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={invPrev} onChange={(e) => setInvPrev(e.target.checked)} aria-label="الديون السابقة تحت الإجمالي" /> الديون السابقة مع الإجمالي (تُضاف إلى «المجموع»)</label>
-        <label className="flex items-center gap-1.5">هاتف المختبر
-          <select value={invPhone} onChange={(e) => setInvPhone(e.target.value as "off" | "on" | "auto")} aria-label="هاتف المختبر في الفاتورة" className={`${field} w-auto py-1`}>
+        <label className="flex items-center gap-1.5">هاتف الزبون
+          <select value={invPhone} onChange={(e) => setInvPhone(e.target.value as "off" | "on" | "auto")} aria-label="هاتف الزبون في الفاتورة" className={`${field} w-auto py-1`}>
             <option value="off">مخفي</option><option value="auto">تلقائي (إن وُجد)</option><option value="on">ظاهر دائماً</option>
           </select>
         </label>
-        <label className="flex items-center gap-1.5"><input type="checkbox" checked={invFree} onChange={(e) => setInvFree(e.target.checked)} aria-label="المجاني في مربع الإجمالي" /> المواد المجانية في مربع الإجمالي (عند الإيقاف: «مجاني» في سطرها فقط)</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={invFree} onChange={(e) => setInvFree(e.target.checked)} aria-label="المجاني في مربع الإجمالي" /> المنتجات المجانية في مربع الإجمالي (عند الإيقاف: «مجاني» في سطرها فقط)</label>
         <label className="flex items-center gap-1.5">المجاني
           <select value={freeShow} onChange={(e) => setFreeShow(e.target.value as typeof freeShow)} aria-label="المجاني في الفاتورة المطبوعة" data-testid="panel-free-show" className={`${field} w-auto py-1`}>
             <option value="line">سطر مستقل «مجاني»</option><option value="column">عمود «المجاني»</option><option value="plus">في العدد (10 + 2)</option>

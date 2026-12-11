@@ -106,7 +106,7 @@ function buildPdf(pages: Page[], pageW: number, pageH0: number, drawW = pageW): 
 }
 
 /**
- * An invoice's file name: the lab's name and the invoice number («مختبر الدريمي - 1021»), so the file
+ * An invoice's file name: the lab's name and the invoice number («زبون الدريمي - 1021»), so the file
  * says whose it is in WhatsApp and the downloads folder. Characters a file name cannot hold are left out;
  * no lab name: «فاتورة - 1021».
  */
@@ -123,7 +123,7 @@ const LATIN: Record<string, string> = {
 };
 /**
  * A file name in Latin letters only, for WhatsApp on Windows: it reads a file's Arabic name in the wrong
- * encoding and shows «Ù…Ø®ØªØ¨Ø±…» instead. Arabic letters are written as they sound («مختبر الجودة - 1047»
+ * encoding and shows «Ù…Ø®ØªØ¨Ø±…» instead. Arabic letters are written as they sound («زبون الجودة - 1047»
  * → «mkhtbr-aljwda-1047»), Arabic-Indic digits as 0–9; anything else not plain becomes «-».
  */
 export function latinFileName(name: string): string {

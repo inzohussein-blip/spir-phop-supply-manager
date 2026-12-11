@@ -30,14 +30,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <div>
       <div className="no-print">
-        <PageHeader title="تقرير الحسابات والأرباح" subtitle="إجمالي المبيعات، الخصومات الممنوحة، المواد المجانية، وصافي الأرباح — حسب التاريخ أو المختبر" />
+        <PageHeader title="تقرير الحسابات والأرباح" subtitle="إجمالي المبيعات، الخصومات الممنوحة، المنتجات المجانية، وصافي الأرباح — حسب التاريخ أو الزبون" />
         <Card className="mb-4">
           <form className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs text-muted">من<input type="date" name="from" defaultValue={from} className={`mt-1 ${field}`} /></label>
             <label className="text-xs text-muted">إلى<input type="date" name="to" defaultValue={to} className={`mt-1 ${field}`} /></label>
-            <label className="text-xs text-muted">المختبر
+            <label className="text-xs text-muted">الزبون
               <select name="lab" defaultValue={lab} className={`mt-1 ${field}`}>
-                <option value="">كل المختبرات</option>
+                <option value="">كل الزبائن</option>
                 {labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
             </label>

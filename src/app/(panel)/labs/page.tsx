@@ -25,10 +25,10 @@ export default async function LabsPage() {
 
   return (
     <div>
-      <PageHeader title="قائمة المختبرات" subtitle="أسماء المختبرات وعناوينها وهواتفها وحالتها (نشط / غير نشط)" />
+      <PageHeader title="قائمة الزبائن" subtitle="أسماء الزبائن وعناوينها وهواتفها وحالتها (نشط / غير نشط)" />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <StatTile label="كل المختبرات" value={labs.length} icon={<Building2 className="size-5" />} tone="neutral" />
-        <StatTile label="المختبرات الفعّالة" value={active} icon={<CheckCircle2 className="size-5" />} />
+        <StatTile label="كل الزبائن" value={labs.length} icon={<Building2 className="size-5" />} tone="neutral" />
+        <StatTile label="الزبائن الفعّالة" value={active} icon={<CheckCircle2 className="size-5" />} />
         <StatTile label="غير النشطة" value={labs.length - active} icon={<CircleOff className="size-5" />} tone="warn" />
       </div>
       <LabsTable labs={labs} canEdit={canEdit} canDelete={user?.role === "admin"} countryCode={(await getSettings()).countryCode} api={{ save: saveLab, setActive: setLabActive, remove: deleteLab }} />

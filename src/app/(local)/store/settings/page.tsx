@@ -65,7 +65,7 @@ export default function StoreSettingsPage() {
           content: <EntryPrefs />,
         },
         {
-          id: "privacy", label: "الخصوصية", hint: "ما تراه محطة البيع من المواد والأسعار", icon: <EyeOff />,
+          id: "privacy", label: "الخصوصية", hint: "ما تراه محطة البيع من المنتجات والأسعار", icon: <EyeOff />,
           content: <PrivacyPrefs />,
         },
         {

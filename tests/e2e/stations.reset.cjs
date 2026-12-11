@@ -9,7 +9,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`));
   p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الاستعادة');
+  await sellTo(p, 'زبون الاستعادة');
 
   // ── Sales station: changed settings, data and identity ──
   const prefs = await kv(p, 'station.prefs.v1') || {};

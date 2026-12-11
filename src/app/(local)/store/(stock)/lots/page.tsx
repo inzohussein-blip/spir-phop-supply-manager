@@ -63,19 +63,19 @@ export default function LotTracePage() {
       <div className="no-print mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><ScanSearch className="size-6" /> تتبّع اللوت</h1>
-          <p className="mt-1 text-sm text-muted">من أين جاءت الدفعة وإلى أين ذهبت: الوارد ومن أي مورّد، والمبيع والمجاني ولأي مختبر وبأي فاتورة، والمرتجع والإتلاف والجرد — مع رصيدها. مفيد عند سحب دفعة معيبة.</p>
+          <p className="mt-1 text-sm text-muted">من أين جاءت الدفعة وإلى أين ذهبت: الوارد ومن أي مورّد، والمبيع والمجاني ولأي زبون وبأي فاتورة، والمرتجع والإتلاف والجرد — مع رصيدها. مفيد عند سحب دفعة معيبة.</p>
         </div>
         {found.length > 0 && <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><Printer className="size-4" /> طباعة</button>}
       </div>
       <div className="no-print mb-4 flex items-center gap-2 rounded-lg border border-line bg-surface px-3">
         <Search className="size-4 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب رقم اللوت أو اسم المادة…" aria-label="رقم اللوت" data-testid="lot-search" dir="auto" className="w-full bg-transparent py-2.5 text-sm outline-none" autoFocus />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب رقم اللوت أو اسم المنتج…" aria-label="رقم اللوت" data-testid="lot-search" dir="auto" className="w-full bg-transparent py-2.5 text-sm outline-none" autoFocus />
       </div>
 
       {!t && (
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
           <table className="w-full min-w-[640px] text-sm" data-testid="lots-all">
-            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">اللوت</th><th className="px-4 py-3 font-medium">المادة</th><th className="px-4 py-3 font-medium">الجهاز</th><th className="px-4 py-3 font-medium">الإكسباير</th><th className="px-4 py-3 font-medium">الرصيد</th></tr></thead>
+            <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">اللوت</th><th className="px-4 py-3 font-medium">المنتج</th><th className="px-4 py-3 font-medium">القسم</th><th className="px-4 py-3 font-medium">الإكسباير</th><th className="px-4 py-3 font-medium">الرصيد</th></tr></thead>
             <tbody>
               {all.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">لا دفعات بعد{prefs.lots ? "" : " — فعّل «الدفعات وتواريخ الانتهاء» من الإعدادات"}.</td></tr>}
               {all.map((l) => {
@@ -107,8 +107,8 @@ export default function LotTracePage() {
             <section key={l.id} className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]" data-testid="lot-trace" data-lot={l.lot}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="text-lg font-bold"><span dir="ltr">{l.lot}</span> — {it?.name ?? "مادة محذوفة"}</div>
-                  <div className="text-xs text-muted">{data.devices.get(it?.deviceId ?? "") ?? "بدون جهاز"} · الإكسباير: <b className={expired ? "text-red-600" : ""}>{l.expiry ?? "—"}{expired ? " (منتهية)" : ""}</b>{data.cost.get(l.id) != null && ` · كلفة الدفعة ${money(data.cost.get(l.id)!)}`}</div>
+                  <div className="text-lg font-bold"><span dir="ltr">{l.lot}</span> — {it?.name ?? "منتج محذوف"}</div>
+                  <div className="text-xs text-muted">{data.devices.get(it?.deviceId ?? "") ?? "بدون قسم"} · الإكسباير: <b className={expired ? "text-red-600" : ""}>{l.expiry ?? "—"}{expired ? " (منتهية)" : ""}</b>{data.cost.get(l.id) != null && ` · كلفة الدفعة ${money(data.cost.get(l.id)!)}`}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">وارد {sum("in")}</span>
@@ -120,7 +120,7 @@ export default function LotTracePage() {
                 </div>
               </div>
               <div className="mt-3 rounded-xl bg-canvas p-3 text-sm" data-testid="lot-labs">
-                <b>وصلت إلى {labs.length} مختبر:</b> {labs.length ? labs.join("، ") : "—"}
+                <b>وصلت إلى {labs.length} زبون:</b> {labs.length ? labs.join("، ") : "—"}
               </div>
               <table className="mt-3 w-full text-sm">
                 <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">التاريخ</th><th className="py-2 font-medium">الحركة</th><th className="py-2 font-medium">الجهة</th><th className="py-2 font-medium">الكمية</th><th className="py-2 font-medium">تفاصيل</th></tr></thead>

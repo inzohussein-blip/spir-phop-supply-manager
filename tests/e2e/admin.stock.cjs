@@ -19,8 +19,8 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
 
   const stamp = Date.now().toString(36);
   const REP = `مندوب ${stamp}`;
-  const LAB = `مختبر المخزن ${stamp}`, ITEM = `Lot Kit ${stamp}`, LA = `A-${stamp}`, LB = `B-${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون المخزن ${stamp}`, ITEM = `Lot Kit ${stamp}`, LA = `A-${stamp}`, LB = `B-${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -31,12 +31,12 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await f.locator('input[name=price]').fill('100000'); await f.locator('input[name=cost]').fill('60000'); await f.locator('input[name=quantity]').fill('5');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]); };
+  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]); };
 
   // ── Receipts: batch A (far expiry) 10, batch B (soon) 5, at 80,000 → cost averages ──
   const receive = async (lot, expiry, qty) => {
     await p.goto(B + '/receiving'); await p.waitForSelector('[data-testid="receive-form"]');
-    await p.selectOption('select[aria-label="مادة الاستلام"]', { label: ITEM });
+    await p.selectOption('select[aria-label="منتج الاستلام"]', { label: ITEM });
     await p.fill('input[aria-label="كمية الاستلام"]', String(qty)); await p.fill('input[aria-label="كلفة الوحدة"]', '80000');
     await p.fill('input[aria-label="رقم الدفعة"]', lot); await p.fill('input[aria-label="تاريخ الانتهاء"]', expiry);
     await p.fill('input[aria-label="المورّد"]', 'مورّد اللوحة');
@@ -73,8 +73,8 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   const inv = await p.locator('#doc-sheet').first().innerText();
   ok(inv.includes(LB) && inv.includes(LA) && inv.indexOf(LB) < inv.indexOf(LA), 'first expiring first: the invoice\'s lot column prints batch B then A');
   const head = (await p.locator('[data-testid="invoice-lines"] thead').first().innerText()).replace(/\s+/g, ' ');
-  ok(['ت', 'الجهاز', 'المادة', 'العدد', 'الإكسباير', 'اللوت', 'السعر للواحد', 'المجموع'].every((h, i, a) => head.indexOf(h) >= 0 && (i === 0 || head.indexOf(h) > head.indexOf(a[i - 1]))),
-    `the invoice columns: ت · الجهاز · المادة · العدد · الإكسباير · اللوت · السعر للواحد · المجموع (${head})`);
+  ok(['ت', 'القسم', 'المنتج', 'العدد', 'الإكسباير', 'اللوت', 'السعر للواحد', 'المجموع'].every((h, i, a) => head.indexOf(h) >= 0 && (i === 0 || head.indexOf(h) > head.indexOf(a[i - 1]))),
+    `the invoice columns: ت · القسم · المنتج · العدد · الإكسباير · اللوت · السعر للواحد · المجموع (${head})`);
   await p.goto(B + '/receiving');
   ok(await p.locator(`[data-testid="lots-list"] tr[data-lot="${LB}"]`).count() === 0 && (await p.locator(`[data-testid="lots-list"] tr[data-lot="${LA}"]`).innerText()).includes('8'), 'batch B used up, A left with 8');
 
@@ -86,7 +86,7 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   // ── Stocktake: batch B counted 4 → −1 ──
   await p.goto(B + '/stocktake'); await p.waitForSelector('[data-testid="count-list"]');
   const countHead = await p.locator('[data-testid="count-list"] thead').innerText();
-  ok(['الجهاز', 'ما تم بيعه', 'ما أُعطي مجاناً', 'العدد الفعلي', 'سعر البيع'].every((x) => countHead.includes(x)) && (await p.locator('[data-testid="count-totals"]').count()) === 1,
+  ok(['القسم', 'ما تم بيعه', 'ما أُعطي مجاناً', 'العدد الفعلي', 'سعر البيع'].every((x) => countHead.includes(x)) && (await p.locator('[data-testid="count-totals"]').count()) === 1,
     'stocktake sheet: device, sold, free, actual count, sale price, totals');
   await p.fill(`input[aria-label="معدود ${ITEM} ${LB}"]`, '4');
   await p.click('[data-testid="count-save"]'); await p.waitForURL(/\/stocktake\/[0-9a-f-]{36}$/, { timeout: 20000 });
@@ -137,8 +137,8 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
 
   // ── A device at the lab, maintenance late → done; a fault report closed ──
   await p.goto(B + '/service'); await p.waitForSelector('[data-testid="unit-form"]');
-  await p.selectOption('select[aria-label="مختبر الجهاز"]', { label: LAB });
-  await p.fill('input[aria-label="اسم الجهاز"]', `Analyzer ${stamp}`); await p.fill('input[aria-label="الرقم التسلسلي"]', `SN-${stamp}`);
+  await p.selectOption('select[aria-label="زبون القسم"]', { label: LAB });
+  await p.fill('input[aria-label="اسم القسم"]', `Analyzer ${stamp}`); await p.fill('input[aria-label="الرقم التسلسلي"]', `SN-${stamp}`);
   await p.locator('[data-testid="unit-form"] input[type=date]').first().fill(ymd(-213));
   await p.click('[data-testid="unit-save"]'); await p.waitForURL(/\/service\/[0-9a-f-]{36}$/, { timeout: 20000 });
   const unitPath = new URL(p.url()).pathname;
@@ -156,7 +156,7 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
 
   // ── Receiving with the prices: the sale price starts as the one in use; a change is marked ──
   await p.goto(B + '/receiving'); await p.waitForSelector('[data-testid="receive-form"]');
-  await p.selectOption('select[aria-label="مادة الاستلام"]', { label: ITEM });
+  await p.selectOption('select[aria-label="منتج الاستلام"]', { label: ITEM });
   const salePrice0 = await p.inputValue('input[aria-label="سعر البيع"]');
   await p.fill('input[aria-label="كمية الاستلام"]', '2'); await p.fill('input[aria-label="كلفة الوحدة"]', '80000');
   await p.fill('input[aria-label="سعر البيع"]', '130000');

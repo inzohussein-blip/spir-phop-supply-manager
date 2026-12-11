@@ -80,7 +80,7 @@ function LibraryModal({ onClose, onPick }: { onClose: () => void; onPick: (id: s
             <>
               {statics.length === 0 && (
                 <div className="col-span-full py-8 text-center text-sm text-muted">
-                  {STATIC_IMAGES.length ? "لا صور مطابقة." : <>لا صور في المشروع بعد — ضع الصور في المجلد <span dir="ltr" className="font-mono">public/guide-images</span> ثم انشر التحديث. تظهر على كل الأجهزة وتعمل بدون إنترنت.</>}
+                  {STATIC_IMAGES.length ? "لا صور مطابقة." : <>لا صور في المشروع بعد — ضع الصور في المجلد <span dir="ltr" className="font-mono">public/guide-images</span> ثم انشر التحديث. تظهر على كل الأقسام وتعمل بدون إنترنت.</>}
                 </div>
               )}
               {statics.map((m) => (

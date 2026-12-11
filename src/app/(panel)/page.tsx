@@ -36,7 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       p
     ),
     query<{ label: string; sub: string | null; kits: number; profit: number }>(
-      `select coalesce(si.device_name, 'بدون جهاز') as label, max(si.device_kind) as sub, sum(si.qty)::int as kits,
+      `select coalesce(si.device_name, 'بدون قسم') as label, max(si.device_kind) as sub, sum(si.qty)::int as kits,
               sum(si.line_total - si.qty * si.unit_cost)::float as profit
          from sale_items si join sales s on s.id = si.sale_id where ${W}
         group by 1 order by kits desc`,
@@ -90,7 +90,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const rm = new Map(retMonths.map((x) => [x.m, x]));
   const tm = new Map(trend.map((x) => [x.m, { net: x.net - (rm.get(x.m)?.total ?? 0), profit: x.profit - ((rm.get(x.m)?.total ?? 0) - (rm.get(x.m)?.cost ?? 0)) }]));
   const data: StatsData = {
-    // Free items come off the discount unless «المواد المجانية في مربع الإجمالي» is on (as on the invoice).
+    // Free items come off the discount unless «المنتجات المجانية في مربع الإجمالي» is on (as on the invoice).
     totals: totals ? { ...totals, net: totals.net - rt, profit: totals.profit - (rt - rc), discount: (await getPanelPrefs()).invoiceFreeTotals ? totals.discount : totals.discount - totals.free } : { sales: 0, net: 0, profit: 0, discount: 0, free: 0, kits: 0, free_kits: 0 },
     labs: labsStat ?? { total: 0, active: 0, buying: 0 },
     byDevice, byKind, byLab, low,
@@ -101,7 +101,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div>
       <PageHeader
         title="محطة الإحصائيات"
-        subtitle="المختبرات الفعّالة، الكتات المبيوعة لكل جهاز ونوعه، وصافي الأرباح"
+        subtitle="الزبائن الفعّالة، القطع المبيوعة لكل قسم ونوعه، وصافي الأرباح"
         action={<Button href="/pos"><ShoppingCart className="size-4" /> بيع جديد</Button>}
       />
 

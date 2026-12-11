@@ -16,9 +16,9 @@ export function useMandoob(): Ctx {
 
 const SECTIONS: SideSection[] = [
   { title: "العمل", items: [
-    { href: "/mandoob", label: "طلب جديد", hint: "المختبر والمواد ثم الإرسال", icon: ShoppingBag, exact: true },
-    { href: "/mandoob/visits", label: "زياراتي", hint: "خطة اليوم والمختبرات التي تحتاج زيارة", icon: CalendarCheck },
-    { href: "/mandoob/labs", label: "مختبراتي", hint: "كشف الحساب والتحصيل وبلاغ عطل", icon: Building2 },
+    { href: "/mandoob", label: "طلب جديد", hint: "الزبون والمنتجات ثم الإرسال", icon: ShoppingBag, exact: true },
+    { href: "/mandoob/visits", label: "زياراتي", hint: "خطة اليوم والزبائن التي تحتاج زيارة", icon: CalendarCheck },
+    { href: "/mandoob/labs", label: "زبائني", hint: "كشف الحساب والتحصيل وبلاغ عطل", icon: Building2 },
     { href: "/mandoob/orders", label: "طلباتي", hint: "حالة كل طلب أرسلته", icon: ListChecks },
     { href: "/mandoob/commission", label: "عمولتي", hint: "عمولة هذا الشهر", icon: Coins },
   ] },
@@ -107,7 +107,7 @@ export function MandoobShell({ children }: { children: ReactNode }) {
   return (
     <MandoobCtx.Provider value={{ me, code, reload: () => load(code), setMe: (fn) => setMeState((m) => (m ? fn(m) : m)), signOut }}>
       <AppSidebar appName="مندوب" appTag={me.company} icon={Smartphone} sections={SECTIONS} getBadges={badges} home={false}
-        footerNote="نافذة المندوب: مختبراتك وزياراتك وطلباتك وعمولتك فقط." />
+        footerNote="نافذة المندوب: زبائنك وزياراتك وطلباتك وعمولتك فقط." />
       <main className="min-w-0 flex-1 p-4 md:p-7">
         <div className="mb-4 flex items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-card)]">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-light text-brand-dark"><Smartphone className="size-4" /></span>

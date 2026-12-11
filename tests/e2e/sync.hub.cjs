@@ -15,7 +15,7 @@ const KEY = process.env.E2E_HUB_KEY || '';
     return p;
   };
   const stamp = Date.now().toString(36);
-  const L1 = `مختبر الشبكة 1 ${stamp}`, L2 = `مختبر الشبكة 2 ${stamp}`;
+  const L1 = `زبون الشبكة 1 ${stamp}`, L2 = `زبون الشبكة 2 ${stamp}`;
   const x = await computer(), y = await computer(), z = await computer();
   await sellTo(x, L1); await sellTo(y, L2);
   const state = (p) => p.getAttribute('[data-testid="company-sync"]', 'data-state');

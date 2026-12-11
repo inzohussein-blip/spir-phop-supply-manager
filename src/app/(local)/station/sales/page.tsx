@@ -69,7 +69,7 @@ export default function StationSalesPage() {
   function exportCsv() {
     const source = checked.size ? filtered.filter((s) => checked.has(s.id)) : filtered;
     if (!source.length) return;
-    const head = ["التاريخ", "رقم الفاتورة", "المختبر", "المندوب", "الحالة", "المادة", "الجهاز", "الكمية", "السعر", "الخصم %", "مجاني", "المجموع", "صافي الفاتورة"];
+    const head = ["التاريخ", "رقم الفاتورة", "الزبون", "المندوب", "الحالة", "المنتج", "القسم", "الكمية", "السعر", "الخصم %", "مجاني", "المجموع", "صافي الفاتورة"];
     const out = [head.map(cell).join(",")];
     for (const s of source) for (const l of s.lines) {
       out.push([s.sale_date, saleRef(s), s.lab_name, s.rep ?? "", s.status === "done" ? "صالحة" : "ملغاة", l.item_name, l.device_name ?? "", l.qty, l.unit_price, l.discount_pct, l.is_free ? "نعم" : "", l.line_total, s.net_total].map(cell).join(","));
@@ -84,7 +84,7 @@ export default function StationSalesPage() {
   async function remove(ids: string[]) {
     if (!ids.length) return;
     const paid = paidNote(ids);
-    if (!window.confirm(`${ids.length === 1 ? "حذف هذه الفاتورة؟" : `حذف ${ids.length} فاتورة؟`} تُنقل إلى سلة المحذوفات وتعود موادها إلى المخزن، ويمكن استرجاعها.${paid ? `\n\n${paid}` : ""}`)) return;
+    if (!window.confirm(`${ids.length === 1 ? "حذف هذه الفاتورة؟" : `حذف ${ids.length} فاتورة؟`} تُنقل إلى سلة المحذوفات وتعود منتجاتها إلى المخزن، ويمكن استرجاعها.${paid ? `\n\n${paid}` : ""}`)) return;
     const n = await trashSales(ids);
     if (n < ids.length) window.alert(`${ids.length - n} فاتورة عليها مرتجع لم تُحذف — احذف مرتجعها أولاً من «المرتجعات».`);
     refresh();
@@ -114,7 +114,7 @@ export default function StationSalesPage() {
       <div className="no-print mb-4 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} data-testid="sales-search" placeholder="ابحث بالمختبر أو رقم الفاتورة أو المادة أو المندوب…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} data-testid="sales-search" placeholder="ابحث بالزبون أو رقم الفاتورة أو المنتج أو المندوب…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="من تاريخ" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand" />
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="إلى تاريخ" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand" />
@@ -167,8 +167,8 @@ export default function StationSalesPage() {
               <th className="px-4 py-3"><input type="checkbox" checked={allShownChecked} onChange={toggleAll} className="size-4 align-middle" aria-label="تحديد الكل" /></th>
               <th className="px-4 py-3 font-medium">التاريخ</th>
               <th className="px-4 py-3 font-medium">الرقم</th>
-              <th className="px-4 py-3 font-medium">المختبر</th>
-              <th className="px-4 py-3 font-medium">المواد</th>
+              <th className="px-4 py-3 font-medium">الزبون</th>
+              <th className="px-4 py-3 font-medium">المنتجات</th>
               <th className="px-4 py-3 font-medium">الصافي</th>
               <th className="px-4 py-3 font-medium">الدفع</th>
               {delivery && <th className="px-4 py-3 font-medium">التسليم</th>}
@@ -202,7 +202,7 @@ export default function StationSalesPage() {
                   {delivery && (
                     <td className="px-4 py-3 text-xs">
                       {s.status !== "done" ? <span className="text-muted">—</span> : (
-                        <button onClick={() => { setDelivered([s.id], !s.delivered_at); refresh(); }} data-testid="sale-delivery" title={s.delivered_at ? "اضغط لإلغاء التسليم" : "اضغط عند تسليم المواد للمختبر"}
+                        <button onClick={() => { setDelivered([s.id], !s.delivered_at); refresh(); }} data-testid="sale-delivery" title={s.delivered_at ? "اضغط لإلغاء التسليم" : "اضغط عند تسليم المنتجات للزبون"}
                           className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold ${s.delivered_at ? "bg-teal-50 text-brand-dark" : "bg-amber-50 text-amber-800"}`}>
                           {s.delivered_at ? `سُلِّمت ${new Date(s.delivered_at).toLocaleDateString("en-CA")}` : "لم تُسلَّم"}
                         </button>

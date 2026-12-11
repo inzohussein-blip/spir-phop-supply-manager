@@ -123,9 +123,9 @@ export function Heatmap({ days, label = (d) => d.date }: { days: { date: string;
 const AV = ["bg-rose-100 text-rose-700", "bg-emerald-100 text-emerald-700", "bg-sky-100 text-sky-700", "bg-amber-100 text-amber-700", "bg-violet-100 text-violet-700", "bg-teal-100 text-teal-700"];
 /** A round badge with the first letters of a name (a lab, a rep), its colour fixed by the name. */
 export function Avatar({ name, className = "size-9" }: { name: string; className?: string }) {
-  // «مختبر الشفاء» → «ش»: the generic first word and the article «ال» are skipped; two names → two letters.
+  // «زينب علي» → «ش»: the generic first word and the article «ال» are skipped; two names → two letters.
   const words = name.trim().split(/\s+/).filter(Boolean);
-  const parts = (words.length > 1 && /^(مختبر|مختبرات|شركة|مركز|مستشفى|د\.?|دكتور)$/.test(words[0]) ? words.slice(1) : words).map((w) => w.replace(/^ال(?=..)/, ""));
+  const parts = (words.length > 1 && /^(زبون|زبائن|شركة|مركز|مستشفى|د\.?|دكتور)$/.test(words[0]) ? words.slice(1) : words).map((w) => w.replace(/^ال(?=..)/, ""));
   const ini = (parts.length > 1 && words.length === parts.length ? parts[0][0] + parts[1][0] : (parts[0] ?? "؟")[0]).toUpperCase();
   const k = [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV.length;
   return <span className={`grid shrink-0 place-items-center rounded-full text-xs font-bold ${AV[k]} ${className}`} aria-hidden>{ini}</span>;

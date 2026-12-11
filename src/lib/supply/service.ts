@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * After-sales service («أجهزة المختبرات والصيانة»): every device the company sold or installed at
+ * After-sales service («أجهزة الزبائن والصيانة»): every device the company sold or installed at
  * a lab (serial number, installation date, warranty), its maintenance schedule (every N months,
  * with a reminder before it is due), the service visits made, and the fault reports (بلاغات
  * الأعطال) opened and closed. Kept with the rest of the station (backed up and synced).
@@ -66,7 +66,7 @@ export async function saveUnit(v: Partial<Unit> & { lab_name: string; model: str
   const model = s(v.model, 120), serial = s(v.serial, 80);
   if (!model) return { ok: false, error: "اكتب اسم الجهاز" };
   const lab = getLabs().find((l) => l.id === v.lab_id) ?? getLabs().find((l) => l.name.trim() === s(v.lab_name, 120));
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const units = getUnits();
   if (serial && units.some((u) => u.id !== v.id && u.serial.toLowerCase() === serial.toLowerCase() && u.model === model)) return { ok: false, error: "هذا الرقم التسلسلي مسجّل لجهاز آخر" };
   const base = {

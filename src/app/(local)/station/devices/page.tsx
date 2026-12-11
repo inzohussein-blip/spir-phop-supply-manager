@@ -12,7 +12,7 @@ export default function StationDevices() {
   if (!devices) return null;
   return (
     <div className="max-w-4xl">
-      <PageHeader title="الأجهزة" subtitle="الأجهزة التي تتبعها المواد، ونوع كل جهاز (يُستخدم في الإحصائيات)" />
+      <PageHeader title="الأقسام" subtitle="الأقسام التي تتبعها المنتجات، ونوع كل قسم (يُستخدم في الإحصائيات)" />
       <DevicesTable devices={devices} api={api} onChanged={reload} />
     </div>
   );

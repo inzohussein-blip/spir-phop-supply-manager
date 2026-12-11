@@ -38,20 +38,20 @@ export function DevicesTable({ devices, api, onChanged }: { devices: DeviceRow[]
     <>
       <div className="mb-3 flex justify-end">
         <Button type="button" onClick={() => setEditing("new")}>
-          <Plus className="size-4" /> إضافة جهاز
+          <Plus className="size-4" /> إضافة قسم
         </Button>
       </div>
       <Card className="data-table p-0">
         {devices.length === 0 ? (
-          <EmptyState title="لا توجد أجهزة" hint="أضف جهازاً، أو اكتب اسمه عند إدخال مادة في المخزن فيُنشأ تلقائياً" />
+          <EmptyState title="لا توجد أقسام" hint="أضف قسماً، أو اكتب اسمه عند إدخال منتج في المخزن فيُنشأ تلقائياً" />
         ) : (
           <table className="text-sm">
             <thead className="border-b border-line text-right text-muted">
               <tr>
-                <th className="px-4 py-3 font-medium">الجهاز</th>
+                <th className="px-4 py-3 font-medium">القسم</th>
                 <th className="px-4 py-3 font-medium">النوع</th>
-                <th className="px-4 py-3 font-medium">المواد</th>
-                <th className="px-4 py-3 font-medium">الكتات المبيوعة</th>
+                <th className="px-4 py-3 font-medium">المنتجات</th>
+                <th className="px-4 py-3 font-medium">القطع المبيوعة</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -74,7 +74,7 @@ export function DevicesTable({ devices, api, onChanged }: { devices: DeviceRow[]
                         type="button"
                         aria-label="حذف"
                         onClick={() => {
-                          if (!confirm(`حذف الجهاز «${d.name}»؟ تبقى مواده بدون جهاز.`)) return;
+                          if (!confirm(`حذف القسم «${d.name}»؟ تبقى منتجاته بدون قسم.`)) return;
                           start(async () => { await api.remove(d.id); refresh(); });
                         }}
                         className="grid size-8 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-600"
@@ -89,15 +89,15 @@ export function DevicesTable({ devices, api, onChanged }: { devices: DeviceRow[]
           </table>
         )}
       </Card>
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={cur ? `تعديل ${cur.name}` : "إضافة جهاز"}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={cur ? `تعديل ${cur.name}` : "إضافة قسم"}>
         <form action={submit} key={cur?.id ?? "new"} className="flex flex-col gap-3">
           {cur && <input type="hidden" name="id" value={cur.id} />}
           <label className="text-sm font-medium">
-            اسم الجهاز *
+            اسم القسم *
             <input name="name" required dir="auto" defaultValue={cur?.name ?? ""} className={`mt-1 ${field}`} />
           </label>
           <label className="text-sm font-medium">
-            نوع الجهاز
+            نوع القسم
             <input name="kind" list="device-kinds" defaultValue={cur?.kind ?? ""} placeholder="Hematology، Chemistry، Hormones…" className={`mt-1 ${field}`} />
             <datalist id="device-kinds">
               {kinds.map((k) => <option key={k} value={k} />)}

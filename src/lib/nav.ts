@@ -65,7 +65,7 @@ const SALES = ["admin", "sales"] as Role[];
 const FIN = ["admin", "accountant"] as Role[];
 
 // Grouped like the local stations (محطة البيع، الحسابات والإحصائيات، المشتريات والمخزن،
-// الأجهزة والصيانة، المندوب), so a company moving to the full panel finds everything where it was.
+// الأقسام والصيانة، المندوب), so a company moving to the full panel finds everything where it was.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "محطة البيع",
@@ -76,7 +76,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/returns", label: "المرتجعات", icon: Undo2 },
       { href: "/trash", label: "سلة المحذوفات", icon: Trash2, roles: ["admin"] },
       { href: "/authorizations", label: "كتب التخويل", icon: FileSignature, roles: SALES },
-      { href: "/labs", label: "المختبرات", icon: Building2 },
+      { href: "/labs", label: "الزبائن", icon: Building2 },
       { href: "/debts", label: "الديون والتحصيل", icon: Wallet },
       { href: "/deliveries", label: "مكتب التوصيل", icon: PackageOpen, roles: SALES },
       { href: "/pricing", label: "الأسعار الخاصة والعروض", icon: BadgePercent, roles: SALES },
@@ -100,7 +100,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "المشتريات والمخزن",
     items: [
-      { href: "/inventory", label: "المخزن والمواد", icon: Boxes, roles: SALES },
+      { href: "/inventory", label: "المخزن والمنتجات", icon: Boxes, roles: SALES },
       { href: "/receiving", label: "الاستلام والدفعات", icon: PackagePlus, roles: SALES },
       { href: "/lots", label: "تتبّع اللوت", icon: ScanSearch, roles: SALES },
       { href: "/stocktake", label: "الجرد", icon: ClipboardCheck, roles: SALES },
@@ -112,9 +112,9 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "الأجهزة والصيانة",
+    label: "الأقسام والصيانة",
     items: [
-      { href: "/devices", label: "الأجهزة", icon: Cpu, roles: SALES },
+      { href: "/devices", label: "الأقسام", icon: Cpu, roles: SALES },
       { href: "/service", label: "الصيانة والأعطال", icon: Wrench, roles: SALES },
     ],
   },

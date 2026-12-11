@@ -34,7 +34,7 @@ export default function StationReorderPage() {
     const items = list.filter((r) => qtyOf(r) > 0).map((r) => ({ name: r.name, qty: qtyOf(r), unitPrice: r.cost, itemId: r.item_id }));
     if (!items.length) return;
     const ok = addPurchase({ id: uid(), created_at: Date.now(), date: todayYmd(), supplierId: id || undefined, supplierName: supName(id) || undefined, items, total: purchaseTotal(items), paid: false, ordered: true, notes: "من اقتراح الشراء" });
-    setMsg(ok ? `أُرسل الطلب إلى «المشتريات» (${items.length} مادة) — اضغط «استلام» هناك عند وصوله ليدخل المخزن.` : "تعذّر الحفظ");
+    setMsg(ok ? `أُرسل الطلب إلى «المشتريات» (${items.length} منتج) — اضغط «استلام» هناك عند وصوله ليدخل المخزن.` : "تعذّر الحفظ");
     setTick((n) => n + 1);
   }
   const s = getSettings();
@@ -43,18 +43,18 @@ export default function StationReorderPage() {
     <div>
       <div className="no-print mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><ShoppingBasket className="size-6" /> اقتراح الشراء</h1>
-        <p className="mt-1 text-sm text-muted">المواد التي وصلت حدّها الأدنى أو لا تكفي مبيعات {prefs.reorderCoverDays} يوماً (حسب معدّل آخر 90 يوماً). عدّل الكمية والمورّد، ثم اطبع طلب الشراء أو أرسله إلى «المشتريات».</p>
+        <p className="mt-1 text-sm text-muted">المنتجات التي وصلت حدّها الأدنى أو لا تكفي مبيعات {prefs.reorderCoverDays} يوماً (حسب معدّل آخر 90 يوماً). عدّل الكمية والمورّد، ثم اطبع طلب الشراء أو أرسله إلى «المشتريات».</p>
       </div>
       {msg && <p className="no-print mb-3 text-sm text-brand-dark" role="status">{msg}</p>}
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">لا مواد تحتاج إلى طلب الآن.</p>
+        <p className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">لا منتجات تحتاج إلى طلب الآن.</p>
       ) : (
         <div className="no-print flex flex-col gap-4">
           {[...groups].map(([id, list]) => (
             <div key={id || "none"} className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]" data-testid="reorder-group">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <b>{id ? supName(id) || "مورّد" : "بدون مورّد محدّد"}</b>
-                <span className="text-xs text-muted">{list.length} مادة · {money(list.reduce((a, r) => a + qtyOf(r) * r.cost, 0))} د.ع تقريباً</span>
+                <span className="text-xs text-muted">{list.length} منتج · {money(list.reduce((a, r) => a + qtyOf(r) * r.cost, 0))} د.ع تقريباً</span>
                 <div className="ms-auto flex gap-2">
                   <button onClick={() => setDoc({ supplier: supName(id), phone: suppliers.find((x) => x.id === id)?.phone, rows: list.map((r) => ({ ...r, n: qtyOf(r) })) })} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-canvas"><Printer className="size-4" /> طلب شراء</button>
                   <button onClick={() => send(id, list)} data-testid="reorder-send" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark"><Send className="size-4" /> إرسال إلى المشتريات</button>
@@ -62,11 +62,11 @@ export default function StationReorderPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-sm">
-                  <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المادة</th><th className="py-2 font-medium">الرصيد / الحد</th><th className="py-2 font-medium">البيع اليومي</th><th className="py-2 font-medium">الكمية المقترحة</th><th className="py-2 font-medium">المورّد</th></tr></thead>
+                  <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المنتج</th><th className="py-2 font-medium">الرصيد / الحد</th><th className="py-2 font-medium">البيع اليومي</th><th className="py-2 font-medium">الكمية المقترحة</th><th className="py-2 font-medium">المورّد</th></tr></thead>
                   <tbody>
                     {list.map((r) => (
                       <tr key={r.item_id} data-item={r.name} className="border-b border-line last:border-0">
-                        <td className="py-2 pe-3"><div className="font-medium">{r.name}</div><div className="text-[11px] text-muted">{r.device ?? "بدون جهاز"}</div></td>
+                        <td className="py-2 pe-3"><div className="font-medium">{r.name}</div><div className="text-[11px] text-muted">{r.device ?? "بدون قسم"}</div></td>
                         <td className={`py-2 pe-3 tabular-nums ${r.qty <= r.min ? "font-semibold text-red-600" : ""}`}>{r.qty} / {r.min}</td>
                         <td className="py-2 pe-3 tabular-nums text-muted">{r.perDay.toFixed(1)}</td>
                         <td className="py-2 pe-3"><input value={qty[r.item_id] ?? String(r.suggested)} onChange={(e) => setQty({ ...qty, [r.item_id]: e.target.value })} inputMode="numeric" aria-label={`كمية ${r.name}`} className="w-24 rounded-lg border border-line bg-surface px-2 py-1.5 text-center text-sm tabular-nums" /></td>
@@ -94,8 +94,8 @@ export default function StationReorderPage() {
               s={s}
               x={printExtras(prefs, s)}
               title="طلب شراء"
-              meta={[["التاريخ", todayYmd()], ["إلى المورّد", doc.supplier || "—"], ["عدد المواد", String(doc.rows.filter((r) => r.n > 0).length)]]}
-              cols={[{ key: "i", label: "#", width: 28 }, { key: "name", label: "المادة" }, { key: "device", label: "الجهاز" }, { key: "qty", label: "الكمية المطلوبة", align: "center" }]}
+              meta={[["التاريخ", todayYmd()], ["إلى المورّد", doc.supplier || "—"], ["عدد المنتجات", String(doc.rows.filter((r) => r.n > 0).length)]]}
+              cols={[{ key: "i", label: "#", width: 28 }, { key: "name", label: "المنتج" }, { key: "device", label: "القسم" }, { key: "qty", label: "الكمية المطلوبة", align: "center" }]}
               rows={doc.rows.filter((r) => r.n > 0).map((r, i) => ({ i: i + 1, name: r.name, device: r.device ?? "", qty: `${r.n} ${r.unit}` }))}
               signLeft={<div style={{ color: "#6b7280" }}>المورّد<div style={{ height: 50, borderBottom: "1px solid #9ca3af" }} /></div>}
             />

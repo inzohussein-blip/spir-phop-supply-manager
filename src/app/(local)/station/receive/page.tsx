@@ -13,7 +13,7 @@ export default function StationReceivePage() {
     <div data-testid="station-receive">
       <div className="mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><PackagePlus className="size-6" /> استلام بضاعة</h1>
-        <p className="mt-1 text-sm text-muted">المورّد ثم الجهاز والمادة والعدد والإكسباير واللوت والسعر — تُحفظ في «المشتريات والمخزن» وتدخل المخزن فوراً فتظهر في البيع.</p>
+        <p className="mt-1 text-sm text-muted">المورّد ثم القسم والمنتج والعدد والإكسباير واللوت والسعر — تُحفظ في «المشتريات والمخزن» وتدخل المخزن فوراً فتظهر في البيع.</p>
       </div>
       <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
         <PurchaseForm accent="brand" onSaved={setMsg} />

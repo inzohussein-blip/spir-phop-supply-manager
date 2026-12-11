@@ -34,7 +34,7 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "Spir Supply Manager — إدارة المبيعات والتجهيز",
   description:
-    "إدارة مبيعات وتجهيز المختبرات: محطة البيع، المختبرات، المخزن والأسعار، الحسابات والأرباح، الإحصائيات، وكتب التخويل.",
+    "إدارة مبيعات وتجهيز الزبائن: محطة البيع، الزبائن، المخزن والأسعار، الحسابات والأرباح، الإحصائيات، وكتب التخويل.",
 };
 
 /** The admin panel's frame (and its bare pages: sign-in, the owner's window…). Reads the session on
@@ -54,7 +54,7 @@ export default async function RootLayout({
   // No database of its own yet: the panel stays closed; its screen is hidden (SHOW_NEEDS_DB_GATE).
   if (dbProblem?.code === "needs_db" && !SHOW_NEEDS_DB_GATE) redirect("/welcome?admin=nodb");
   const user = isBare || dbProblem ? null : await getCurrentUser();
-  // The lab's own name and logo on the panel (Settings → «هوية المختبر»).
+  // The lab's own name and logo on the panel (Settings → «هوية الزبون»).
   const identity = user ? await getLabIdentity() : null;
   const lab = identity ? { name: labName(identity), logo: identity.logo } : { name: "", logo: "" };
   // A sign-in that no longer holds here (expired, or made on the lab's previous database).

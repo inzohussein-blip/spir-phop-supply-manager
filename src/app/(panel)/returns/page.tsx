@@ -18,11 +18,11 @@ export default async function ReturnsPage() {
        from sale_returns r join sales s on s.id = r.sale_id order by r.created_at desc limit 500`);
   return (
     <div>
-      <PageHeader title="المرتجعات" subtitle="المواد المرتجعة من الفواتير: تعود إلى المخزن، وقيمتها تُخصم من رصيد المختبر أو تُعاد نقداً. ابحث عن الفاتورة في «مرتجع جديد»، أو افتحها واضغط «مرتجع»." />
+      <PageHeader title="المرتجعات" subtitle="المنتجات المرتجعة من الفواتير: تعود إلى المخزن، وقيمتها تُخصم من رصيد الزبون أو تُعاد نقداً. ابحث عن الفاتورة في «مرتجع جديد»، أو افتحها واضغط «مرتجع»." />
       {user && ["admin", "sales", "accountant"].includes(user.role) && <ReturnFinder />}
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="returns-list">
-          <thead><tr><th>الرقم</th><th>التاريخ</th><th>المختبر</th><th>الفاتورة</th><th>المواد</th><th>القيمة</th><th /></tr></thead>
+          <thead><tr><th>الرقم</th><th>التاريخ</th><th>الزبون</th><th>الفاتورة</th><th>المنتجات</th><th>القيمة</th><th /></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-muted">لا مرتجعات</td></tr>}
             {rows.map((r) => (

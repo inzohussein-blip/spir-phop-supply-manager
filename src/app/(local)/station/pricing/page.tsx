@@ -15,10 +15,10 @@ export default function StationPricingPage() {
     <div>
       <div className="mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Tags className="size-6" /> الأسعار الخاصة والعروض</h1>
-        <p className="mt-1 text-sm text-muted">سعر وخصم خاص لكل مختبر يظهر تلقائياً في لوحة البيع عند اختياره، وعروض «اشترِ عدداً واحصل على مجاني» تُحسب تلقائياً.</p>
+        <p className="mt-1 text-sm text-muted">سعر وخصم خاص لكل زبون يظهر تلقائياً في لوحة البيع عند اختياره، وعروض «اشترِ عدداً واحصل على مجاني» تُحسب تلقائياً.</p>
       </div>
       <div className="mb-4 flex overflow-hidden rounded-lg border border-line text-sm w-fit">
-        <button onClick={() => setTab("labs")} className={`px-4 py-2 ${tab === "labs" ? "bg-brand text-white" : "hover:bg-canvas"}`}>الأسعار الخاصة بالمختبرات</button>
+        <button onClick={() => setTab("labs")} className={`px-4 py-2 ${tab === "labs" ? "bg-brand text-white" : "hover:bg-canvas"}`}>الأسعار الخاصة بالزبائن</button>
         <button onClick={() => setTab("promos")} className={`px-4 py-2 ${tab === "promos" ? "bg-brand text-white" : "hover:bg-canvas"}`}>العروض</button>
       </div>
       {tab === "labs" ? <LabPrices off={!prefs.labPrices} /> : <Promos off={!prefs.promos} />}
@@ -44,19 +44,19 @@ function LabPrices({ off }: { off: boolean }) {
     <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]" data-testid="lab-prices">
       {off && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">الأسعار الخاصة مطفأة من الإعدادات — تُحفظ هنا ولا تُطبَّق في لوحة البيع حتى تُفعَّل.</p>}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <select value={labId} onChange={(e) => setLabId(e.target.value)} aria-label="المختبر" className={`${field} max-w-xs`}>
+        <select value={labId} onChange={(e) => setLabId(e.target.value)} aria-label="الزبون" className={`${field} max-w-xs`}>
           {labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
         <div className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-line px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن مادة…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         <span className="text-xs text-muted">{own.size} سعر خاص</span>
       </div>
-      {!labs.length ? <p className="py-6 text-center text-sm text-muted">لا مختبرات بعد.</p> : (
+      {!labs.length ? <p className="py-6 text-center text-sm text-muted">لا زبائن بعد.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
-            <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المادة</th><th className="py-2 font-medium">سعر القائمة</th><th className="py-2 font-medium">خصم القائمة</th><th className="py-2 font-medium">السعر الخاص</th><th className="py-2 font-medium">الخصم الخاص %</th><th /></tr></thead>
+            <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المنتج</th><th className="py-2 font-medium">سعر القائمة</th><th className="py-2 font-medium">خصم القائمة</th><th className="py-2 font-medium">السعر الخاص</th><th className="py-2 font-medium">الخصم الخاص %</th><th /></tr></thead>
             <tbody>
               {shown.map((i) => {
                 const o = own.get(i.id);
@@ -98,11 +98,11 @@ function Promos({ off }: { off: boolean }) {
     <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]" data-testid="promos">
       {off && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">العروض مطفأة من الإعدادات — تُحفظ هنا ولا تُطبَّق حتى تُفعَّل.</p>}
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-7">
-        <label className="text-xs text-muted lg:col-span-2">المادة أو الجهاز
+        <label className="text-xs text-muted lg:col-span-2">المنتج أو القسم
           <select value={f.target} onChange={(e) => setF({ ...f, target: e.target.value })} aria-label="هدف العرض" className={`mt-1 ${field}`}>
             <option value="">اختر…</option>
-            <optgroup label="مادة">{items.map((i) => <option key={i.id} value={`item:${i.id}`}>{i.name}</option>)}</optgroup>
-            <optgroup label="كل مواد جهاز">{devices.map((d) => <option key={d.id} value={`device:${d.id}`}>{d.name}</option>)}</optgroup>
+            <optgroup label="منتج">{items.map((i) => <option key={i.id} value={`item:${i.id}`}>{i.name}</option>)}</optgroup>
+            <optgroup label="كل منتجات قسم">{devices.map((d) => <option key={d.id} value={`device:${d.id}`}>{d.name}</option>)}</optgroup>
           </select>
         </label>
         <label className="text-xs text-muted">اشترِ<input value={f.buy} onChange={(e) => setF({ ...f, buy: e.target.value })} inputMode="numeric" aria-label="اشترِ" className={`mt-1 ${field}`} /></label>
@@ -119,7 +119,7 @@ function Promos({ off }: { off: boolean }) {
           <li key={p.id} className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm ${p.active ? "bg-emerald-50/60" : "bg-canvas opacity-70"}`}>
             <BadgePercent className="size-4 text-emerald-700" />
             <b>{p.name}</b>
-            <span className="text-muted">— {p.item_id ? nameOf(p.item_id) ?? "مادة محذوفة" : `كل مواد ${devOf(p.device_id) ?? "جهاز محذوف"}`} · اشترِ {p.buy} واحصل على {p.free} مجاناً{p.from || p.to ? ` · ${p.from || "…"} ← ${p.to || "…"}` : ""}</span>
+            <span className="text-muted">— {p.item_id ? nameOf(p.item_id) ?? "منتج محذوف" : `كل منتجات ${devOf(p.device_id) ?? "قسم محذوف"}`} · اشترِ {p.buy} واحصل على {p.free} مجاناً{p.from || p.to ? ` · ${p.from || "…"} ← ${p.to || "…"}` : ""}</span>
             <label className="ms-auto inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={p.active} onChange={async (e) => { await savePromo({ ...p, active: e.target.checked }); setTick((n) => n + 1); }} /> فعّال</label>
             <button onClick={async () => { await deletePromo(p.id); setTick((n) => n + 1); }} aria-label="حذف العرض" className="grid size-7 place-items-center rounded-lg text-red-600 hover:bg-red-100"><Trash2 className="size-3.5" /></button>
           </li>

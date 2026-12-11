@@ -51,7 +51,7 @@ const close = (s) => new Promise((res) => { s.closeAllConnections?.(); s.close((
   const login = await p.goto(B + '/login');
   ok(new URL(login.url()).pathname === '/welcome', `the full admin panel is off, its pages lead to the welcome page (${new URL(login.url()).pathname})`);
   // A sale made while the site is up.
-  await sellToHere(p, 'مختبر قبل التوقف');
+  await sellToHere(p, 'زبون قبل التوقف');
 
   const works = async (label) => {
     const t0 = Date.now();
@@ -62,7 +62,7 @@ const close = (s) => new Promise((res) => { s.closeAllConnections?.(); s.close((
     if (!opened) return;
     // Move to another page inside the station (client navigation falls back to the saved copy).
     await p.locator('a[href="/station/sales"]').first().click();
-    const listed = await p.waitForSelector('td:has-text("مختبر قبل التوقف")', { timeout: 20000 }).then(() => true, () => false);
+    const listed = await p.waitForSelector('td:has-text("زبون قبل التوقف")', { timeout: 20000 }).then(() => true, () => false);
     ok(listed, `${label}: sales page opens with the saved sale`);
     ok(((await kv(p, 'station.sales.v1')) || []).length >= 1, `${label}: data intact`);
   };

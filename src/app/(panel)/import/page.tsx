@@ -5,7 +5,7 @@ import { Importer } from "@/components/panel/Importer";
 export default function ImportPage() {
   return (
     <div data-testid="import">
-      <PageHeader title="الاستيراد من Excel" subtitle="أدخل قائمة المواد والأسعار أو المختبرات دفعة واحدة من ملف — تُعرض أولاً للمراجعة ثم تُحفظ كلها معاً أو لا شيء" />
+      <PageHeader title="الاستيراد من Excel" subtitle="أدخل قائمة المنتجات والأسعار أو الزبائن دفعة واحدة من ملف — تُعرض أولاً للمراجعة ثم تُحفظ كلها معاً أو لا شيء" />
       <Card><Importer /></Card>
     </div>
   );

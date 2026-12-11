@@ -10,7 +10,7 @@ import { today } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/** «أجهزة المختبرات والصيانة»: devices at the labs, their warranty and maintenance, and fault reports. */
+/** «أجهزة الزبائن والصيانة»: devices at the labs, their warranty and maintenance, and fault reports. */
 export default async function ServicePage({ searchParams }: { searchParams: Promise<{ lab?: string }> }) {
   const { lab = "" } = await searchParams;
   const prefs = await getPanelPrefs();
@@ -24,7 +24,7 @@ export default async function ServicePage({ searchParams }: { searchParams: Prom
   const day = today();
   return (
     <div>
-      <PageHeader title="أجهزة المختبرات والصيانة" subtitle="كل جهاز في مختبر برقمه التسلسلي وضمانه، ومواعيد صيانته مع التذكير، وبلاغات الأعطال وسجل الزيارات" />
+      <PageHeader title="أجهزة الزبائن والصيانة" subtitle="كل جهاز في زبون برقمه التسلسلي وضمانه، ومواعيد صيانته مع التذكير، وبلاغات الأعطال وسجل الزيارات" />
       <Card className="mb-4"><div className="mb-2 font-semibold">تسجيل جهاز</div><UnitForm labs={labs} models={models.map((m) => m.name)} sales={sales} warrantyMonths={prefs.warrantyMonths} serviceMonths={prefs.serviceMonths} today={day} /></Card>
       <div className="mb-4 grid gap-4 lg:grid-cols-2">
         <Card>
@@ -52,7 +52,7 @@ export default async function ServicePage({ searchParams }: { searchParams: Prom
       </div>
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="units-list">
-          <thead><tr><th>المختبر</th><th>الجهاز</th><th>التسلسلي</th><th>الضمان</th><th>الصيانة القادمة</th></tr></thead>
+          <thead><tr><th>الزبون</th><th>الجهاز</th><th>التسلسلي</th><th>الضمان</th><th>الصيانة القادمة</th></tr></thead>
           <tbody>
             {list.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-muted">لا أجهزة مسجّلة</td></tr>}
             {list.map((u) => (

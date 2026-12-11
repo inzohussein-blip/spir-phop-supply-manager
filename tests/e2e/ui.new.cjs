@@ -9,7 +9,7 @@ const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = requi
   const errs = []; p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`));
   p.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('استبدال الحساس') : d.accept()));
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy', 'supply-ui': 'new' });
-  const LAB = 'مختبر اللوحة';
+  const LAB = 'زبون اللوحة';
   await sellTo(p, LAB);
 
   // A quote and a fault ticket, straight into this device's data.
@@ -17,7 +17,7 @@ const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = requi
   await kvPut(p, 'station.quotes.v1', [{ id: 'q-ui-1', quote_no: 7, quote_ref: 'Q-7', date: today, valid_until: ymdBaghdad(5), lab_id: null, lab_name: LAB, lab_phone: null, rep: null, notes: null,
     lines: [{ item_id: 'x', name: 'Test Kit', device_name: 'Test Device', qty: 2, unit_price: 100000, discount_pct: 0, is_free: false, line_gross: 200000, line_discount: 0, line_total: 200000, unit_cost: 60000 }],
     gross_total: 200000, discount_total: 0, free_value: 0, net_total: 200000, status: 'open', created_at: Date.now() }]);
-  await kvPut(p, 'station.units.v1', [{ id: 'u-ui-1', lab_id: 'l1', lab_name: LAB, model: 'Mindray BS-240', serial: 'S1', installed_on: '2026-01-01', service_months: 0, active: true, created_at: Date.now() }]);
+  await kvPut(p, 'station.units.v1', [{ id: 'u-ui-1', lab_id: 'l1', lab_name: LAB, model: 'المكياج', serial: 'S1', installed_on: '2026-01-01', service_months: 0, active: true, created_at: Date.now() }]);
   await kvPut(p, 'station.tickets.v1', [{ id: 't-ui-1', ticket_no: 3, ticket_ref: 'T-3', unit_id: 'u-ui-1', lab_id: 'l1', lab_name: LAB, opened: today, problem: 'لا يقرأ', urgent: true, status: 'open', created_at: Date.now() }]);
 
   // ── «لوحة التحكم» ──
@@ -59,7 +59,7 @@ const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = requi
   // ── ⌘K over the records ──
   await p.keyboard.press('Control+k'); await p.waitForSelector('[data-testid="ui-palette"]');
   await p.keyboard.type(LAB);
-  await p.locator('[data-testid="ui-palette"] button', { hasText: 'كشف حساب المختبر' }).first().click();
+  await p.locator('[data-testid="ui-palette"] button', { hasText: 'كشف حساب الزبون' }).first().click();
   await p.waitForURL(/\/station\/statement\//, { timeout: 20000 });
   ok(true, '⌘K: a lab found by name opens its statement');
 

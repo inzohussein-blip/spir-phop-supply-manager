@@ -10,8 +10,8 @@ import { existingNames, importRows, type ImportKind, type ImportRow } from "@/ap
 type Field = keyof ImportRow;
 const FIELDS: Record<ImportKind, { key: Field; label: string; names: string[] }[]> = {
   items: [
-    { key: "name", label: "اسم المادة", names: ["اسم المادة", "المادة", "الاسم", "name", "item", "kit"] },
-    { key: "device", label: "الجهاز", names: ["الجهاز", "جهاز", "device", "analyzer", "analyser"] },
+    { key: "name", label: "اسم المنتج", names: ["اسم المنتج", "المنتج", "الاسم", "name", "item", "kit"] },
+    { key: "device", label: "القسم", names: ["القسم", "قسم", "device", "analyzer", "analyser"] },
     { key: "price", label: "السعر", names: ["السعر", "سعر البيع", "price", "sale price"] },
     { key: "cost", label: "الكلفة", names: ["الكلفة", "التكلفة", "كلفة", "cost"] },
     { key: "quantity", label: "الكمية", names: ["الكمية", "الرصيد", "quantity", "qty", "stock"] },
@@ -20,11 +20,11 @@ const FIELDS: Record<ImportKind, { key: Field; label: string; names: string[] }[
     { key: "unit", label: "الوحدة", names: ["الوحدة", "unit"] },
   ],
   labs: [
-    { key: "name", label: "اسم المختبر", names: ["اسم المختبر", "المختبر", "الاسم", "name", "lab"] },
+    { key: "name", label: "اسم الزبون", names: ["اسم الزبون", "الزبون", "الاسم", "name", "lab"] },
     { key: "phone", label: "الهاتف", names: ["الهاتف", "رقم الهاتف", "الموبايل", "phone", "mobile", "tel"] },
     { key: "city", label: "العنوان", names: ["العنوان", "المدينة", "المحافظة", "city"] },
     { key: "address", label: "تفاصيل العنوان", names: ["تفاصيل العنوان", "address"] },
-    { key: "owner", label: "المسؤول", names: ["المسؤول", "صاحب المختبر", "owner", "contact"] },
+    { key: "owner", label: "المسؤول", names: ["المسؤول", "صاحب الزبون", "owner", "contact"] },
     { key: "notes", label: "ملاحظات", names: ["ملاحظات", "notes"] },
   ],
 };
@@ -72,8 +72,8 @@ export function Importer() {
   const count = (s: string) => data.filter((d) => d._state === s).length;
 
   function template() {
-    const rowsT = kind === "items" ? [fields.map((f) => f.label), ["Glucose Kit", "Mindray BS-240", 25000, 18000, 10, 0, 3, "كت"]] : [fields.map((f) => f.label), ["مختبر النور", "07701234567", "بغداد", "الكرادة", "د. أحمد", ""]];
-    const blob = new Blob([xlsx([{ name: kind === "items" ? "المواد" : "المختبرات", rows: rowsT }]) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const rowsT = kind === "items" ? [fields.map((f) => f.label), ["Fit Me Foundation", "المكياج", 25000, 18000, 10, 0, 3, "قطعة"]] : [fields.map((f) => f.label), ["مريم حسين", "07701234567", "بغداد", "الكرادة", "د. أحمد", ""]];
+    const blob = new Blob([xlsx([{ name: kind === "items" ? "المنتجات" : "الزبائن", rows: rowsT }]) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${kind === "items" ? "items" : "labs"}-template.xlsx`; a.click(); URL.revokeObjectURL(a.href);
   }
 
@@ -81,7 +81,7 @@ export function Importer() {
     <div data-testid="importer">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {(["items", "labs"] as ImportKind[]).map((k) => (
-          <button key={k} type="button" onClick={() => switchKind(k)} data-testid={`import-kind-${k}`} className={`rounded-full border px-4 py-1.5 text-sm ${kind === k ? "border-brand bg-brand text-white" : "border-line hover:bg-canvas"}`}>{k === "items" ? "المواد والأسعار" : "المختبرات"}</button>
+          <button key={k} type="button" onClick={() => switchKind(k)} data-testid={`import-kind-${k}`} className={`rounded-full border px-4 py-1.5 text-sm ${kind === k ? "border-brand bg-brand text-white" : "border-line hover:bg-canvas"}`}>{k === "items" ? "المنتجات والأسعار" : "الزبائن"}</button>
         ))}
         <button type="button" onClick={template} className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-canvas"><Download className="size-4" /> نموذج فارغ</button>
       </div>

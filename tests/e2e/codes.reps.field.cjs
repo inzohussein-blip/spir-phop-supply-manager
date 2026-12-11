@@ -26,7 +26,7 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   p.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('نفد من المخزن') : d.accept()));
   await p.goto(B + '/welcome'); await p.waitForSelector('input[aria-label="رمز الشركة"]', { timeout: 20000 });
   await p.fill('input[aria-label="رمز الشركة"]', c.code); await p.click('button:has-text("تفعيل")'); await p.waitForTimeout(1500);
-  const LAB = `مختبر الميدان ${TAG}`, REP = 'مندوب الرصافة';
+  const LAB = `زبون الميدان ${TAG}`, REP = 'مندوب الرصافة';
   await sellTo(p, LAB);
 
   // Seed: the sale is the rep's, 20,000 of it came back; the lab has a device; Test Kit has a promotion.
@@ -37,14 +37,14 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   await kvPut(p, 'station.returns.v1', [{ id: 'r-' + TAG, return_no: 1, return_ref: 'RET-1', sale_id: sale.id, sale_ref: '', refund: 'credit', note: null, lab_id: sale.lab_id, lab_name: LAB, date: today, lines: [], total: 20000, cost_total: 12000, created_at: Date.now() }]);
   await kvPut(p, 'station.units.v1', [{ id: 'u-' + TAG, lab_id: sale.lab_id, lab_name: LAB, model: 'Analyzer X', serial: 'SN-77', installed_on: today, service_months: 0, active: true }]);
   const kit = (await kv(p, 'station.items.v1')).find((i) => i.name === 'Test Kit');
-  await kvPut(p, 'station.promos.v1', [{ id: 'pr-' + TAG, name: 'عرض الكتات', item_id: kit.id, buy: 5, free: 1, active: true }]);
+  await kvPut(p, 'station.promos.v1', [{ id: 'pr-' + TAG, name: 'عرض القطع', item_id: kit.id, buy: 5, free: 1, active: true }]);
   await kvPut(p, 'reps.settings.v1', { ...((await kv(p, 'reps.settings.v1')) || {}), allowLocation: true });
 
   // ── The rep: 10%, a target of 50,000, 15% after it ──
   await p.goto(B + '/reps/list'); await p.waitForSelector('[data-testid="rep-form"]', { timeout: 20000 });
   await p.fill('input[aria-label="اسم المندوب"]', REP); await p.fill('input[aria-label="عمولة المندوب"]', '10');
   await p.fill('input[aria-label="هدف المندوب"]', '50000'); await p.fill('input[aria-label="عمولة بعد الهدف"]', '15');
-  await p.check(`input[aria-label="مختبر ${LAB}"]`); await p.click('[data-testid="rep-save"]'); await p.waitForTimeout(400);
+  await p.check(`input[aria-label="زبون ${LAB}"]`); await p.click('[data-testid="rep-save"]'); await p.waitForTimeout(400);
   const rep = (await kv(p, 'reps.list.v1')).find((r) => r.name === REP);
   ok(rep?.target === 50000 && rep?.bonusRate === 15, 'the rep\'s target and bonus rate saved');
 
@@ -73,7 +73,7 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   const card = phone.locator(`[data-testid="visits-today"] li[data-lab="${LAB}"]`);
   ok(await card.count() === 1, 'today\'s plan on the phone');
   await card.getByTestId('visit-open').click();
-  await phone.fill('textarea[aria-label="ملاحظة الزيارة"]', 'طلبوا عرضاً على الكتات');
+  await phone.fill('textarea[aria-label="ملاحظة الزيارة"]', 'طلبوا عرضاً على القطع');
   await phone.check('input[aria-label="إرسال موقعي"]');
   await card.getByTestId('visit-save').click();
   await phone.waitForSelector('[data-testid="visit-msg"]', { timeout: 15000 });

@@ -31,7 +31,7 @@ export default function StationReturnsPage() {
   const s = getSettings();
 
   async function undo(r: SaleReturn) {
-    if (!window.confirm(`حذف المرتجع ${r.return_ref}؟ تخرج مواده من المخزن مرة أخرى.`)) return;
+    if (!window.confirm(`حذف المرتجع ${r.return_ref}؟ تخرج منتجاته من المخزن مرة أخرى.`)) return;
     const res = await deleteReturn(r.id);
     setMsg(res.ok ? "حُذف المرتجع." : res.error ?? "تعذّر الحذف");
     if (sel?.id === r.id) setSel(null);
@@ -42,15 +42,15 @@ export default function StationReturnsPage() {
     <div>
       <div className="no-print mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Undo2 className="size-6" /> المرتجعات</h1>
-        <p className="mt-1 text-sm text-muted">المواد المرتجعة من الفواتير: تعود إلى المخزن (إلى دفعاتها)، وقيمتها تُخصم من رصيد المختبر أو تُعاد نقداً.</p>
+        <p className="mt-1 text-sm text-muted">المنتجات المرتجعة من الفواتير: تعود إلى المخزن (إلى دفعاتها)، وقيمتها تُخصم من رصيد الزبون أو تُعاد نقداً.</p>
         <div className="mt-3 rounded-xl border border-dashed border-line bg-surface px-4 py-3 text-sm" data-testid="return-how">
           <div className="mb-2 flex items-center gap-1.5 font-semibold"><Undo2 className="size-4 text-brand" /> مرتجع جديد</div>
           <div className="flex min-w-56 items-center gap-2 rounded-lg border border-line bg-surface px-3">
             <Search className="size-4 text-muted" />
-            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="رقم الفاتورة أو اسم المختبر…" aria-label="فاتورة المرتجع" data-testid="return-find" className="w-full bg-transparent py-2 text-sm outline-none" />
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="رقم الفاتورة أو اسم الزبون…" aria-label="فاتورة المرتجع" data-testid="return-find" className="w-full bg-transparent py-2 text-sm outline-none" />
           </div>
           {find.trim() && (
-            found.length === 0 ? <p className="mt-2 text-xs text-muted">لا فاتورة مطابقة فيها مواد يمكن إرجاعها.</p> : (
+            found.length === 0 ? <p className="mt-2 text-xs text-muted">لا فاتورة مطابقة فيها منتجات يمكن إرجاعها.</p> : (
               <ul className="mt-2 flex flex-col gap-1" data-testid="return-found">
                 {found.map((x) => (
                   <li key={x.id}>
@@ -71,12 +71,12 @@ export default function StationReturnsPage() {
       </div>
       <div className="no-print mb-3 flex min-w-56 items-center gap-2 rounded-lg border border-line bg-surface px-3">
         <Search className="size-4 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمختبر أو رقم المرتجع أو الفاتورة…" className="w-full bg-transparent py-2 text-sm outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالزبون أو رقم المرتجع أو الفاتورة…" className="w-full bg-transparent py-2 text-sm outline-none" />
       </div>
       {msg && <p className="no-print mb-3 text-sm text-brand-dark" role="status">{msg}</p>}
       <div className="no-print overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
         <table className="w-full min-w-[680px] text-sm" data-testid="returns-list">
-          <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">المختبر</th><th className="px-4 py-3 font-medium">الفاتورة</th><th className="px-4 py-3 font-medium">القيمة</th><th className="px-4 py-3 font-medium">إجراءات</th></tr></thead>
+          <thead className="border-b border-line text-right text-muted"><tr><th className="px-4 py-3 font-medium">التاريخ</th><th className="px-4 py-3 font-medium">الرقم</th><th className="px-4 py-3 font-medium">الزبون</th><th className="px-4 py-3 font-medium">الفاتورة</th><th className="px-4 py-3 font-medium">القيمة</th><th className="px-4 py-3 font-medium">إجراءات</th></tr></thead>
           <tbody>
             {shown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">لا مرتجعات — المرتجع يُنشأ من صفحة الفاتورة بزر «مرتجع».</td></tr>}
             {shown.map((r) => (
@@ -105,8 +105,8 @@ export default function StationReturnsPage() {
               s={s}
               x={printExtras(getPrefs(), s)}
               title="إشعار مرتجع"
-              meta={[["رقم المرتجع", sel.return_ref], ["التاريخ", sel.date], ["المختبر", sel.lab_name], ["عن الفاتورة", sel.sale_ref], ["القيمة", sel.refund === "credit" ? "تُخصم من الرصيد" : "أُعيدت نقداً"]]}
-              cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المادة" }, { key: "qty", label: "الكمية", align: "center" }, { key: "unit", label: "السعر", money: true }, { key: "amount", label: "المجموع", money: true }]}
+              meta={[["رقم المرتجع", sel.return_ref], ["التاريخ", sel.date], ["الزبون", sel.lab_name], ["عن الفاتورة", sel.sale_ref], ["القيمة", sel.refund === "credit" ? "تُخصم من الرصيد" : "أُعيدت نقداً"]]}
+              cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المنتج" }, { key: "qty", label: "الكمية", align: "center" }, { key: "unit", label: "السعر", money: true }, { key: "amount", label: "المجموع", money: true }]}
               rows={sel.lines.map((l, i) => ({ n: i + 1, item: <>{l.item_name}{l.lots?.length ? <div style={{ fontSize: "0.82em", color: "#6b7280" }}>{l.lots.map((b) => `دفعة ${b.lot}`).join("، ")}</div> : null}</>, qty: l.qty, unit: l.unit_price, amount: l.amount }))}
               totals={[["قيمة المرتجع", sel.total, "strong"]]}
               notes={sel.note}

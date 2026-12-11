@@ -38,9 +38,9 @@ test("back on the board: a saved invoice's paid and free lines of an item merge 
 });
 
 test("unsaved changes: the same invoice gives the same snapshot, a changed price does not", () => {
-  const f = { lab: " مختبر ", phone: "", city: "", rep: "", date: "2026-11-25", notes: "", pay: "cash", due: "", paidNow: "", mode: "invoice" };
+  const f = { lab: " زبون ", phone: "", city: "", rep: "", date: "2026-11-25", notes: "", pay: "cash", due: "", paidNow: "", mode: "invoice" };
   const one = new Map([["kit-a", line()]]);
-  assert.equal(L.snap(f, one), L.snap({ ...f, lab: "مختبر" }, new Map([["kit-a", line()]])));
+  assert.equal(L.snap(f, one), L.snap({ ...f, lab: "زبون" }, new Map([["kit-a", line()]])));
   assert.notEqual(L.snap(f, one), L.snap(f, new Map([["kit-a", line({ price: 26000 })]])));
   assert.equal(L.plusDays("2026-11-25", 30), "2026-12-25");
 });

@@ -65,7 +65,7 @@ export function InvoiceDoc({ s, sale, x = {}, showRep = true, title, extraMeta =
   prevDebt?: number;
 }) {
   const showNotes = s.showNotes && sale.lines.some((l) => l.note);
-  // The columns: ت · الجهاز · المادة · العدد · الإكسباير · اللوت · السعر للواحد · المجموع. The expiry and
+  // The columns: ت · القسم · المنتج · العدد · الإكسباير · اللوت · السعر للواحد · المجموع. The expiry and
   // lot columns follow the batches setting (empty «—» where a line has none); the discount column
   // shows only when a line carries a discount.
   const lotCols = showLots;
@@ -163,7 +163,7 @@ export function InvoiceDoc({ s, sale, x = {}, showRep = true, title, extraMeta =
       // The number and date in the sheet's top-left corner; the lab's details in the box.
       corner={[["رقم الفاتورة", sale.sale_ref || String(sale.sale_no)], ["التاريخ", sale.sale_date]]}
       meta={[
-        ["المختبر", sale.lab_name],
+        ["الزبون", sale.lab_name],
         ...(x.phone === "on" || (x.phone === "auto" && sale.lab_phone) ? ([["الهاتف", sale.lab_phone || "—"]] as [string, string][]) : []),
         ...(sale.lab_address ? ([["العنوان", sale.lab_address]] as [string, string][]) : []),
         ...(showRep && sale.rep ? ([["المندوب", sale.rep]] as [string, string][]) : []),
@@ -245,7 +245,7 @@ export function InvoiceDoc({ s, sale, x = {}, showRep = true, title, extraMeta =
           ) : (
             <>
               {s.showDiscount && Number(sale.discount_total) - rounding > 0 && row(discLabel, money(Number(sale.discount_total) - rounding))}
-              {Number(sale.free_value) > 0 && row("قيمة المواد المجانية", money(sale.free_value))}
+              {Number(sale.free_value) > 0 && row("قيمة المنتجات المجانية", money(sale.free_value))}
             </>
           )}
           {rounding > 0 && <div data-total="التقريب" data-testid="invoice-rounding">{row("التقريب", money(rounding))}</div>}
@@ -289,7 +289,7 @@ function ReceiptDoc({ s, sale, title, rows, gross, disc, freeOff, freeLabel, dis
       {rule}
       {line("رقم", sale.sale_ref || String(sale.sale_no))}
       {line("التاريخ", sale.sale_date)}
-      {line("المختبر", sale.lab_name)}
+      {line("الزبون", sale.lab_name)}
       {extraMeta.map(([k, v]) => <div key={k}>{line(k, v)}</div>)}
       {rule}
       {rows.map((r, i) => (

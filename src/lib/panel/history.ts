@@ -12,7 +12,7 @@ type Row = Record<string, unknown>;
 
 /** The fields followed per kind: the column, its label, and how it reads back. */
 export const FIELDS: Record<Entity, { col: string; label: string }[]> = {
-  item: [{ col: "name", label: "الاسم" }, { col: "device", label: "الجهاز" }, { col: "price", label: "السعر" }, { col: "discount_pct", label: "الخصم %" }, { col: "cost", label: "الكلفة" }, { col: "unit", label: "الوحدة" }, { col: "notes", label: "ملاحظات" }],
+  item: [{ col: "name", label: "الاسم" }, { col: "device", label: "القسم" }, { col: "price", label: "السعر" }, { col: "discount_pct", label: "الخصم %" }, { col: "cost", label: "الكلفة" }, { col: "unit", label: "الوحدة" }, { col: "notes", label: "ملاحظات" }],
   lab: [{ col: "name", label: "الاسم" }, { col: "owner_name", label: "المسؤول" }, { col: "phone", label: "الهاتف" }, { col: "city", label: "العنوان" }, { col: "address", label: "تفاصيل العنوان" }, { col: "is_active", label: "نشط" }, { col: "notes", label: "ملاحظات" }],
   supplier: [{ col: "name", label: "الاسم" }, { col: "phone", label: "الهاتف" }, { col: "address", label: "العنوان" }, { col: "notes", label: "ملاحظات" }, { col: "opening_balance", label: "الرصيد السابق" }],
 };

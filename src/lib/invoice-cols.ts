@@ -4,7 +4,7 @@ export type InvoiceCol = "device" | "item" | "qty" | "free" | "expiry" | "lot" |
 export interface ColPick { k: InvoiceCol; on: boolean; t?: string }
 /** Each column, its title, and whether it can be hidden (the item, quantity, price and total always print). */
 export const INVOICE_COLS: [InvoiceCol, string, boolean][] = [
-  ["device", "الجهاز", true], ["item", "المادة", false], ["qty", "العدد", false], ["free", "المجاني", true],
+  ["device", "القسم", true], ["item", "المنتج", false], ["qty", "العدد", false], ["free", "المجاني", true],
   ["expiry", "الإكسباير", true], ["lot", "اللوت", true], ["price", "السعر للواحد", false], ["disc", "الخصم", true],
   ["total", "المجموع", false], ["notes", "ملاحظات", true],
 ];

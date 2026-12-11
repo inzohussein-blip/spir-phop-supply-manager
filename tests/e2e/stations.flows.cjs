@@ -27,7 +27,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo, saleLabs } = require('./lib
   // ── Purchasing ──
   await p.goto(B + '/store'); await p.waitForSelector('[data-testid="purchase-form"]', { timeout: 20000 });
   await p.fill('input[aria-label="اسم المورّد"]', 'مورّد الفحص');
-  await p.fill('input[aria-label="مادة السطر 1"]', 'كاشف الفحص'); await p.fill('input[aria-label="عدد السطر 1"]', '3'); await p.fill('input[aria-label="سعر السطر 1"]', '25000');
+  await p.fill('input[aria-label="منتج السطر 1"]', 'منتج الفحص'); await p.fill('input[aria-label="عدد السطر 1"]', '3'); await p.fill('input[aria-label="سعر السطر 1"]', '25000');
   await p.click('[data-testid="purchase-save"]'); await p.waitForTimeout(800);
   await p.reload(); await p.waitForTimeout(1500);
   ok((await p.locator('body').innerText()).includes('مورّد الفحص'), 'purchasing: purchase saved and kept after reload');
@@ -45,16 +45,16 @@ const { B, ok, launch, done, kv, resetLocal, sellTo, saleLabs } = require('./lib
   ok(((await kv(q2, 'roster.staff.v1')) || []).some((s) => s.name === 'موظف الفحص'), 'staff: backup restores the employee');
 
   // ── Sales station ──
-  await sellTo(p, 'مختبر النسخة الاحتياطية', { free: 1 });
+  await sellTo(p, 'زبون النسخة الاحتياطية', { free: 1 });
   await p.reload(); await p.waitForTimeout(1500);
-  ok((await saleLabs(p)).includes('مختبر النسخة الاحتياطية'), 'sales: sale saved and kept after reload');
+  ok((await saleLabs(p)).includes('زبون النسخة الاحتياطية'), 'sales: sale saved and kept after reload');
   const salFile = await backup('/station/settings#data', 'تصدير نسخة احتياطية');
   const q3 = await restore('/station/settings#data', salFile, 'input[aria-label="ملف النسخة الاحتياطية"]');
-  ok((await saleLabs(q3)).includes('مختبر النسخة الاحتياطية') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'Test Kit') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'كاشف الفحص'), 'sales: backup restores the sale, the lab and the items (with the one bought in purchasing — the stock is shared)');
+  ok((await saleLabs(q3)).includes('زبون النسخة الاحتياطية') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'Test Kit') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'منتج الفحص'), 'sales: backup restores the sale, the lab and the items (with the one bought in purchasing — the stock is shared)');
 
   // ── Authorization letters ──
   await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر الفحص');
+  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر الفحص');
   await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل الفحص');
   await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
   await p.reload(); await p.waitForTimeout(1500);

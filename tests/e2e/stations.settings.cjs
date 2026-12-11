@@ -9,7 +9,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   const errs = [];
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`)); p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  const LAB = 'مختبر الإعدادات';
+  const LAB = 'زبون الإعدادات';
   await sellTo(p, LAB);
 
   // ── Every station: a side menu leading to its settings, in the shared settings frame ──
@@ -48,7 +48,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
 
   // ── Sync: letters kept to this computer stay out of its sync file ──
   await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر الإعدادات'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل');
+  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر الإعدادات'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل');
   await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
   await p.goto(B + '/sync/settings#shared'); await p.waitForSelector('[data-testid="sync-stations"]', { timeout: 20000 });
   await p.uncheck('input[aria-label="مشاركة كتب التخويل"]');

@@ -54,7 +54,7 @@ const plusDays = (date: string, days: number) => { const d = new Date(`${date}T0
 /** Save a new quotation, or update one (`id`). Stock is not checked (a warning on the board). */
 export async function saveQuote(input: Omit<SaleInput, "labId"> & { id?: string; labId?: string | null; labName: string; labPhone?: string; validDays: number; validUntil?: string; origin?: "rep" }): Promise<{ ok: boolean; id?: string; error?: string }> {
   const labName = String(input.labName ?? "").trim().slice(0, 120);
-  if (!labName) return { ok: false, error: "أدخل اسم المختبر" };
+  if (!labName) return { ok: false, error: "أدخل اسم الزبون" };
   const b = buildSale({ ...input, labId: input.labId ?? "" }, { stock: false });
   if (!b.ok) return b;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date ?? "")) ? String(input.date) : todayYmd();

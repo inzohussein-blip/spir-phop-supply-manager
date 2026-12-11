@@ -103,7 +103,7 @@ export default function TasksPage() {
                         </select>
                       </div>
                       <div className="mt-2 text-sm font-semibold leading-snug">{q ? q.lab : t!.lab}</div>
-                      <div className="text-[11px] text-muted">{q ? `${q.ref} · ${q.kits} كت · ${money(q.total)}` : `${t!.ref} · ${t!.problem}`}</div>
+                      <div className="text-[11px] text-muted">{q ? `${q.ref} · ${q.kits} قطعة · ${money(q.total)}` : `${t!.ref} · ${t!.problem}`}</div>
                       <div className="mt-2.5 h-1.5 rounded-full bg-line"><div className="h-full rounded-full bg-[var(--ui-a,#14733f)]" style={{ width: `${c.progress}%` }} /></div>
                       <div className="mt-2.5 flex items-center gap-2 text-[11px] text-muted">
                         <Clock className="size-3.5" />

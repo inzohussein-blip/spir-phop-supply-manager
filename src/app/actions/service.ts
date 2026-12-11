@@ -19,7 +19,7 @@ export async function saveUnit(v: { id?: string; lab_id: string; model: string; 
   const model = s(v.model, 120);
   if (!model) return { ok: false, error: "اكتب اسم الجهاز" };
   const lab = await queryOne<{ id: string }>(`select id from labs where id = $1`, [s(v.lab_id, 60)]);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const serial = s(v.serial, 80);
   if (serial && await queryOne(`select 1 from lab_units where lower(serial) = lower($1) and model = $2 and id::text <> $3`, [serial, model, v.id ?? ""])) return { ok: false, error: "هذا الرقم التسلسلي مسجّل لجهاز آخر" };
   const vals = [lab.id, model, serial, isoDate(v.installed_on, today()), isoDate(v.warranty_until) || null, Math.min(60, Math.max(0, Math.round(Number(v.service_months) || 0))),

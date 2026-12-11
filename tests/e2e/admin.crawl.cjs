@@ -25,8 +25,8 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
 
   // Saving works (server actions): a lab, an item with a new device, a sale with a free item.
   const stamp = Date.now().toString(36);
-  const LABNAME = `مختبر فحص اللوحة ${stamp}`, ITEM = `Panel Kit ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LABNAME = `زبون فحص اللوحة ${stamp}`, ITEM = `Panel Kit ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LABNAME); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -50,7 +50,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   const inv = await p.locator('#doc-sheet').first().innerText();
   ok(inv.includes(LABNAME) && inv.includes('مجاني FREE') && inv.includes('180,000'), 'sale saved: the invoice with the free item and the net');
   await p.goto(B + '/inventory');
-  ok(/\b7 كت/.test(await p.locator('tr', { hasText: ITEM }).first().innerText()), 'stock went down by 3 (free included)');
+  ok(/\b7 قطعة/.test(await p.locator('tr', { hasText: ITEM }).first().innerText()), 'stock went down by 3 (free included)');
   await p.goto(B + '/reports?from=&to=');
   ok((await p.locator('#doc-sheet').first().innerText()).includes(LABNAME), 'the report counts the sale');
   await p.goto(B + '/?range=all');
@@ -58,7 +58,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
 
   // An authorization letter, then the record pages behind the lists.
   await p.goto(B + '/authorizations/new');
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر اللوحة');
+  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر اللوحة');
   await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل اللوحة');
   await p.click('[data-testid="letter-form"] button:has-text("حفظ")');
   await p.waitForURL(/\/authorizations\/[0-9a-f-]{36}$/, { timeout: 20000 });
@@ -90,7 +90,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   await p.click('[data-testid="settings-save"]'); await p.waitForSelector('text=حُفظت الإعدادات', { timeout: 15000 });
   await p.click('button:has-text("إزالة")'); await p.waitForSelector('text=أُزيلت الصورة', { timeout: 15000 });
   await p.reload(); await p.waitForSelector('[data-testid="lab-name"]', { timeout: 15000 });
-  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('شركة سبير للتجهيزات المختبرية') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
+  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('شركة سبير للتجهيزات التجميلية') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
 
   // Cancelling an invoice returns its items.
   await p.goto(B + salePath); await p.getByRole('button', { name: /إلغاء الفاتورة/ }).click();
@@ -98,7 +98,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   for (let i = 0; i < 10 && !back; i++) {
     await p.waitForTimeout(1000);
     await p.goto(B + '/inventory');
-    back = /\b10 كت/.test(await p.locator('tr', { hasText: ITEM }).first().innerText());
+    back = /\b10 قطعة/.test(await p.locator('tr', { hasText: ITEM }).first().innerText());
   }
   ok(back, 'a cancelled invoice returns its items');
 

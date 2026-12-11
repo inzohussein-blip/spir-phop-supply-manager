@@ -91,10 +91,10 @@ export default function RepsField() {
                 {reps.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </div>
-            {!rep || rep.labs.length === 0 ? <p className="text-sm text-muted">اختر للمندوب مختبراته من «المندوبون» أولاً.</p> : (
+            {!rep || rep.labs.length === 0 ? <p className="text-sm text-muted">اختر للمندوب زبائنه من «المندوبون» أولاً.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-xs text-muted"><tr className="border-b border-line"><th className="p-2 text-start">المختبر</th>{DAYS.map((d) => <th key={d} className="p-2">{d}</th>)}<th className="p-2 text-start">يحتاج زيارة</th></tr></thead>
+                  <thead className="text-xs text-muted"><tr className="border-b border-line"><th className="p-2 text-start">الزبون</th>{DAYS.map((d) => <th key={d} className="p-2">{d}</th>)}<th className="p-2 text-start">يحتاج زيارة</th></tr></thead>
                   <tbody>
                     {rep.labs.map((id) => (
                       <tr key={id} className="border-b border-line/60" data-lab={labs.get(id)}>
@@ -109,13 +109,13 @@ export default function RepsField() {
                     ))}
                   </tbody>
                 </table>
-                <p className="mt-2 text-xs text-muted">تُرسل الخطة إلى هاتف المندوب مع «نشر للمندوبين»: يرى زيارات اليوم والمختبرات التي تحتاج زيارة.</p>
+                <p className="mt-2 text-xs text-muted">تُرسل الخطة إلى هاتف المندوب مع «نشر للمندوبين»: يرى زيارات اليوم والزبائن التي تحتاج زيارة.</p>
               </div>
             )}
           </div>
           <div className={card}>
             <div className="mb-3 font-bold">الزيارات المسجّلة من الهواتف</div>
-            <EventTable rows={of("visit")} testid="visits-log" cols={["المندوب", "المختبر", "الزيارة", "ملاحظة", "الموقع", "الوقت"]}
+            <EventTable rows={of("visit")} testid="visits-log" cols={["المندوب", "الزبون", "الزيارة", "ملاحظة", "الموقع", "الوقت"]}
               cells={(e) => [e.rep_name, e.lab_name, e.data.done === false ? <span className="text-amber-700">لم تتم</span> : <span className="text-brand-dark">تمّت</span>, e.data.note || "—",
                 e.data.loc ? <a href={`https://maps.google.com/?q=${e.data.loc.lat},${e.data.loc.lng}`} target="_blank" rel="noreferrer" className="text-brand-dark underline" dir="ltr">{e.data.loc.lat}, {e.data.loc.lng}</a> : "—", when(e.created_at)]}
               actions={(e) => e.status === "new" ? <button type="button" onClick={() => void act(() => markSeen(e), "عُلّمت كمطّلع عليها")} className="rounded-md border border-line px-2 py-1 text-xs">اطّلعت</button> : null} />
@@ -125,9 +125,9 @@ export default function RepsField() {
 
       {tab === "payments" && (
         <div className={card}>
-          <div className="mb-1 font-bold">دفعات استلمها المندوبون من المختبرات</div>
-          <p className="mb-3 text-xs text-muted">«تأكيد» يسجّلها سند قبض في محطة البيع باسم المندوب (فيُطرح من دين المختبر وتُحسب في المحصَّل). «رفض» يرجعها للمندوب مع السبب.</p>
-          <EventTable rows={of("payment")} testid="payments-log" cols={["المندوب", "المختبر", "المبلغ", "الطريقة", "ملاحظة", "الوقت"]}
+          <div className="mb-1 font-bold">دفعات استلمها المندوبون من الزبائن</div>
+          <p className="mb-3 text-xs text-muted">«تأكيد» يسجّلها سند قبض في محطة البيع باسم المندوب (فيُطرح من دين الزبون وتُحسب في المحصَّل). «رفض» يرجعها للمندوب مع السبب.</p>
+          <EventTable rows={of("payment")} testid="payments-log" cols={["المندوب", "الزبون", "المبلغ", "الطريقة", "ملاحظة", "الوقت"]}
             cells={(e) => [e.rep_name, e.lab_name, <b key="a" className="tabular-nums">{money(Number(e.data.amount) || 0)}</b>, METHOD[e.data.method ?? "cash"], e.data.note || "—", when(e.created_at)]}
             actions={(e) => e.status === "new" ? (
               <span className="flex gap-1">
@@ -142,7 +142,7 @@ export default function RepsField() {
         <div className={card}>
           <div className="mb-1 font-bold">أعطال أبلغ عنها المندوبون</div>
           <p className="mb-3 text-xs text-muted">«تأكيد» يفتح بلاغاً في «الأجهزة والصيانة» على الجهاز نفسه.</p>
-          <EventTable rows={of("ticket")} testid="tickets-log" cols={["المندوب", "المختبر", "الجهاز", "العطل", "عاجل", "الوقت"]}
+          <EventTable rows={of("ticket")} testid="tickets-log" cols={["المندوب", "الزبون", "الجهاز", "العطل", "عاجل", "الوقت"]}
             cells={(e) => [e.rep_name, e.lab_name, e.data.model ?? "—", e.data.problem ?? "—", e.data.urgent ? <span className="font-semibold text-red-600">عاجل</span> : "—", when(e.created_at)]}
             actions={(e) => e.status === "new" ? (
               <span className="flex gap-1">

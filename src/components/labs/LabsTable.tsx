@@ -77,19 +77,19 @@ export function LabsTable({ labs, canEdit, canDelete, countryCode, api, onChange
         </div>
         {canEdit && (
           <Button type="button" onClick={() => setEditing("new")}>
-            <Plus className="size-4" /> إضافة مختبر
+            <Plus className="size-4" /> إضافة زبون
           </Button>
         )}
       </div>
 
       <Card className="data-table p-0">
         {shown.length === 0 ? (
-          <EmptyState title="لا توجد مختبرات" hint={labs.length ? "غيّر البحث أو الفلتر" : "أضف أول مختبر لتبدأ البيع"} />
+          <EmptyState title="لا توجد زبائن" hint={labs.length ? "غيّر البحث أو الفلتر" : "أضف أول زبون لتبدأ البيع"} />
         ) : (
           <table className="text-sm">
             <thead className="border-b border-line text-right text-muted">
               <tr>
-                <th className="px-4 py-3 font-medium">المختبر</th>
+                <th className="px-4 py-3 font-medium">الزبون</th>
                 <th className="px-4 py-3 font-medium">الهاتف</th>
                 <th className="px-4 py-3 font-medium">العنوان</th>
                 <th className="px-4 py-3 font-medium">الحالة</th>
@@ -161,15 +161,15 @@ export function LabsTable({ labs, canEdit, canDelete, countryCode, api, onChange
         )}
       </Card>
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={cur ? `تعديل ${cur.name}` : "إضافة مختبر"}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={cur ? `تعديل ${cur.name}` : "إضافة زبون"}>
         <form action={submit} key={cur?.id ?? "new"} className="grid gap-3 sm:grid-cols-2">
           {cur && <input type="hidden" name="id" value={cur.id} />}
           <label className="text-sm font-medium sm:col-span-2">
-            اسم المختبر *
+            اسم الزبون *
             <input name="name" required defaultValue={cur?.name ?? ""} className={`mt-1 ${field}`} />
           </label>
           <label className="text-sm font-medium">
-            المسؤول / صاحب المختبر
+            المسؤول / صاحب الزبون
             <input name="owner_name" defaultValue={cur?.owner_name ?? ""} className={`mt-1 ${field}`} />
           </label>
           <label className="text-sm font-medium">

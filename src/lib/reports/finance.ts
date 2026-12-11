@@ -46,7 +46,7 @@ export async function financeReport(from: string, to: string, labId: string): Pr
   const take = (row: ReportRow, total: number, cost: number): ReportRow => (total ? { ...row, returns: total, net: row.net - total, profit: row.profit - (total - cost) } : row);
   const sum = (xs: typeof rets) => [xs.reduce((a, r) => a + r.total, 0), xs.reduce((a, r) => a + r.cost, 0)] as const;
   const [rt, rc] = sum(rets);
-  // «المواد المجانية في مربع الإجمالي» off (the default): free items add nothing to the sales and
+  // «المنتجات المجانية في مربع الإجمالي» off (the default): free items add nothing to the sales and
   // take nothing off as a discount — as on the printed invoice (panel sales count them in both).
   const freeOut = !(await getPanelPrefs()).invoiceFreeTotals;
   const out = <R extends { gross: number; discount: number; free_value: number }>(r: R): R => (freeOut ? { ...r, gross: r.gross - r.free_value, discount: r.discount - r.free_value } : r);
@@ -54,7 +54,7 @@ export async function financeReport(from: string, to: string, labId: string): Pr
   return {
     from,
     to,
-    labLabel: lab?.name ?? "كل المختبرات",
+    labLabel: lab?.name ?? "كل الزبائن",
     freeOut,
     totals: (() => {
       const base = out(t ?? { sales_count: 0, kits: 0, free_kits: 0, gross: 0, discount: 0, free_value: 0, net: 0, cost: 0, profit: 0 });

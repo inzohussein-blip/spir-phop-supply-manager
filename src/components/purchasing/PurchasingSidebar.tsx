@@ -8,7 +8,7 @@ import { getItems, lowStock } from "@/lib/supply/store";
 
 const SECTIONS: SideSection[] = [
   { title: "العمل اليومي", items: [
-    { href: "/store", label: "المشتريات والمخزن والأسعار", hint: "الشراء، المواد وأسعارها، الكميات والدفعات", icon: ShoppingCart, exact: true, also: ["/store/inventory"] },
+    { href: "/store", label: "المشتريات والمخزن والأسعار", hint: "الشراء، المنتجات وأسعارها، الكميات والدفعات", icon: ShoppingCart, exact: true, also: ["/store/inventory"] },
     { href: "/store/suppliers", label: "الموردون", hint: "الأسماء والهواتف", icon: Truck },
   ] },
   { title: "المخزن", items: [
@@ -29,5 +29,5 @@ const badges = (): SideBadges => ({ "/store": { n: getItems().filter(lowStock).l
 
 export function PurchasingSidebar() {
   return <AppSidebar appName="المشتريات والمخزن" appTag="الموردون · المخزن · الجرد" icon={ShoppingCart} sections={SECTIONS} getBadges={badges}
-    footerNote="المخزن مشترك مع محطة البيع: ما يُشترى يدخله بكلفته فوراً (بالجهاز والمادة)، وما يُباع يُخصم منه." />;
+    footerNote="المخزن مشترك مع محطة البيع: ما يُشترى يدخله بكلفته فوراً (بالقسم والمنتج)، وما يُباع يُخصم منه." />;
 }

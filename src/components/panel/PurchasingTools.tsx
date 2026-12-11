@@ -37,7 +37,7 @@ export function SupplierForm({ initial, onDone }: { initial?: Sup; onDone?: () =
       <input value={v.address} onChange={set("address")} placeholder="العنوان" aria-label="عنوان المورّد" className={field} />
       <input value={v.opening_balance} onChange={set("opening_balance")} inputMode="numeric" placeholder="رصيد سابق له" title="ما كان عليكم له قبل اللوحة" aria-label="الرصيد الافتتاحي" className={field} />
       <button type="submit" disabled={pending} className={btn}>{initial ? <><Save className="size-4" /> حفظ</> : <><Plus className="size-4" /> إضافة مورّد</>}</button>
-      <input value={v.notes} onChange={set("notes")} placeholder="ملاحظات (المواد التي يورّدها، شروط الدفع…)" aria-label="ملاحظات المورّد" className={`${field} sm:col-span-2 lg:col-span-5`} />
+      <input value={v.notes} onChange={set("notes")} placeholder="ملاحظات (المنتجات التي يورّدها، شروط الدفع…)" aria-label="ملاحظات المورّد" className={`${field} sm:col-span-2 lg:col-span-5`} />
     </form>
   );
 }
@@ -128,11 +128,11 @@ export function PoForm({ suppliers, items, initial }: {
       </div>
       <div className="data-table overflow-x-auto">
         <table className="text-sm" data-testid="po-lines">
-          <thead><tr><th>المادة</th><th>الرصيد</th><th>الكمية</th><th>كلفة الوحدة</th><th>المجموع</th><th /></tr></thead>
+          <thead><tr><th>المنتج</th><th>الرصيد</th><th>الكمية</th><th>كلفة الوحدة</th><th>المجموع</th><th /></tr></thead>
           <tbody>
             {lines.map((l, i) => (
               <tr key={i}>
-                <td className="min-w-48"><select value={l.item_id} onChange={(e) => setLine(i, "item_id", e.target.value)} aria-label={`مادة السطر ${i + 1}`} className={field}>
+                <td className="min-w-48"><select value={l.item_id} onChange={(e) => setLine(i, "item_id", e.target.value)} aria-label={`منتج السطر ${i + 1}`} className={field}>
                   <option value="">اختر…</option>{items.map((it) => <option key={it.id} value={it.id}>{it.name}</option>)}
                 </select></td>
                 <td className="tabular-nums text-muted">{items.find((it) => it.id === l.item_id)?.quantity ?? "—"}</td>
@@ -184,7 +184,7 @@ export function PoReceiveForm({ poId, lines }: { poId: string; lines: { id: stri
     <div data-testid="po-receive">
       <div className="data-table overflow-x-auto">
         <table className="text-sm">
-          <thead><tr><th>المادة</th><th>المتبقي</th><th>المستلم الآن</th><th>كلفة الوحدة</th><th>رقم الدفعة</th><th>الانتهاء</th></tr></thead>
+          <thead><tr><th>المنتج</th><th>المتبقي</th><th>المستلم الآن</th><th>كلفة الوحدة</th><th>رقم الدفعة</th><th>الانتهاء</th></tr></thead>
           <tbody>
             {lines.map((l) => (
               <tr key={l.id} data-line={l.item_name}>

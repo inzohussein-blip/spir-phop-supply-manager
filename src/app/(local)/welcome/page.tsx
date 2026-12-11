@@ -27,7 +27,7 @@ export default function WelcomePage() {
         <div className="ui-only-new mb-10 flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app-logo.png" alt="" className="size-20 object-contain" />
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-brand-dark">إدارة مبيعات وتجهيز المختبرات</h1>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-brand-dark">إدارة مبيعات وتجهيز الزبائن</h1>
           <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Supply Manager</div>
           <p className="mt-4 max-w-xl text-sm text-muted">كل ما تشحنه شركتك في مكان واحد هادئ: لوحة الإدارة الكاملة على الإنترنت، والمحطات تعمل محلياً بدون إنترنت.</p>
         </div>
@@ -35,7 +35,7 @@ export default function WelcomePage() {
         <div className="ui-only-classic mb-10 flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app-logo.png" alt="" className="size-24 object-contain" />
-          <h1 className="mt-3 text-3xl font-extrabold" style={{ color: "#1d4ed8" }}>إدارة مبيعات وتجهيز المختبرات</h1>
+          <h1 className="mt-3 text-3xl font-extrabold" style={{ color: "#1d4ed8" }}>إدارة مبيعات وتجهيز الزبائن</h1>
           <div className="mt-1 text-sm font-semibold text-muted" dir="ltr">Spir Supply Manager</div>
           <p className="mt-4 max-w-xl text-sm text-muted">اختر النسخة التي تريد الدخول إليها: لوحة الإدارة الكاملة على الإنترنت بعدة مستخدمين، والمحطات تعمل محلياً بدون إنترنت.</p>
         </div>
@@ -65,7 +65,7 @@ export default function WelcomePage() {
               <Store className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">محطة البيع</div>
-            <p className="mt-1 flex-1 text-sm text-muted">البيع المباشر للمختبرات مع المواد المجانية (Free)، قائمة المختبرات، الإدخال المخزني والأسعار لكل جهاز، وتخصيص شكل الفاتورة، وكتب التخويل لنقل المواد — تعمل محلياً بدون إنترنت.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">البيع المباشر للزبائن مع المنتجات المجانية (Free)، قائمة الزبائن، الإدخال المخزني والأسعار لكل جهاز، وتخصيص شكل الفاتورة، وكتب التخويل لنقل المنتجات — تعمل محلياً بدون إنترنت.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-brand-dark">
               الدخول <ArrowLeft className="size-4" />
             </span>
@@ -78,7 +78,7 @@ export default function WelcomePage() {
               <FileBarChart className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">الحسابات والإحصائيات</div>
-            <p className="mt-1 flex-1 text-sm text-muted">لوحة عامة لليوم والشهر وتنبيهات كل المحطات، كشف الحسابات والأرباح مع PDF وواتساب، التقارير المتقدمة مع Excel، ورسوم الكتات والأرباح لكل جهاز ومختبر.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">لوحة عامة لليوم والشهر وتنبيهات كل المحطات، كشف الحسابات والأرباح مع PDF وواتساب، التقارير المتقدمة مع Excel، ورسوم القطع والأرباح لكل جهاز وزبون.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-emerald-700">
               الدخول <ArrowLeft className="size-4" />
             </span>
@@ -91,7 +91,7 @@ export default function WelcomePage() {
               <Cpu className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">الأجهزة والصيانة</div>
-            <p className="mt-1 flex-1 text-sm text-muted">دليل لكل جهاز (موادّه وأسعارها، طريقة استعماله، فحوصه) مع الصور والطباعة، والأجهزة المنصوبة عند المختبرات: ضمانها وصيانتها الدورية وبلاغات أعطالها.</p>
+            <p className="mt-1 flex-1 text-sm text-muted">دليل لكل جهاز (منتجاته وأسعارها، طريقة استعماله، فحوصه) مع الصور والطباعة، والأجهزة المنصوبة عند الزبائن: ضمانها وصيانتها الدورية وبلاغات أعطالها.</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-cyan-700">
               الدخول <ArrowLeft className="size-4" />
             </span>
@@ -130,7 +130,7 @@ export default function WelcomePage() {
               <Smartphone className="size-6" />
             </span>
             <div className="mt-4 text-lg font-bold">محطة المندوب</div>
-            <p className="mt-1 flex-1 text-sm text-muted">مندوبو الشركة: بياناتهم ومختبراتهم ونسب عمولاتهم وعمولة كل شهر، وطلباتهم من نافذة «مندوب» على هواتفهم (للشركة المربوطة بالإنترنت).</p>
+            <p className="mt-1 flex-1 text-sm text-muted">مندوبو الشركة: بياناتهم وزبائنهم ونسب عمولاتهم وعمولة كل شهر، وطلباتهم من نافذة «مندوب» على هواتفهم (للشركة المربوطة بالإنترنت).</p>
             <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-fuchsia-700">
               الدخول <ArrowLeft className="size-4" />
             </span>

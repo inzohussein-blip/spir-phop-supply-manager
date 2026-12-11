@@ -18,30 +18,30 @@ const { B, ok, launch, done, kv, resetLocal } = require('./lib.cjs');
   ok(await p.locator('aside a[href="/station/receive"]').count() >= 1, 'sales station menu: «استلام بضاعة»');
   ok(await p.locator('aside a[href="/store/inventory"]').count() === 0 && await p.locator('aside a[href="/accounts"]').count() === 0, 'the sales station\'s menu has no «المحطات المرتبطة»');
   await p.fill('input[aria-label="اسم المورّد"]', SUP);
-  await p.fill('input[aria-label="جهاز السطر 1"]', DEV); await p.fill('input[aria-label="مادة السطر 1"]', 'Glucose Kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', DEV); await p.fill('input[aria-label="منتج السطر 1"]', 'Fit Me Foundation');
   // Typed on an Arabic keyboard: ١٢ and ٢٥٠٠٠ go in as 12 and 25000.
   await p.locator('input[aria-label="عدد السطر 1"]').fill(''); await p.locator('input[aria-label="عدد السطر 1"]').type('١٢');
   await p.locator('input[aria-label="سعر السطر 1"]').type('٢٥٠٠٠');
   ok((await p.inputValue('input[aria-label="عدد السطر 1"]')) === '12' && (await p.inputValue('input[aria-label="سعر السطر 1"]')) === '25000', 'Arabic digits typed become English digits (12, 25000)');
   ok((await p.locator('[data-testid="line-total"]').first().innerText()).includes('300,000'), 'the line total: 12 × 25,000 = 300,000');
   // Another material of the same device: the new line keeps the device.
-  await p.click('button[aria-label="مادة أخرى لجهاز السطر 1"]');
-  ok((await p.inputValue('input[aria-label="جهاز السطر 2"]')) === DEV, '«مادة أخرى لنفس الجهاز»: the new line has the device');
-  await p.fill('input[aria-label="مادة السطر 2"]', 'Urea Kit'); await p.locator('input[aria-label="عدد السطر 2"]').fill('3'); await p.fill('input[aria-label="سعر السطر 2"]', '1000');
+  await p.click('button[aria-label="منتج أخرى لقسم السطر 1"]');
+  ok((await p.inputValue('input[aria-label="قسم السطر 2"]')) === DEV, '«منتج أخرى لنفس القسم»: the new line has the device');
+  await p.fill('input[aria-label="منتج السطر 2"]', 'Rom&nd Lip Tint'); await p.locator('input[aria-label="عدد السطر 2"]').fill('3'); await p.fill('input[aria-label="سعر السطر 2"]', '1000');
   await p.fill('input[aria-label="لوت السطر 2"]', 'LOT-77'); await p.fill('input[aria-label="إكسباير السطر 2"]', '2030-06-30');
-  // «تثبيت الجهاز»: a new line from «سطر جديد» starts with the last device too.
+  // «تثبيت القسم»: a new line from «سطر جديد» starts with the last device too.
   await p.click('[data-testid="purchase-add-row"]');
-  ok((await p.inputValue('input[aria-label="جهاز السطر 3"]')) === DEV, '«تثبيت الجهاز»: «سطر جديد» starts with the same device');
+  ok((await p.inputValue('input[aria-label="قسم السطر 3"]')) === DEV, '«تثبيت القسم»: «سطر جديد» starts with the same device');
   ok((await p.getByTestId('purchase-total').innerText()).includes('303,000'), 'the purchase total: 303,000 (the empty line left out)');
   await p.fill('input[aria-label="رقم فاتورة المورّد"]', 'INV-55');
   ok((await p.inputValue('input[aria-label="سعر بيع السطر 1"]')) === '31250' && await p.getByTestId('line-new').count() === 2, 'new materials: marked «جديدة», the sale price suggested at purchase + 25%');
   await p.click('[data-testid="purchase-save"]');
   await p.waitForSelector('[data-testid="receive-msg"]', { timeout: 10000 });
-  ok((await p.getByTestId('receive-msg').innerText()).includes('دخلت 2 مادة'), 'saved: 2 materials entered the shared stock');
+  ok((await p.getByTestId('receive-msg').innerText()).includes('دخلت 2 منتج'), 'saved: 2 materials entered the shared stock');
 
   const items = await kv(p, 'station.items.v1'), devices = await kv(p, 'station.devices.v1');
   const dev = devices.find((d) => d.name === DEV);
-  const g = items.find((i) => i.name === 'Glucose Kit'), u = items.find((i) => i.name === 'Urea Kit');
+  const g = items.find((i) => i.name === 'Fit Me Foundation'), u = items.find((i) => i.name === 'Rom&nd Lip Tint');
   ok(dev && g && u && g.deviceId === dev.id && u.deviceId === dev.id && g.quantity === 12 && u.quantity === 3 && g.cost === 25000, 'the new materials were created under their device with stock and cost (12 and 3)');
   ok(g.price === 31250 && u.price === 1250, 'and created with their sale prices (not at cost)');
   ok((await kv(p, 'purchasing.purchases.v1'))[0].supplierRef === 'INV-55', 'the purchase keeps the supplier\'s invoice number');
@@ -51,20 +51,20 @@ const { B, ok, launch, done, kv, resetLocal } = require('./lib.cjs');
 
   // ── The purchasing station lists it; the same material again is matched, not doubled ──
   await p.goto(B + '/store'); await p.waitForSelector('[data-testid="purchase-form"]');
-  ok((await p.locator('body').innerText()).includes(`${DEV}: Glucose Kit × 12`), 'purchasing: the purchase shows its device, then material × quantity');
+  ok((await p.locator('body').innerText()).includes(`${DEV}: Fit Me Foundation × 12`), 'purchasing: the purchase shows its device, then material × quantity');
   await p.fill('input[aria-label="اسم المورّد"]', SUP);
-  await p.fill('input[aria-label="جهاز السطر 1"]', DEV); await p.fill('input[aria-label="مادة السطر 1"]', 'glucose kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', DEV); await p.fill('input[aria-label="منتج السطر 1"]', 'glucose kit');
   ok((await p.inputValue('input[aria-label="سعر السطر 1"]')) === '25000', 'a known material of the device brings its cost as the price');
   await p.locator('input[aria-label="عدد السطر 1"]').fill('8');
   await p.click('[data-testid="purchase-save"]'); await p.waitForTimeout(800);
   const items2 = await kv(p, 'station.items.v1');
-  ok(items2.filter((i) => i.name.toLowerCase() === 'glucose kit').length === 1 && items2.find((i) => i.name === 'Glucose Kit').quantity === 20, 'the same material (any case) is matched: 12 + 8 = 20, not a second item');
+  ok(items2.filter((i) => i.name.toLowerCase() === 'glucose kit').length === 1 && items2.find((i) => i.name === 'Fit Me Foundation').quantity === 20, 'the same material (any case) is matched: 12 + 8 = 20, not a second item');
   ok(await p.locator('aside a[href="/guide"]').count() >= 1 && await p.locator('aside a[href="/accounts"]').count() >= 1 && await p.locator('aside a[href="/station"]').count() >= 1, 'purchasing menu: «المحطات المرتبطة» (sales, devices, accounts)');
   // One page for purchases, stock and prices: the menu has one entry for it, its stock tab lists the
-  // material with its price, and the sales station's «المواد والأسعار» opens the same page.
+  // material with its price, and the sales station's «المنتجات والأسعار» opens the same page.
   ok(await p.locator('aside a[href="/store"]').count() === 1 && await p.locator('aside a[href="/store/inventory"]').count() === 0, 'purchasing menu: one «المشتريات والمخزن والأسعار» entry');
   await p.click('[data-testid="view-stock"]');
-  ok((await p.locator('[data-testid="stock-list"] tr[data-item="Glucose Kit"]').innerText()).includes('20'), 'the stock tab lists the material (20)');
+  ok((await p.locator('[data-testid="stock-list"] tr[data-item="Fit Me Foundation"]').innerText()).includes('20'), 'the stock tab lists the material (20)');
   await p.goto(B + '/store/inventory'); await p.waitForSelector('[data-testid="item-entry"]');
   await p.click('[data-testid="entry-kind-purchase"]'); await p.waitForSelector('input[aria-label="اسم المورّد"]');
   await p.click('[data-testid="view-purchases"]');
@@ -77,11 +77,11 @@ const { B, ok, launch, done, kv, resetLocal } = require('./lib.cjs');
 
   // ── The device guide: buy / sell this device's materials ──
   await p.goto(B + `/store?device=${encodeURIComponent(DEV)}`); await p.waitForSelector('[data-testid="purchase-form"]');
-  await p.waitForFunction((d) => document.querySelector('input[aria-label="جهاز السطر 1"]')?.value === d, DEV, { timeout: 5000 }).catch(() => {});
-  ok((await p.inputValue('input[aria-label="جهاز السطر 1"]')) === DEV, '«شراء مواد لهذا الجهاز»: the purchase starts with the device');
+  await p.waitForFunction((d) => document.querySelector('input[aria-label="قسم السطر 1"]')?.value === d, DEV, { timeout: 5000 }).catch(() => {});
+  ok((await p.inputValue('input[aria-label="قسم السطر 1"]')) === DEV, '«شراء منتجات لهذا الجهاز»: the purchase starts with the device');
   await p.goto(B + `/station?device=${encodeURIComponent(DEV)}`); await p.waitForSelector('[data-testid="board-search"]', { timeout: 20000 });
   await p.waitForFunction((d) => document.querySelector('[data-testid="board-search"]')?.value === d, DEV, { timeout: 5000 }).catch(() => {});
-  ok((await p.inputValue('[data-testid="board-search"]')) === DEV, '«بيع مواد هذا الجهاز»: the order board shows the device\'s materials');
+  ok((await p.inputValue('[data-testid="board-search"]')) === DEV, '«بيع منتجات هذا الجهاز»: the order board shows the device\'s materials');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

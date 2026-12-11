@@ -8,8 +8,8 @@ import { TAB_GROUPS } from "@/lib/supply/stationTabs";
 import { can, permForPath, STAFF_EVENT } from "@/lib/supply/staff";
 import { cn } from "@/lib/utils";
 
-/** The tabs above a page that shares a window with others («المستندات»، «المختبرات والديون»،
- *  «المواد والأسعار»). Shown on the list pages themselves, not on a document opened from them. */
+/** The tabs above a page that shares a window with others («المستندات»، «الزبائن والديون»،
+ *  «المنتجات والأسعار»). Shown on the list pages themselves, not on a document opened from them. */
 export function StationTabs() {
   const path = usePathname();
   const [prefs, setPrefs] = useState<StationPrefs | null>(null);

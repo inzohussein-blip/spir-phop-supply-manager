@@ -10,10 +10,10 @@ const { B, OWNER, ok, launch, done } = require('./lib.cjs');
 const { PG, freshDb, waitFor } = require('./pgfake.cjs');
 const HDR = { 'x-forwarded-for': '10.20.30.43' };
 const TAG = Date.now().toString(36);
-const LAB = 'مختبر القاعدة الخاصة ' + TAG;
-const LAB2 = 'مختبر الجار ' + TAG;
-const LAB_T = 'مختبر تجريبي ' + TAG;
-const SAMPLE = 'مختبر الشفاء'; // a lab in the site's old shared data (seed)
+const LAB = 'زبون القاعدة الخاصة ' + TAG;
+const LAB2 = 'زبون الجار ' + TAG;
+const LAB_T = 'زبون تجريبي ' + TAG;
+const SAMPLE = 'زينب علي'; // a lab in the site's old shared data (seed)
 const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports', '/authorizations', '/authorizations/new',
   '/users', '/audit', '/settings'];
 
@@ -85,8 +85,8 @@ const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
     return !new URL(pg.url()).pathname.startsWith('/login');
   };
   const addPatient = async (pg, name) => {
-    await pg.goto(B + '/labs'); await pg.waitForSelector('button:has-text("إضافة مختبر")', { timeout: 20000 });
-    await pg.click('button:has-text("إضافة مختبر")');
+    await pg.goto(B + '/labs'); await pg.waitForSelector('button:has-text("إضافة زبون")', { timeout: 20000 });
+    await pg.click('button:has-text("إضافة زبون")');
     await pg.getByRole('dialog').locator('input[name=name]').fill(name);
     await pg.getByRole('dialog').getByRole('button', { name: 'حفظ' }).click();
     await pg.locator('tr', { hasText: name }).first().waitFor({ timeout: 15000 }).catch(() => {});
@@ -105,7 +105,7 @@ const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   ok(await p.locator('[data-testid="first-run"]').count() === 1 && !(await p.content()).includes('admin123'), 'a lab\'s new section: first-admin form (no demo account)');
   ok(await firstRun(p, 'secadmin', 'sec-pass-1'), 'lab 1 creates its first admin and is in');
   ok(!(await lists(p, SAMPLE)), 'lab 1 does not see the site\'s shared data');
-  const P1 = 'مختبر العميل الأول ' + TAG;
+  const P1 = 'زبون العميل الأول ' + TAG;
   await addPatient(p, P1);
   ok(await lists(p, P1), 'lab 1 saves a lab record in its section');
   ok(await firstRun(p2, 'nbadmin', 'nb-pass-1'), 'lab 2 creates its own first admin');
@@ -209,7 +209,7 @@ const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   }
   ok(broken.length === 0, `${ROUTES.length} admin pages open on the lab's database` + (broken.length ? ': ' + broken.join(', ') : ''));
   ok(!(await lists(p, SAMPLE)), 'the site\'s data is not in the lab\'s database');
-  const name = 'مختبر القاعدة الخاصة ' + TAG;
+  const name = 'زبون القاعدة الخاصة ' + TAG;
   await addPatient(p, name);
   ok((await db.query(`select count(*)::int as n from labs where name = $1`, [name]))[0].n === 1, 'a new record is saved in the lab\'s database');
   await p.goto(B + '/settings');
@@ -283,7 +283,7 @@ const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   await sc.locator('button:has-text("حفظ ونقل اللوحة إليها")').click();
   await p.waitForURL((u) => u.pathname === '/login', { timeout: 60000 }).catch(() => {});
   ok(await signInOn(p, 'secadmin', 'sec-pass-2'), 'the lab linked its database from Settings and its admin signs in there');
-  await addPatient(p, 'مختبر القاعدة الثانية ' + TAG);
+  await addPatient(p, 'زبون القاعدة الثانية ' + TAG);
   ok((await db2.query(`select count(*)::int as n from labs`))[0].n === 1, 'working on the database it linked');
 
   // ── The lab's admin moves the panel from Settings (with its data) ──

@@ -15,7 +15,7 @@ const lab = async (name, extra = {}) => {
   if (extra.opening_balance != null || extra.credit_limit != null) await store.setLabAccount(l.id, extra);
   return store.getLabs().find((x) => x.name === name);
 };
-const item = async (name, { price = 100000, cost = 60000, quantity = 50, device = "جهاز الاختبار" } = {}) => {
+const item = async (name, { price = 100000, cost = 60000, quantity = 50, device = "قسم الاختبار" } = {}) => {
   const r = await store.saveItem(form({ name, device, price, cost, quantity }));
   assert.ok(r.ok, r.error);
   return store.getItems().find((x) => x.name === name);
@@ -32,8 +32,8 @@ beforeEach(() => localStorage.clear());
 
 // ── An invoice's totals ─────────────────────────────────────────────────────
 test("invoice: price × quantity, a percentage discount, the net", async () => {
-  const l = await lab("مختبر المجموع");
-  const kit = await item("كت الدم");
+  const l = await lab("زبون المجموع");
+  const kit = await item("قطعة الدم");
   const s = await sell(l, [line(kit, 3, { pct: 10 })]);
   assert.equal(s.gross_total, 300000);
   assert.equal(s.discount_total, 30000);
@@ -42,8 +42,8 @@ test("invoice: price × quantity, a percentage discount, the net", async () => {
 });
 
 test("invoice: a discount typed as an amount is never more than its line", async () => {
-  const l = await lab("مختبر الخصم");
-  const kit = await item("كت السكر");
+  const l = await lab("زبون الخصم");
+  const kit = await item("قطعة السكر");
   const s = await sell(l, [line(kit, 2, { amount: 25000 }), line(kit, 1, { amount: 900000 })]);
   assert.equal(s.lines[0].line_discount, 25000);
   assert.equal(s.lines[1].line_discount, 100000); // capped at the line's 100,000
@@ -51,8 +51,8 @@ test("invoice: a discount typed as an amount is never more than its line", async
 });
 
 test("invoice: a free item counts in the total and comes off again; its net is nothing", async () => {
-  const l = await lab("مختبر المجاني");
-  const kit = await item("كت الهرمون");
+  const l = await lab("زبون المجاني");
+  const kit = await item("قطعة الهرمون");
   const s = await sell(l, [line(kit, 2), line(kit, 1, { free: true })]);
   assert.equal(s.gross_total, 300000);
   assert.equal(s.free_value, 100000);
@@ -61,8 +61,8 @@ test("invoice: a free item counts in the total and comes off again; its net is n
 });
 
 test("invoice: rounding the net down to a step, the difference inside the discount", async () => {
-  const l = await lab("مختبر التقريب");
-  const kit = await item("كت التقريب", { price: 12750 });
+  const l = await lab("زبون التقريب");
+  const kit = await item("قطعة التقريب", { price: 12750 });
   const s = await sell(l, [line(kit, 1)], { roundTo: 1000 });
   assert.equal(s.net_total, 12000);
   assert.equal(s.rounding, 750);
@@ -71,8 +71,8 @@ test("invoice: rounding the net down to a step, the difference inside the discou
 
 // ── Stock ───────────────────────────────────────────────────────────────────
 test("stock: a sale takes its quantity (the free ones too); more than the stock is refused", async () => {
-  const l = await lab("مختبر المخزن");
-  const kit = await item("كت المخزن", { quantity: 10 });
+  const l = await lab("زبون المخزن");
+  const kit = await item("قطعة المخزن", { quantity: 10 });
   await sell(l, [line(kit, 3), line(kit, 1, { free: true })]);
   assert.equal(qtyOf(kit), 6);
   const r = await store.createSale({ labId: l.id, lines: [line(kit, 7)] });
@@ -82,8 +82,8 @@ test("stock: a sale takes its quantity (the free ones too); more than the stock 
 });
 
 test("stock: cancelling gives the quantity back; editing moves only the difference", async () => {
-  const l = await lab("مختبر الإلغاء");
-  const kit = await item("كت الإلغاء", { quantity: 20 });
+  const l = await lab("زبون الإلغاء");
+  const kit = await item("قطعة الإلغاء", { quantity: 20 });
   const s = await sell(l, [line(kit, 5)]);
   assert.equal(qtyOf(kit), 15);
   const e = await store.updateSale(s.id, { labId: l.id, date: s.sale_date, lines: [line(kit, 8)] });
@@ -95,7 +95,7 @@ test("stock: cancelling gives the quantity back; editing moves only the differen
 });
 
 test("stock: an entry at a new price makes the cost the weighted average", async () => {
-  const kit = await item("كت الكلفة", { cost: 1000, quantity: 10 });
+  const kit = await item("قطعة الكلفة", { cost: 1000, quantity: 10 });
   assert.ok((await store.addStock(form({ item_id: kit.id, qty: 10, unit_cost: 2000 }))).ok);
   const after = store.getItems().find((x) => x.id === kit.id);
   assert.equal(after.quantity, 20);
@@ -106,7 +106,7 @@ test("stock: an entry at a new price makes the cost the weighted average", async
 });
 
 test("stock: a count adjustment can take stock away, never below zero", async () => {
-  const kit = await item("كت التسوية", { quantity: 5 });
+  const kit = await item("قطعة التسوية", { quantity: 5 });
   assert.ok((await store.addStock(form({ item_id: kit.id, qty: -3, kind: "adjust" }))).ok);
   assert.equal(qtyOf(kit), 2);
   const r = await store.addStock(form({ item_id: kit.id, qty: -3, kind: "adjust" }));
@@ -118,8 +118,8 @@ test("stock: a count adjustment can take stock away, never below zero", async ()
 });
 
 test("sync: two devices sold the same kit; the balance the sync left is rebuilt from the history before a stocktake", async () => {
-  const l = await lab("مختبر الجهازين");
-  const kit = await item("كت الجهازين", { quantity: 10 });
+  const l = await lab("زبون القسمين");
+  const kit = await item("قطعة القسمين", { quantity: 10 });
   await sell(l, [line(kit, 2)]); // this device: 10 → 8
   // The other device's sale arrives (its movement), and its copy of the item — saved before it knew of
   // this device's sale — overwrites the balance here: 7 instead of 5.
@@ -135,8 +135,8 @@ test("sync: two devices sold the same kit; the balance the sync left is rebuilt 
 });
 
 test("batches: a sale takes the first expiring first, and a return goes back into it", async () => {
-  const l = await lab("مختبر الدفعات");
-  const kit = await item("كت الدفعات", { quantity: 0 });
+  const l = await lab("زبون الدفعات");
+  const kit = await item("قطعة الدفعات", { quantity: 0 });
   store.receiveStock([{ itemId: kit.id, qty: 5, lot: "LATE", expiry: "2028-01-01" }, { itemId: kit.id, qty: 5, lot: "SOON", expiry: "2027-01-01" }], { note: "استلام" });
   const lotId = (name) => store.getLots().find((x) => x.lot === name).id;
   const s = await sell(l, [line(kit, 7)]);
@@ -151,8 +151,8 @@ test("batches: a sale takes the first expiring first, and a return goes back int
 
 // ── Credit invoices, payments and balances ──────────────────────────────────
 test("credit: the amount paid with the invoice is a receipt; the rest stays owed", async () => {
-  const l = await lab("مختبر الآجل");
-  const kit = await item("كت الآجل");
+  const l = await lab("زبون الآجل");
+  const kit = await item("قطعة الآجل");
   const s = await sell(l, [line(kit, 5)], { pay: "credit", paid_now: 300000 });
   const pays = store.getPayments();
   assert.equal(pays.length, 1);
@@ -166,8 +166,8 @@ test("credit: the amount paid with the invoice is a receipt; the rest stays owed
 });
 
 test("credit: more paid with the invoice than it is counts as the invoice", async () => {
-  const l = await lab("مختبر الزيادة");
-  const kit = await item("كت الزيادة");
+  const l = await lab("زبون الزيادة");
+  const kit = await item("قطعة الزيادة");
   const s = await sell(l, [line(kit, 1)], { pay: "credit", paid_now: 999999 });
   assert.equal(store.getPayments()[0].amount, 100000);
   assert.equal(fin.saleDues().get(s.id).status, "paid");
@@ -175,15 +175,15 @@ test("credit: more paid with the invoice than it is counts as the invoice", asyn
 });
 
 test("credit: a cash invoice never adds to what the lab owes", async () => {
-  const l = await lab("مختبر النقد");
-  const kit = await item("كت النقد");
+  const l = await lab("زبون النقد");
+  const kit = await item("قطعة النقد");
   await sell(l, [line(kit, 2)]);
   assert.equal(fin.labAccount(l.id).balance, 0);
 });
 
 test("balance: payments pay the opening balance first, then the oldest invoices", async () => {
-  const l = await lab("مختبر الأقدم", { opening_balance: 50000 });
-  const kit = await item("كت الأقدم");
+  const l = await lab("زبون الأقدم", { opening_balance: 50000 });
+  const kit = await item("قطعة الأقدم");
   const a = await sell(l, [line(kit, 1)], { pay: "credit", date: "2026-10-01" });
   const b = await sell(l, [line(kit, 1)], { pay: "credit", date: "2026-10-15" });
   assert.equal(fin.labAccount(l.id).balance, 250000);
@@ -198,8 +198,8 @@ test("balance: payments pay the opening balance first, then the oldest invoices"
 });
 
 test("balance: an invoice past its due date and not paid is overdue; one without a date never is", async () => {
-  const l = await lab("مختبر المتأخر");
-  const kit = await item("كت المتأخر");
+  const l = await lab("زبون المتأخر");
+  const kit = await item("قطعة المتأخر");
   const late = await sell(l, [line(kit, 1)], { pay: "credit", due_date: "2026-01-01" });
   const open = await sell(l, [line(kit, 1)], { pay: "credit" });
   const dues = fin.saleDues("2026-11-25");
@@ -209,15 +209,15 @@ test("balance: an invoice past its due date and not paid is overdue; one without
 });
 
 test("balance: «ديون سابقة» is what the lab owes apart from this invoice", async () => {
-  const l = await lab("مختبر السابق", { opening_balance: 40000 });
-  const kit = await item("كت السابق");
+  const l = await lab("زبون السابق", { opening_balance: 40000 });
+  const kit = await item("قطعة السابق");
   const s = await sell(l, [line(kit, 1)], { pay: "credit", paid_now: 30000 });
   assert.equal(fin.previousDebt(l.id, s.id), 40000);
   assert.equal(fin.previousDebt(l.id), 110000, "a new invoice: everything owed now");
 });
 
 test("receipts: numbered in order", async () => {
-  const l = await lab("مختبر الأرقام");
+  const l = await lab("زبون الأرقام");
   await store.addPayment({ lab_id: l.id, amount: 1000 });
   await store.addPayment({ lab_id: l.id, amount: 2000 });
   assert.deepEqual(store.getPayments().map((p) => p.receipt_no), [1, 2]);
@@ -226,8 +226,8 @@ test("receipts: numbered in order", async () => {
 
 // ── Returns ─────────────────────────────────────────────────────────────────
 test("returns: part of a credit invoice comes off the balance and back into the stock", async () => {
-  const l = await lab("مختبر المرتجع");
-  const kit = await item("كت المرتجع", { quantity: 10 });
+  const l = await lab("زبون المرتجع");
+  const kit = await item("قطعة المرتجع", { quantity: 10 });
   const s = await sell(l, [line(kit, 4, { pct: 10 })], { pay: "credit" });
   assert.equal(fin.labAccount(l.id).balance, 360000);
   const r = await store.createReturn(s.id, { lines: [{ line: 0, qty: 1 }] });
@@ -241,8 +241,8 @@ test("returns: part of a credit invoice comes off the balance and back into the 
 });
 
 test("returns: never more than what is left; an invoice with a return cannot be cancelled until it is deleted", async () => {
-  const l = await lab("مختبر الحدود");
-  const kit = await item("كت الحدود", { quantity: 10 });
+  const l = await lab("زبون الحدود");
+  const kit = await item("قطعة الحدود", { quantity: 10 });
   const s = await sell(l, [line(kit, 2)]);
   assert.ok((await store.createReturn(s.id, { lines: [{ line: 0, qty: 2 }] })).ok);
   const again = await store.createReturn(s.id, { lines: [{ line: 0, qty: 1 }] });

@@ -26,7 +26,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   ok(await p.getByTestId('badge-print').count() === 1, 'the print section counts what is on');
 
   // ── An invoice with those options ──
-  await sellTo(p, 'مختبر الطباعة');
+  await sellTo(p, 'زبون الطباعة');
   const sheet = p.locator('#doc-sheet');
   ok((await sheet.evaluate((el) => getComputedStyle(el).fontFamily)).includes('Cairo'), 'the invoice prints in the chosen font');
   ok(await sheet.locator('.doc-barcode svg').waitFor({ timeout: 8000 }).then(() => true, () => false), 'the invoice number prints as a barcode');
@@ -38,7 +38,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   await p.click('[data-testid="pack-label-print"]');
   await p.waitForSelector('[data-testid="pack-labels"]', { state: 'attached' });
   ok(await p.locator('.pack-label').count() === 3 && (await p.locator('.pack-label').last().innerText()).includes('3 / 3'), 'three labels for three boxes («3 / 3»)');
-  ok((await p.locator('.pack-label').first().innerText()).includes('مختبر الطباعة'), 'the label carries the lab');
+  ok((await p.locator('.pack-label').first().innerText()).includes('زبون الطباعة'), 'the label carries the lab');
 
   // ── Delivery status ──
   await p.click('[data-testid="invoice-deliver"]');
@@ -53,7 +53,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
 
   // ── The board: the lab's last price, the print and WhatsApp buttons under the lines ──
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر الطباعة'); await p.locator('[data-testid="board-lab"]').blur();
+  await p.fill('[data-testid="board-lab"]', 'زبون الطباعة'); await p.locator('[data-testid="board-lab"]').blur();
   await p.fill('[data-testid="board-search"]', 'Test Kit'); await p.press('[data-testid="board-search"]', 'Enter');
   const line = p.locator('[data-testid="board-line"][data-name="Test Kit"]');
   ok(await line.getByTestId('line-last-price').count() === 0 && await line.getByTestId('line-more').count() === 1, 'the lab\'s last price is folded under the line\'s triangle');
@@ -70,7 +70,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   await p.waitForFunction(() => window.__opened.length > 0, null, { timeout: 10000 });
   const url = await p.evaluate(() => window.__opened[0]);
   const waPdf = require('node:fs').readFileSync(await wa.path()).toString('latin1');
-  ok(url.startsWith('https://wa.me/9647701112233?text=') && (await kv(p, 'station.sales.v1')).length === 2 && waPdf.startsWith('%PDF') && wa.suggestedFilename() === `مختبر الطباعة - ${(await kv(p, 'station.sales.v1')).at(-1).sale_no}.pdf`, `WhatsApp saves the invoice, makes its PDF (${wa.suggestedFilename()}) and opens the lab's chat to send it`);
+  ok(url.startsWith('https://wa.me/9647701112233?text=') && (await kv(p, 'station.sales.v1')).length === 2 && waPdf.startsWith('%PDF') && wa.suggestedFilename() === `زبون الطباعة - ${(await kv(p, 'station.sales.v1')).at(-1).sale_no}.pdf`, `WhatsApp saves the invoice, makes its PDF (${wa.suggestedFilename()}) and opens the lab's chat to send it`);
   // The small «PDF» button, switched on in the settings: between print and WhatsApp.
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), boardPdf: true });
   await p.reload(); await p.waitForSelector('[data-testid="board-pdf"]', { timeout: 20000 });

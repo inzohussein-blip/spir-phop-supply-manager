@@ -8,7 +8,7 @@ import { getPrefs } from "@/lib/supply/prefs";
 import { tabOf } from "@/lib/supply/stationTabs";
 
 /**
- * «المواد والأسعار» (the items with their costs, prices and quantities) is hidden from the sales station
+ * «المنتجات والأسعار» (the items with their costs, prices and quantities) is hidden from the sales station
  * unless the purchasing station shows it (its settings → الخصوصية): the prices stay with the store.
  */
 export function ItemsGate({ children }: { children: ReactNode }) {
@@ -22,8 +22,8 @@ export function ItemsGate({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto mt-10 max-w-md rounded-2xl border border-line bg-surface p-6 text-center shadow-[var(--shadow-card)]" data-testid="items-hidden">
       <EyeOff className="mx-auto mb-2 size-8 text-muted" />
-      <div className="font-bold">«المواد والأسعار» مخفية في محطة البيع</div>
-      <p className="mt-1 text-sm text-muted">لخصوصية الأسعار تُدار المواد من محطة المشتريات والمخزن. يمكن إظهارها هنا من إعدادات المشتريات ← الخصوصية.</p>
+      <div className="font-bold">«المنتجات والأسعار» مخفية في محطة البيع</div>
+      <p className="mt-1 text-sm text-muted">لخصوصية الأسعار تُدار المنتجات من محطة المشتريات والمخزن. يمكن إظهارها هنا من إعدادات المشتريات ← الخصوصية.</p>
       <Link href="/store/inventory" className="mt-4 inline-block rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white">فتح المشتريات والمخزن</Link>
     </div>
   );

@@ -52,7 +52,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         <TableDoc
           s={s}
           title="بطاقة جهاز وسجل صيانة"
-          meta={[["المختبر", u.lab_name], ["الجهاز", u.model], ["الرقم التسلسلي", u.serial || "—"], ["التنصيب", u.installed_on], ["الضمان حتى", u.warranty_until || "—"], ["الصيانة القادمة", u.next_service || "—"]]}
+          meta={[["الزبون", u.lab_name], ["الجهاز", u.model], ["الرقم التسلسلي", u.serial || "—"], ["التنصيب", u.installed_on], ["الضمان حتى", u.warranty_until || "—"], ["الصيانة القادمة", u.next_service || "—"]]}
           cols={[{ key: "date", label: "التاريخ", width: 90 }, { key: "kind", label: "النوع", width: 90 }, { key: "note", label: "التفاصيل" }, { key: "tech", label: "المهندس", width: 110 }]}
           rows={visits.map((v) => ({ date: v.visit_date, kind: KIND[v.kind], note: v.note ?? "", tech: v.tech ?? "" }))}
           notes={u.notes}

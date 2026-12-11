@@ -25,7 +25,7 @@ const num = (t) => Number(String(t).replace(/[^\d-]/g, '')) || 0;
   await f.locator('input[name=price]').fill('90000'); await f.locator('input[name=cost]').fill('50000'); await f.locator('input[name=quantity]').fill('2');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]); };
+  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]); };
 
   // ── A supplier who was owed 100,000 before the panel ──
   await p.goto(B + '/suppliers');
@@ -48,7 +48,7 @@ const num = (t) => Number(String(t).replace(/[^\d-]/g, '')) || 0;
 
   // ── A purchase order by hand: 10 kits at 60,000 ──
   await p.goto(B + `/purchase-orders/new?supplier=${supPath.split('/').pop()}`); await p.waitForSelector('[data-testid="po-form"]');
-  await p.selectOption('select[aria-label="مادة السطر 1"]', { label: ITEM });
+  await p.selectOption('select[aria-label="منتج السطر 1"]', { label: ITEM });
   await p.fill('input[aria-label="كمية السطر 1"]', '10'); await p.fill('input[aria-label="كلفة السطر 1"]', '60000');
   ok(num(await p.getByTestId('po-form-total').innerText()) === 600000, 'the order\'s total as it is filled (600,000)');
   await p.click('[data-testid="po-save"]');
@@ -95,7 +95,7 @@ const num = (t) => Number(String(t).replace(/[^\d-]/g, '')) || 0;
   // ── A receipt typed with the supplier's name joins its statement ──
   await p.goto(B + '/receiving');
   const rcv = p.getByTestId('receive-form');
-  await rcv.locator('select[aria-label="مادة الاستلام"]').selectOption({ label: ITEM });
+  await rcv.locator('select[aria-label="منتج الاستلام"]').selectOption({ label: ITEM });
   await rcv.locator('input[aria-label="كمية الاستلام"]').fill('1'); await rcv.locator('input[aria-label="كلفة الوحدة"]').fill('10000');
   await rcv.locator('input[aria-label="المورّد"]').fill(SUP);
   await p.click('[data-testid="receive-save"]'); await p.waitForTimeout(1500);
@@ -104,7 +104,7 @@ const num = (t) => Number(String(t).replace(/[^\d-]/g, '')) || 0;
 
   // ── A second order, cancelled while a draft ──
   await p.goto(B + '/purchase-orders/new'); await p.waitForSelector('[data-testid="po-form"]');
-  await p.selectOption('select[aria-label="مادة السطر 1"]', { label: ITEM }); await p.fill('input[aria-label="كمية السطر 1"]', '3');
+  await p.selectOption('select[aria-label="منتج السطر 1"]', { label: ITEM }); await p.fill('input[aria-label="كمية السطر 1"]', '3');
   await p.click('[data-testid="po-save"]'); await p.waitForURL((u) => /\/purchase-orders\/[0-9a-f-]{36}$/.test(u.pathname) && u.pathname !== poPath, { timeout: 20000 });
   await p.click('[data-testid="po-cancel"]');
   await p.waitForFunction(() => document.querySelector('[data-testid="po-status"]')?.textContent?.includes('ملغى'), null, { timeout: 15000 }).catch(() => {});

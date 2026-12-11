@@ -12,8 +12,8 @@ type Cmd = { label: string; href: string; hint?: string };
 // Quick create/actions surfaced first in the palette.
 const ACTIONS: Cmd[] = [
   { label: "بيع جديد", href: "/pos", hint: "إجراء" },
-  { label: "إضافة مختبر", href: "/labs", hint: "إجراء" },
-  { label: "إدخال مادة للمخزن", href: "/inventory", hint: "إجراء" },
+  { label: "إضافة زبون", href: "/labs", hint: "إجراء" },
+  { label: "إدخال منتج للمخزن", href: "/inventory", hint: "إجراء" },
   { label: "كتاب تخويل جديد", href: "/authorizations/new", hint: "إجراء" },
   { label: "أمر شراء جديد", href: "/purchase-orders/new", hint: "إجراء" },
   { label: "أمر شراء من اقتراح الشراء", href: "/purchase-orders/new?from=reorder", hint: "إجراء" },
@@ -125,7 +125,7 @@ export function CommandPalette({ role }: { role: string }) {
                     go(results[active].href);
                   }
                 }}
-                placeholder="اكتب للانتقال، أو ابحث عن مختبر أو مادة أو رقم فاتورة…"
+                placeholder="اكتب للانتقال، أو ابحث عن زبون أو منتج أو رقم فاتورة…"
                 aria-label="بحث سريع"
                 className="w-full bg-transparent py-3 text-sm outline-none"
               />

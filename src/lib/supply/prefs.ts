@@ -146,7 +146,7 @@ export interface StationPrefs {
   /** «الطباعة في صفحة واحدة»: a sheet a little too long is drawn smaller; the printer's safety margin (mm). */
   fitPage: boolean;
   printSafeMm: number;
-  /** The totals box's row for the free items' value taken off («خصم المجاني», «كلفة المواد المجانية»…). */
+  /** The totals box's row for the free items' value taken off («خصم المجاني», «كلفة المنتجات المجانية»…). */
   freeDiscLabel: string;
   /** Its row for the discount on the paid items, a percentage or an amount («خصم المدفوع», «الخصم»…). */
   discLabel: string;
@@ -226,7 +226,7 @@ export interface StationPrefs {
   forecastMinOrders: number;
   /** Reps take orders on their phones (the rep page) and send them to the station. */
   repOrders: boolean;
-  /** «المواد والأسعار» in the sales station (off: hidden there for privacy — switched from the purchasing station). */
+  /** «المنتجات والأسعار» in the sales station (off: hidden there for privacy — switched from the purchasing station). */
   stationItems: boolean;
   /** Staff sign in with a PIN; each has permissions, and what they do is logged. */
   staffLock: boolean;
@@ -239,14 +239,14 @@ export const DASH_PARTS: [DashPart, string][] = [
   ["attention", "يحتاج انتباهك (النواقص، المنتهي، المتأخرات، العروض، الجرد، الأعطال، طلبات المندوبين)"],
   ["kpis", "أرقام الشهر مقارنة بالشهر السابق"], ["trend", "مبيعات آخر 14 يوماً"], ["today", "مبيعات اليوم"], ["collections", "مقبوضات اليوم"], ["debts", "الديون والمتأخرات"], ["lowStock", "النواقص"],
   ["expiry", "قرب انتهاء الصلاحية"], ["quotes", "عروض الأسعار المفتوحة"], ["stocktake", "موعد الجرد"],
-  ["service", "الصيانة والأعطال"], ["forecast", "مختبرات ستحتاج مواد"], ["repOrders", "طلبات المندوبين"],
+  ["service", "الصيانة والأعطال"], ["forecast", "زبائن ستحتاج منتجات"], ["repOrders", "طلبات المندوبين"],
   ["purchases", "المشتريات والمورّدون"], ["roster", "الكادر اليوم"], ["topItems", "الأكثر مبيعاً هذا الشهر"], ["recent", "آخر الفواتير"], ["shortcuts", "اختصارات المحطات"],
 ];
 /** What the board shows at first: the month, today, money in, debts, what needs attention, shortcuts. */
 export const BOARD_DEFAULT: DashPart[] = ["attention", "kpis", "today", "collections", "debts", "shortcuts"];
 export type AnalysisPart = "items" | "labs" | "devices" | "compare" | "top" | "aging" | "reps";
 export const ANALYSIS_PARTS: [AnalysisPart, string][] = [
-  ["items", "ربحية كل مادة"], ["labs", "ربحية كل مختبر"], ["devices", "حسب الجهاز"], ["compare", "مقارنة الفترات"],
+  ["items", "ربحية كل منتج"], ["labs", "ربحية كل زبون"], ["devices", "حسب القسم"], ["compare", "مقارنة الفترات"],
   ["top", "الأكثر مبيعاً"], ["aging", "أعمار الديون"], ["reps", "المندوبون والعمولات"],
 ];
 

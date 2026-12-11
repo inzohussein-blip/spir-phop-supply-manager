@@ -47,14 +47,14 @@ export default function StationTrashPage() {
       <div className="mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Trash2 className="size-6" /> سلة المحذوفات</h1>
         <p className="mt-1 text-sm text-muted">
-          الفواتير المحذوفة تبقى هنا حتى تُسترجع أو تُحذف نهائياً. عند الحذف عادت موادها إلى المخزن، وعند الاسترجاع تُخصم منه من جديد.
+          الفواتير المحذوفة تبقى هنا حتى تُسترجع أو تُحذف نهائياً. عند الحذف عادت منتجاتها إلى المخزن، وعند الاسترجاع تُخصم منه من جديد.
         </p>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمختبر أو رقم الفاتورة…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالزبون أو رقم الفاتورة…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         {checked.size > 0 && (
           <>

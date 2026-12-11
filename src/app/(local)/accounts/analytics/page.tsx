@@ -10,7 +10,7 @@ import { money, CURRENCY } from "@/lib/utils";
 
 const card = "rounded-3xl bg-surface p-5 shadow-[var(--shadow-card)]";
 const RANGES = [7, 30, 90] as const;
-const KPI_LABEL: Record<string, string> = { net: "صافي المبيعات", invoices: "الفواتير", kits: "الكتات", profit: "الربح" };
+const KPI_LABEL: Record<string, string> = { net: "صافي المبيعات", invoices: "الفواتير", kits: "القطع", profit: "الربح" };
 
 /**
  * «التحليلات» (the new green look): the period's figures against the one before, the daily sales
@@ -24,8 +24,8 @@ export default function AnalyticsPage() {
   if (!a) return null;
   const exportXlsx = () => downloadXlsx(`analytics-${a.from}-${a.to}`, [
     { name: "الملخص", rows: [["من", a.from], ["إلى", a.to], [], ["المؤشر", "القيمة", "التغيّر %"], ...a.kpis.map((k) => [KPI_LABEL[k.key], k.value, k.change ?? ""])] },
-    { name: "حسب الجهاز", rows: [["الجهاز", "المبيعات"], ...a.devices.map((d) => [d.label, d.value])] },
-    { name: "أعلى المختبرات", rows: [["المختبر", "الفواتير", "الصافي"], ...a.labs.map((l) => [l.name, l.n, l.net])] },
+    { name: "حسب القسم", rows: [["القسم", "المبيعات"], ...a.devices.map((d) => [d.label, d.value])] },
+    { name: "أعلى الزبائن", rows: [["الزبون", "الفواتير", "الصافي"], ...a.labs.map((l) => [l.name, l.n, l.net])] },
     { name: "أعلى المندوبين", rows: [["المندوب", "الفواتير", "الصافي"], ...a.reps.map((l) => [l.name, l.n, l.net])] },
     { name: "النشاط اليومي", rows: [["اليوم", "الفواتير"], ...a.heat.map((h) => [h.date, h.value])] },
   ]);
@@ -75,7 +75,7 @@ export default function AnalyticsPage() {
           <AreaChart series={[{ name: "now", values: a.trend.now }, { name: "before", values: a.trend.before, dashed: true }]} labels={a.trend.labels} />
         </section>
         <section className={card} data-testid="analytics-devices">
-          <h2 className="mb-3 text-lg font-bold">المبيعات حسب الجهاز</h2>
+          <h2 className="mb-3 text-lg font-bold">المبيعات حسب القسم</h2>
           <Donut parts={a.devices.map((d, i) => ({ value: d.value, color: PALETTE[i % PALETTE.length] }))} center={money(a.devicesTotal)} sub={`${CURRENCY} · ${days} يوم`} />
           <ul className="mt-4 flex flex-col gap-2">
             {a.devices.length === 0 && <li className="text-center text-sm text-muted">لا مبيعات في الفترة</li>}
@@ -96,7 +96,7 @@ export default function AnalyticsPage() {
         </section>
         <section className={card} data-testid="analytics-top">
           <h2 className="mb-3 text-lg font-bold">الأعلى</h2>
-          {[["المختبرات", a.labs], ["المندوبون", a.reps]].map(([title, rows]) => (
+          {[["الزبائن", a.labs], ["المندوبون", a.reps]].map(([title, rows]) => (
             <div key={title as string} className="mb-3">
               <div className="mb-1.5 text-[11px] font-semibold text-muted">{title as string}</div>
               {(rows as typeof a.labs).length === 0 && <p className="text-xs text-muted">—</p>}

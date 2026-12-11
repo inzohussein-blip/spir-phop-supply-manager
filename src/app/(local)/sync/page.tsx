@@ -145,9 +145,9 @@ export default function SyncOverview() {
       {anyDupes && (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-testid="sync-dupes">
           <div className="mb-1 flex items-center gap-2 font-bold"><AlertTriangle className="size-4" /> سجلات بالاسم نفسه</div>
-          <p className="mb-2 text-xs">أُدخلت في حاسوبين كلٌّ على حدة قبل المزامنة، فبقيت نسختان. وحّدها يدوياً: اجعل إحداهما «غير نشطة» (المواد من «المواد والأسعار» والمختبرات من «المختبرات») وانقل رصيدها إلى الأخرى بالجرد.</p>
-          {dupes.items.length > 0 && <div>المواد: <b>{dupes.items.join("، ")}</b></div>}
-          {dupes.labs.length > 0 && <div>المختبرات: <b>{dupes.labs.join("، ")}</b></div>}
+          <p className="mb-2 text-xs">أُدخلت في حاسوبين كلٌّ على حدة قبل المزامنة، فبقيت نسختان. وحّدها يدوياً: اجعل إحداهما «غير نشطة» (المنتجات من «المنتجات والأسعار» والزبائن من «الزبائن») وانقل رصيدها إلى الأخرى بالجرد.</p>
+          {dupes.items.length > 0 && <div>المنتجات: <b>{dupes.items.join("، ")}</b></div>}
+          {dupes.labs.length > 0 && <div>الزبائن: <b>{dupes.labs.join("، ")}</b></div>}
         </section>
       )}
 

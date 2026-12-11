@@ -15,10 +15,10 @@ export function EntryPrefs() {
       <div className="flex flex-col gap-3 text-sm">
         <label className="flex flex-wrap items-center gap-2">
           <input type="checkbox" checked={p.suggestMargin} onChange={(e) => set({ suggestMargin: e.target.checked })} aria-label="اقتراح سعر البيع" className="size-4" />
-          اقتراح سعر البيع للمادة الجديدة = سعر الشراء +
+          اقتراح سعر البيع للمنتج الجديد = سعر الشراء +
           <input type="number" min={0} max={1000} value={p.defaultMargin} disabled={!p.suggestMargin} onChange={(e) => set({ defaultMargin: Math.max(0, Math.min(1000, Number(e.target.value) || 0)) })} aria-label="هامش الربح الافتراضي" dir="ltr" className="w-20 rounded-lg border border-line bg-surface px-2 py-1 text-center tabular-nums disabled:opacity-50" />
           %
-          <span className="basis-full text-xs text-muted">عند الإيقاف تبقى خانة سعر البيع فارغة وتكتبه بنفسك (إلزامي للمادة الجديدة).</span>
+          <span className="basis-full text-xs text-muted">عند الإيقاف تبقى خانة سعر البيع فارغة وتكتبه بنفسك (إلزامي للمنتج الجديد).</span>
         </label>
         <label className="flex flex-wrap items-center gap-2">سعر بيع أقل من سعر الشراء:
           <select value={p.belowCostPolicy} onChange={(e) => set({ belowCostPolicy: e.target.value as "warn" | "block" })} aria-label="سعر بيع أقل من الشراء" className="rounded-lg border border-line bg-surface px-2 py-1">

@@ -100,7 +100,7 @@ export async function getNotifications(): Promise<Notice[]> {
   add(sales, "rep_orders", "طلبات مندوبين جديدة", "/quotes", "info");
   add(fin || sales, "overdue", "فواتير آجلة متأخرة", "/debts", "danger");
   add(sales, "deliveries", "توصيل متأخر أو متعذّر", "/deliveries", "warn");
-  add(sales, "low", "مواد عند حدّها الأدنى", "/reorder", "warn");
+  add(sales, "low", "منتجات عند حدّها الأدنى", "/reorder", "warn");
   add(sales, "expiring", "دفعات تنتهي خلال 30 يوماً", "/receiving", "warn");
   add(sales, "pos", "أوامر شراء متأخرة", "/purchase-orders", "warn");
   add(sales, "tickets", "بلاغات أعطال مفتوحة", "/service", "info");

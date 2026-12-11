@@ -14,7 +14,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
     return p;
   };
   const p = await fresh();
-  await sellTo(p, 'مختبر المخزن'); // Test Kit: 500 in stock (no batch), 1 sold → 499
+  await sellTo(p, 'زبون المخزن'); // Test Kit: 500 in stock (no batch), 1 sold → 499
   const itemId = (await kv(p, 'station.items.v1'))[0].id;
   const qty = async () => (await kv(p, 'station.items.v1')).find((i) => i.id === itemId).quantity;
 
@@ -37,7 +37,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await kvPut(p, 'station.items.v1', (await kv(p, 'station.items.v1')).map((i) => (i.id === itemId ? { ...i, quantity: 15 } : i)));
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), invoiceLots: true }); // the expiry/lot columns are off by default
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await boardSale(p, 'مختبر المخزن', [{ item: 'Test Kit', qty: 7 }]);
+  await boardSale(p, 'زبون المخزن', [{ item: 'Test Kit', qty: 7 }]);
   const sale = (await kv(p, 'station.sales.v1')).at(-1);
   const lots = sale.lines[0].lots || [];
   ok(lots.length === 2 && lots[0].lot === 'LOT-B' && lots[0].qty === 5 && lots[1].lot === 'LOT-A' && lots[1].qty === 2, 'first expiring first: 5 from LOT-B, then 2 from LOT-A');
@@ -52,7 +52,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   // material is matched in the shared stock by device and name).
   await p.goto(B + '/store'); await p.waitForSelector('[data-testid="purchase-form"]');
   await p.fill('input[aria-label="اسم المورّد"]', 'مورّد المخزن');
-  await p.fill('input[aria-label="جهاز السطر 1"]', 'Test Device'); await p.fill('input[aria-label="مادة السطر 1"]', 'Test Kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', 'Test Device'); await p.fill('input[aria-label="منتج السطر 1"]', 'Test Kit');
   await p.fill('input[aria-label="عدد السطر 1"]', '10'); await p.fill('input[aria-label="سعر السطر 1"]', '80000');
   await p.fill('input[aria-label="لوت السطر 1"]', 'LOT-P'); await p.fill('input[aria-label="إكسباير السطر 1"]', '2029-01-01');
   const before = (await kv(p, 'station.items.v1')).find((i) => i.id === itemId);
@@ -121,13 +121,13 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
 
   // ── The letter draws on the stock, suppliers and staff ──
   await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]');
-  await p.fill('input[aria-label="المادة 1"]', 'Test Kit');
+  await p.fill('input[aria-label="المنتج 1"]', 'Test Kit');
   ok(await p.locator('datalist#letter-picks option[value="Test Kit"]').count() === 1 && (await p.locator('#doc-sheet').innerText()).includes('Test Kit')
     && await p.locator('datalist#letter-recipients option[value="مورّد المخزن"]').count() === 1, 'items from the stock, recipients from purchasing');
 
   // ── One full backup → a clean browser gets every station back ──
   await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]');
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر النسخة'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل النسخة');
+  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر النسخة'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل النسخة');
   await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
   await p.goto(B + '/sync/backup'); await p.waitForSelector('[data-testid="auto-backup"]');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-testid="full-export"]')]);

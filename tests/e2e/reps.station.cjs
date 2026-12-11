@@ -10,14 +10,14 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
   await p.goto(B + '/welcome'); await p.waitForTimeout(800);
   ok(await p.locator('[data-testid="reps-card"]').count() === 1, 'welcome: «محطة المندوب» among the stations');
-  const LAB = 'مختبر المندوب';
+  const LAB = 'زبون المندوب';
   await sellTo(p, LAB);
 
   await p.goto(B + '/reps/list'); await p.waitForSelector('[data-testid="rep-form"]', { timeout: 20000 });
   await p.fill('input[aria-label="اسم المندوب"]', 'مندوب الجنوب');
   await p.fill('input[aria-label="هاتف المندوب"]', '07801112222');
   await p.fill('input[aria-label="عمولة المندوب"]', '5');
-  await p.check(`input[aria-label="مختبر ${LAB}"]`);
+  await p.check(`input[aria-label="زبون ${LAB}"]`);
   await p.click('[data-testid="rep-save"]'); await p.waitForTimeout(400);
   const rep = ((await kv(p, 'reps.list.v1')) || [])[0];
   ok(rep && rep.name === 'مندوب الجنوب' && rep.rate === 5 && rep.labs.length === 1, 'a rep with phone, 5% and one lab');

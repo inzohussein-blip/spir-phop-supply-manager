@@ -92,7 +92,7 @@ export async function savePurchaseOrder(v: { id?: string; supplier_id?: string |
   const sup = v?.supplier_id && UUID.test(v.supplier_id) ? await queryOne<{ id: string; name: string }>(`select id, name from suppliers where id = $1`, [v.supplier_id]) : null;
   const want = (Array.isArray(v?.lines) ? v.lines : []).map((l) => ({ item_id: String(l?.item_id ?? ""), qty: Math.round(Number(l?.qty) || 0), unit_cost: l?.unit_cost }))
     .filter((l) => UUID.test(l.item_id) && l.qty > 0);
-  if (!want.length) return { ok: false, error: "أضف مادة واحدة على الأقل" };
+  if (!want.length) return { ok: false, error: "أضف منتج واحد على الأقل" };
   const items = await query<{ id: string; name: string; cost: number }>(`select id, name, cost::float from items where id = any($1::uuid[])`, [want.map((l) => l.item_id)]);
   const byId = new Map(items.map((i) => [i.id, i]));
   const lines = want.filter((l) => byId.has(l.item_id)).map((l) => {
@@ -155,7 +155,7 @@ export async function receivePurchaseOrder(v: { po_id: string; date?: string; re
   if (!take.length) return { ok: false, error: "أدخل الكمية المستلمة" };
   for (const l of take) {
     const line = byId.get(String(l.po_item_id))!;
-    if (!line.item_id) return { ok: false, error: `${line.item_name}: المادة لم تعد في المخزن` };
+    if (!line.item_id) return { ok: false, error: `${line.item_name}: المنتج لم تعد في المخزن` };
     if (l.qty > line.qty - line.received_qty) return { ok: false, error: `${line.item_name}: أكثر من المتبقي (${line.qty - line.received_qty})` };
   }
   await tx(async (c) => {

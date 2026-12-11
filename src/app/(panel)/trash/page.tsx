@@ -20,12 +20,12 @@ export default async function TrashPage() {
     <div>
       <PageHeader
         title="سلة المحذوفات"
-        subtitle={`الفواتير المحذوفة: موادها رجعت إلى المخزن، ويمكن استرجاعها. ${days ? `تُحذف نهائياً بعد ${days} يوماً (الإعدادات).` : "تبقى حتى تُحذف يدوياً."}`}
+        subtitle={`الفواتير المحذوفة: منتجاتها رجعت إلى المخزن، ويمكن استرجاعها. ${days ? `تُحذف نهائياً بعد ${days} يوماً (الإعدادات).` : "تبقى حتى تُحذف يدوياً."}`}
         action={rows.length > 0 ? <EmptyTrashButton /> : undefined}
       />
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="trash-list">
-          <thead><tr><th>الرقم</th><th>التاريخ</th><th>المختبر</th><th>الصافي</th><th>حُذفت</th><th /></tr></thead>
+          <thead><tr><th>الرقم</th><th>التاريخ</th><th>الزبون</th><th>الصافي</th><th>حُذفت</th><th /></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-muted">السلة فارغة</td></tr>}
             {rows.map((r) => (

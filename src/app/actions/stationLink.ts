@@ -59,7 +59,7 @@ export async function importStation(d: StationData, opts: { labs: boolean; items
         const cur = (await c.query(`select 1 from items where lower(name) = lower($1) and device_id is not distinct from $2`, [nm, dev])).rows[0];
         if (cur) continue;
         await c.query(`insert into items (name, device_id, price, discount_pct, cost, unit, min_qty, quantity) values ($1,$2,$3,$4,$5,$6,$7,0)`,
-          [nm, dev, money(it.price), Math.min(100, Math.max(0, Number(it.discount_pct) || 0)), money(it.cost), s(it.unit, 20) ?? "كت", it.min_qty == null ? null : Math.max(0, Math.round(Number(it.min_qty)))]);
+          [nm, dev, money(it.price), Math.min(100, Math.max(0, Number(it.discount_pct) || 0)), money(it.cost), s(it.unit, 20) ?? "قطعة", it.min_qty == null ? null : Math.max(0, Math.round(Number(it.min_qty)))]);
         items++;
       }
       if (opts.sales) {

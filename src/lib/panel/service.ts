@@ -4,7 +4,7 @@ import { ensurePanel } from "./schema";
 import { today } from "@/lib/utils";
 
 /**
- * The labs' devices in the admin panel (the sales station's «أجهزة المختبرات والصيانة»): each
+ * The labs' devices in the admin panel (the sales station's «أجهزة الزبائن والصيانة»): each
  * device's warranty, the next maintenance (every N months from the last maintenance-like visit or
  * the installation), and what needs attention.
  */

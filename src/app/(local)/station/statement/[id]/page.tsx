@@ -26,7 +26,7 @@ export default function StatementPage() {
   const st = useMemo(() => (id ? labStatement(id, from, to) : null), [id, from, to, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const acc = useMemo(() => (id ? labAccount(id) : null), [id, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!id || !st) return null;
-  if (!st.lab) return <EmptyState title="المختبر غير موجود" action={<Button href="/station/debts">الديون والتحصيل</Button>} />;
+  if (!st.lab) return <EmptyState title="الزبون غير موجود" action={<Button href="/station/debts">الديون والتحصيل</Button>} />;
   const s = getSettings();
   const doc = `كشف حساب ${st.lab.name}`;
   return (
@@ -48,11 +48,11 @@ export default function StatementPage() {
           s={s}
           x={printExtras(getPrefs(), s)}
           title="كشف حساب"
-          meta={[["المختبر", st.lab.name], ["الفترة", `${from || "البداية"} ← ${to || "اليوم"}`], ["الهاتف", st.lab.phone || "—"], ["الرصيد الحالي", `${(acc?.balance ?? 0).toLocaleString("en-US")}`]]}
+          meta={[["الزبون", st.lab.name], ["الفترة", `${from || "البداية"} ← ${to || "اليوم"}`], ["الهاتف", st.lab.phone || "—"], ["الرصيد الحالي", `${(acc?.balance ?? 0).toLocaleString("en-US")}`]]}
           cols={[{ key: "date", label: "التاريخ", width: 90 }, { key: "kind", label: "النوع", width: 70 }, { key: "ref", label: "الرقم", width: 80 }, { key: "label", label: "البيان" }, { key: "debit", label: "مدين", money: true }, { key: "credit", label: "دائن", money: true }, { key: "balance", label: "الرصيد", money: true }]}
           rows={st.rows.map((r) => ({ date: r.date, kind: KIND[r.kind], ref: r.ref, label: r.label, debit: r.debit, credit: r.credit, balance: r.balance, _strong: r.kind === "opening" }))}
           totals={[["مجموع المدين", st.debit], ["مجموع الدائن", st.credit], ["الرصيد في نهاية الفترة", st.closing, "strong"]]}
-          signLeft={<div style={{ color: "#6b7280" }}>توقيع المختبر<div style={{ height: 50, borderBottom: "1px solid #9ca3af" }} /></div>}
+          signLeft={<div style={{ color: "#6b7280" }}>توقيع الزبون<div style={{ height: 50, borderBottom: "1px solid #9ca3af" }} /></div>}
         />
       </DocFrame>
       {pay && <PaymentDialog labId={id} balance={acc?.balance} suggested={Math.max(0, acc?.balance ?? 0)} onClose={() => setPay(false)} onDone={() => { setPay(false); setTick((n) => n + 1); }} />}

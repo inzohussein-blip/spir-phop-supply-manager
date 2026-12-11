@@ -36,10 +36,10 @@ export function ReturnButton({ saleId, credit, lines, label = "مرتجع", onDo
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button type="button" onClick={() => setQty(Object.fromEntries(left.map((l) => [l.id, String(l.left)])))} data-testid="return-all" className="rounded-lg border border-brand px-2.5 py-1 font-semibold text-brand-dark hover:bg-brand-light">إرجاع الفاتورة كاملة</button>
             <button type="button" onClick={() => setQty({})} data-testid="return-clear" className="rounded-lg border border-line px-2.5 py-1 text-muted hover:bg-canvas">مسح</button>
-            <span className="text-muted">علّم المربع لإرجاع المادة كلها، أو اكتب العدد</span>
+            <span className="text-muted">علّم المربع لإرجاع الكمية كلها، أو اكتب العدد</span>
           </div>
           <table className="w-full text-sm">
-            <thead className="text-right text-xs text-muted"><tr><th className="w-8" /><th className="py-1">المادة</th><th>المتبقي</th><th>المرتجع</th></tr></thead>
+            <thead className="text-right text-xs text-muted"><tr><th className="w-8" /><th className="py-1">المنتج</th><th>المتبقي</th><th>المرتجع</th></tr></thead>
             <tbody>
               {left.map((l) => (
                 <tr key={l.id} className="border-t border-line" data-return-line={l.item_name}>
@@ -52,13 +52,13 @@ export function ReturnButton({ saleId, credit, lines, label = "مرتجع", onDo
             </tbody>
           </table>
           <div className="flex items-center justify-between rounded-lg bg-canvas px-3 py-2 text-sm" data-testid="return-total">
-            <span>{picked.length} مادة · {kits} كت</span>
+            <span>{picked.length} منتج · {kits} قطعة</span>
             <b className="tabular-nums">{money(value)} {CURRENCY}</b>
           </div>
           {credit && (
             <label className="text-sm">القيمة
               <select value={refund} onChange={(e) => setRefund(e.target.value)} className={`mt-1 ${field}`}>
-                <option value="credit">تُخصم من رصيد المختبر</option><option value="cash">تُعاد نقداً</option>
+                <option value="credit">تُخصم من رصيد الزبون</option><option value="cash">تُعاد نقداً</option>
               </select>
             </label>
           )}
@@ -86,11 +86,11 @@ export function ReturnFinder() {
     <div className="mb-4 rounded-xl border border-line bg-surface p-4" data-testid="return-new">
       <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><Undo2 className="size-4" /> مرتجع جديد</div>
       <div className="flex gap-2">
-        <input value={term} onChange={(e) => setTerm(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} placeholder="اسم المختبر أو رقم الفاتورة…" data-testid="return-find" className={field} />
+        <input value={term} onChange={(e) => setTerm(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} placeholder="اسم الزبون أو رقم الفاتورة…" data-testid="return-find" className={field} />
         <button type="button" onClick={search} disabled={pending || !term.trim()} className={btn}><Search className="size-4" /> بحث</button>
       </div>
       {found && (
-        found.length === 0 ? <p className="mt-2 text-sm text-muted">لا توجد فاتورة فيها مواد يمكن إرجاعها</p> : (
+        found.length === 0 ? <p className="mt-2 text-sm text-muted">لا توجد فاتورة فيها منتجات يمكن إرجاعها</p> : (
           <ul className="mt-3 divide-y divide-line text-sm" data-testid="return-found">
             {found.map((s) => (
               <li key={s.id} data-left={s.lines.reduce((n, l) => n + l.left, 0)} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -110,7 +110,7 @@ export function DeleteReturnButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
     <button type="button" disabled={pending} aria-label="حذف المرتجع" className="grid size-8 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"
-      onClick={() => { if (confirm("حذف المرتجع؟ تخرج مواده من المخزن مرة أخرى.")) start(async () => { const r = await deleteReturn(id); if (!r.ok) toast.error(r.error ?? ""); router.refresh(); }); }}>
+      onClick={() => { if (confirm("حذف المرتجع؟ تخرج منتجاته من المخزن مرة أخرى.")) start(async () => { const r = await deleteReturn(id); if (!r.ok) toast.error(r.error ?? ""); router.refresh(); }); }}>
       <Trash2 className="size-4" />
     </button>
   );
@@ -152,7 +152,7 @@ export function PromoForm({ targets }: { targets: { value: string; label: string
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-wrap items-end gap-2" data-testid="promo-form">
-      <label className="text-xs text-muted">المادة أو الجهاز
+      <label className="text-xs text-muted">المنتج أو القسم
         <select value={target} onChange={(e) => setTarget(e.target.value)} aria-label="هدف العرض" className={`mt-1 ${field} w-64`}>
           <option value="">اختر…</option>{targets.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>

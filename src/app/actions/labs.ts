@@ -14,7 +14,7 @@ export async function saveLab(formData: FormData): Promise<{ ok: boolean; error?
   if (!u) return { ok: false, error: "لا تملك الصلاحية" };
   const id = t(formData, "id", 40);
   const name = t(formData, "name", 120);
-  if (!name) return { ok: false, error: "اسم المختبر مطلوب" };
+  if (!name) return { ok: false, error: "اسم الزبون مطلوب" };
   const vals = [
     name,
     t(formData, "owner_name", 120) || null,

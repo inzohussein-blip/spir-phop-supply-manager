@@ -31,7 +31,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   const num = (text, word) => Number((text.match(new RegExp(`${word}\\s*(\\d+)`)) || [])[1]);
 
   const stamp = Date.now().toString(36);
-  const LA = `مختبر الحاسوب الأول ${stamp}`, LB = `مختبر الحاسوب الثاني ${stamp}`;
+  const LA = `زبون الحاسوب الأول ${stamp}`, LB = `زبون الحاسوب الثاني ${stamp}`;
   const A = await computer(), C = await computer();
 
   // The station is on the welcome page, open to every activated computer.
@@ -62,7 +62,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   const r3 = await importInto(A, fileC);
   ok((await labs(A)).some((l) => l.name === LB) && num(r3, 'أُضيف') >= 2, 'A gets C\'s lab and sale');
   ok(!(await importInto(A, (await exportFrom(A)))).includes('تمت'), 'a computer\'s own file is refused');
-  await A.goto(B + '/station/labs'); await A.waitForSelector('button:has-text("إضافة مختبر")', { timeout: 20000 });
+  await A.goto(B + '/station/labs'); await A.waitForSelector('button:has-text("إضافة زبون")', { timeout: 20000 });
   await A.locator('tr', { hasText: LA }).first().locator('button[aria-label="تعديل"]').click();
   await A.getByRole('dialog').locator('input[name=phone]').fill('07809998877');
   await A.getByRole('dialog').getByRole('button', { name: 'حفظ' }).click(); await A.waitForTimeout(800);

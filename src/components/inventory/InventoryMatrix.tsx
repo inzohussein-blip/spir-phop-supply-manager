@@ -68,7 +68,7 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
       {/* ── Entry row ── */}
       <Card className="mb-4">
         <div className="mb-3 flex items-center gap-2 font-semibold">
-          <Plus className="size-4 text-brand" /> إدخال مادة جديدة
+          <Plus className="size-4 text-brand" /> إدخال منتج جديد
         </div>
         <form
           ref={entry}
@@ -83,12 +83,12 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
           className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1fr_0.7fr_1fr_1fr_0.7fr_1.5fr_auto]"
         >
           <label className="text-xs text-muted">
-            اسم المادة *
-            <input name="name" required className={`mt-1 ${cell}`} placeholder="مثال: Glucose Kit" />
+            اسم المنتج *
+            <input name="name" required className={`mt-1 ${cell}`} placeholder="مثال: Fit Me Foundation" />
           </label>
           <label className="text-xs text-muted">
-            اسم الجهاز
-            <input name="device" list="inv-devices" className={`mt-1 ${cell}`} placeholder="اختر أو اكتب جهازاً جديداً" />
+            اسم القسم
+            <input name="device" list="inv-devices" className={`mt-1 ${cell}`} placeholder="اختر أو اكتب قسماً جديداً" />
           </label>
           <label className="text-xs text-muted">
             السعر الأصلي
@@ -129,10 +129,10 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">
           <Search className="pointer-events-none absolute top-2.5 right-3 size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث عن مادة…" className={`${field} pr-9`} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث عن منتج…" className={`${field} pr-9`} />
         </div>
         <select value={device} onChange={(e) => setDevice(e.target.value)} className={`${field} w-auto`}>
-          <option value="">كل الأجهزة</option>
+          <option value="">كل الأقسام</option>
           {devices.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
         <button type="button" onClick={() => setShowHidden((v) => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas">
@@ -146,13 +146,13 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
       {/* ── Matrix ── */}
       <Card className="data-table p-0">
         {shown.length === 0 ? (
-          <EmptyState title="لا توجد مواد" hint="أدخل أول مادة من الأعلى" />
+          <EmptyState title="لا توجد منتجات" hint="أدخل أول منتج من الأعلى" />
         ) : (
           <table className="text-sm">
             <thead className="border-b border-line text-right text-muted">
               <tr>
-                <th className="px-3 py-3 font-medium">اسم المادة</th>
-                <th className="px-3 py-3 font-medium">اسم الجهاز</th>
+                <th className="px-3 py-3 font-medium">اسم المنتج</th>
+                <th className="px-3 py-3 font-medium">اسم القسم</th>
                 <th className="px-3 py-3 font-medium">السعر الأصلي</th>
                 <th className="px-3 py-3 font-medium">الخصم</th>
                 <th className="px-3 py-3 font-medium">بعد الخصم</th>
@@ -193,10 +193,10 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
                           type="button"
                           aria-label="حذف"
                           onClick={() => {
-                            if (!confirm(`حذف «${i.name}»؟ (المادة المباعة سابقاً تُوقف فقط)`)) return;
+                            if (!confirm(`حذف «${i.name}»؟ (المنتج المباع سابقاً تُوقف فقط)`)) return;
                             start(async () => {
                               const r = await api.remove(i.id);
-                              if (r.hidden) toast.info("المادة مباعة سابقاً — أُوقفت بدل الحذف");
+                              if (r.hidden) toast.info("المنتج مباع سابقاً — أُوقفت بدل الحذف");
                               refresh();
                             });
                           }}
@@ -224,11 +224,11 @@ export function InventoryMatrix({ items, devices, api, onChanged, initialQ = "" 
           <form key={editing.id} action={(fd) => run(() => api.save(fd), () => setEditing(null))} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="id" value={editing.id} />
             <label className="text-sm font-medium">
-              اسم المادة *
+              اسم المنتج *
               <input name="name" required defaultValue={editing.name} className={`mt-1 ${field}`} />
             </label>
             <label className="text-sm font-medium">
-              اسم الجهاز
+              اسم القسم
               <input name="device" list="inv-devices" defaultValue={editing.device_name ?? ""} className={`mt-1 ${field}`} />
             </label>
             <label className="text-sm font-medium">

@@ -64,7 +64,7 @@ function Editor() {
   };
 
   function save() {
-    if (!t!.name.trim()) { setErr("اسم الجهاز مطلوب."); document.getElementById("card")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (!t!.name.trim()) { setErr("اسم القسم مطلوب."); document.getElementById("card")?.scrollIntoView({ behavior: "smooth" }); return; }
     const clean: GuideDevice = {
       ...t!,
       name: t!.name.trim(),
@@ -86,11 +86,11 @@ function Editor() {
     <div className="pb-24">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{isNew ? "إضافة جهاز جديد" : `تعديل: ${t.name}`}</h1>
-          <p className="mt-1 text-sm text-muted">كل الحقول اختيارية عدا الاسم. اكتب الاسم نفسه المستعمل في محطة البيع لتظهر مواده وأسعاره تلقائياً.</p>
+          <h1 className="text-2xl font-bold">{isNew ? "إضافة قسم جديد" : `تعديل: ${t.name}`}</h1>
+          <p className="mt-1 text-sm text-muted">كل الحقول اختيارية عدا الاسم. اكتب الاسم نفسه المستعمل في محطة البيع لتظهر منتجاته وأسعاره تلقائياً.</p>
         </div>
         <nav className="flex flex-wrap gap-1 text-xs">
-          {[["card", "البطاقة"], ["materials", "المواد"], ["usage", "الاستعمال"], ["tests", "الفحوص"], ["maintenance", "الصيانة والصور"], ["links", "الربط"], ["doc", "الإصدار"]].map(([id, l]) => (
+          {[["card", "البطاقة"], ["materials", "المنتجات"], ["usage", "الاستعمال"], ["tests", "الفحوص"], ["maintenance", "الصيانة والصور"], ["links", "الربط"], ["doc", "الإصدار"]].map(([id, l]) => (
             <a key={id} href={`#${id}`} className="rounded-full border border-line bg-surface px-2.5 py-1 text-muted hover:text-ink">{l}</a>
           ))}
         </nav>
@@ -100,16 +100,16 @@ function Editor() {
         {/* ── Card ── */}
         <Section id="card" title="البطاقة التعريفية" icon={IdCard}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-sm font-medium lg:col-span-2">اسم الجهاز *<input data-testid="guide-name" value={t.name} onChange={(e) => { set("name", e.target.value); setErr(""); }} placeholder="Sysmex XN-350" className={`mt-1 ${inp}`} /></label>
+            <label className="text-sm font-medium lg:col-span-2">اسم القسم *<input data-testid="guide-name" value={t.name} onChange={(e) => { set("name", e.target.value); setErr(""); }} placeholder="العناية بالبشرة" className={`mt-1 ${inp}`} /></label>
             <label className="text-sm font-medium">الاسم بالإنجليزي / الموديل<input dir="ltr" value={t.name_en ?? ""} onChange={(e) => set("name_en", e.target.value)} className={`mt-1 ${inp}`} /></label>
             <label className="text-sm font-medium">الاختصار<input dir="ltr" value={t.abbr ?? ""} onChange={(e) => set("abbr", e.target.value)} placeholder="XN-350" className={`mt-1 ${inp}`} /></label>
-            <label className="text-sm font-medium">نوع الجهاز
+            <label className="text-sm font-medium">نوع القسم
               <input list="kinds" value={t.kind ?? ""} onChange={(e) => set("kind", e.target.value)} className={`mt-1 ${inp}`} />
               <datalist id="kinds">{kinds.map((c) => <option key={c} value={c} />)}</datalist>
             </label>
             <label className="text-sm font-medium">الشركة المصنّعة<input value={t.manufacturer ?? ""} onChange={(e) => set("manufacturer", e.target.value)} className={`mt-1 ${inp}`} /></label>
-            <div className="text-sm font-medium sm:col-span-2">صورة الجهاز<div className="mt-1"><ImagePicker value={t.coverImageId} onChange={(v) => set("coverImageId", v)} label={t.name || "صورة جهاز"} size="size-16" /></div></div>
-            <div className="text-sm font-medium sm:col-span-2">استخدام الجهاز<RichTextarea rows={3} value={t.purpose ?? ""} onChange={(v) => set("purpose", v)} className="mt-1" /></div>
+            <div className="text-sm font-medium sm:col-span-2">صورة القسم<div className="mt-1"><ImagePicker value={t.coverImageId} onChange={(v) => set("coverImageId", v)} label={t.name || "صورة قسم"} size="size-16" /></div></div>
+            <div className="text-sm font-medium sm:col-span-2">استخدام القسم<RichTextarea rows={3} value={t.purpose ?? ""} onChange={(v) => set("purpose", v)} className="mt-1" /></div>
             <div className="text-sm font-medium sm:col-span-2">مبدأ العمل<RichTextarea rows={3} value={t.summary ?? ""} onChange={(v) => set("summary", v)} className="mt-1" /></div>
             <div className="text-sm font-medium sm:col-span-2 lg:col-span-4">المواصفات الفنية<RichTextarea rows={3} value={t.specs ?? ""} onChange={(v) => set("specs", v)} placeholder="السرعة (عينة/ساعة)، حجم العينة، عدد البارامترات…" className="mt-1" /></div>
           </div>
@@ -117,26 +117,26 @@ function Editor() {
         </Section>
 
         {/* ── Materials ── */}
-        <Section id="materials" title="مواد الجهاز" icon={Package}>
+        <Section id="materials" title="منتجات القسم" icon={Package}>
           <div className="mb-3 rounded-xl bg-canvas px-3 py-2 text-xs text-muted">
             {station.length > 0
-              ? <>من محطة البيع: {station.map((m) => m.name).join("، ")} — تظهر في صفحة الجهاز مع السعر والمخزون.</>
-              : <>لا مواد في محطة البيع مربوطة بجهاز بهذا الاسم. <Link href="/store/inventory" className="font-semibold text-brand-dark underline">أضفها من المشتريات والمخزن</Link> أو اكتب المواد هنا.</>}
+              ? <>من محطة البيع: {station.map((m) => m.name).join("، ")} — تظهر في صفحة القسم مع السعر والمخزون.</>
+              : <>لا منتجات في محطة البيع مربوطة بقسم بهذا الاسم. <Link href="/store/inventory" className="font-semibold text-brand-dark underline">أضفها من المشتريات والمخزن</Link> أو اكتب المنتجات هنا.</>}
           </div>
           <div className="flex flex-col gap-2">
             {t.materials.map((m) => {
               const upd = (k: "name" | "role" | "note", v: string) => set("materials", t.materials.map((x) => (x.id === m.id ? { ...x, [k]: v } : x)));
               return (
                 <div key={m.id} className="grid gap-2 rounded-xl border border-line p-2 sm:grid-cols-[1.3fr_1fr_1.5fr_auto]">
-                  <input value={m.name} onChange={(e) => upd("name", e.target.value)} placeholder="اسم المادة (Diluent…)" className={inp} dir="auto" />
-                  <input value={m.role ?? ""} onChange={(e) => upd("role", e.target.value)} placeholder="الدور (كاشف، محلول غسيل…)" className={inp} />
+                  <input value={m.name} onChange={(e) => upd("name", e.target.value)} placeholder="اسم المنتج (Diluent…)" className={inp} dir="auto" />
+                  <input value={m.role ?? ""} onChange={(e) => upd("role", e.target.value)} placeholder="الدور (منتج، محلول غسيل…)" className={inp} />
                   <input value={m.note ?? ""} onChange={(e) => upd("note", e.target.value)} placeholder="ملاحظة (الحفظ، الثبات بعد الفتح…)" className={inp} />
                   <button type="button" onClick={() => set("materials", t.materials.filter((x) => x.id !== m.id))} className="grid size-9 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
                 </div>
               );
             })}
             <button type="button" onClick={() => set("materials", [...t.materials, { id: uid(), name: "" }])} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-dashed border-brand px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-light">
-              <Plus className="size-4" /> إضافة مادة
+              <Plus className="size-4" /> إضافة منتج
             </button>
           </div>
         </Section>
@@ -210,7 +210,7 @@ function Editor() {
         </Section>
 
         {/* ── Tests ── */}
-        <Section id="tests" title="الفحوص التي يدعمها الجهاز" icon={FlaskConical}>
+        <Section id="tests" title="الفحوص التي يدعمها القسم" icon={FlaskConical}>
           <div className="flex flex-col gap-2">
             {t.tests.map((x) => {
               const upd = (k: "name" | "code" | "sample" | "note", v: string) => set("tests", t.tests.map((y) => (y.id === x.id ? { ...y, [k]: v } : y)));
@@ -234,7 +234,7 @@ function Editor() {
         {/* ── Maintenance & gallery ── */}
         <Section id="maintenance" title="الصيانة ومعرض الصور" icon={Wrench}>
           <div className="text-sm font-medium">الصيانة (يومية / أسبوعية / شهرية)<RichTextarea rows={4} value={t.maintenance ?? ""} onChange={(v) => set("maintenance", v)} className="mt-1" /></div>
-          <div className="mt-4 text-sm font-medium">معرض الصور (الجهاز، المواد، الشاشات، القطع)</div>
+          <div className="mt-4 text-sm font-medium">معرض الصور (القسم، المنتجات، الشاشات، القطع)</div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {t.gallery.map((g) => (
               <div key={g.id} className="flex items-start gap-2 rounded-xl border border-line p-2">
@@ -247,28 +247,28 @@ function Editor() {
         </Section>
 
         {/* ── Links ── */}
-        <Section id="links" title="أجهزة مرتبطة" icon={Network}>
+        <Section id="links" title="أقسام مرتبطة" icon={Network}>
           <div className="flex flex-col gap-2">
             {t.links.map((l) => {
               const other = all.find((x) => x.id === l.id);
               return (
                 <div key={l.id} className="grid gap-2 rounded-xl border border-line p-2.5 sm:grid-cols-[200px_1fr_auto] sm:items-center">
-                  <span className="text-sm font-semibold">{other?.name ?? "جهاز محذوف"}</span>
-                  <input value={l.note ?? ""} onChange={(e) => set("links", t.links.map((x) => (x.id === l.id ? { ...x, note: e.target.value } : x)))} placeholder="سبب الربط (بديل، يعمل معه، نفس المواد…)" className={inp} />
+                  <span className="text-sm font-semibold">{other?.name ?? "قسم محذوف"}</span>
+                  <input value={l.note ?? ""} onChange={(e) => set("links", t.links.map((x) => (x.id === l.id ? { ...x, note: e.target.value } : x)))} placeholder="سبب الربط (بديل، يعمل معه، نفس المنتجات…)" className={inp} />
                   <button type="button" onClick={() => set("links", t.links.filter((x) => x.id !== l.id))} className="grid size-9 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><X className="size-4" /></button>
                 </div>
               );
             })}
             <div className="flex flex-wrap gap-2">
               <select value={linkPick} onChange={(e) => setLinkPick(e.target.value)} className={`${inp} max-w-xs`}>
-                <option value="">اختر جهازاً للربط…</option>
+                <option value="">اختر قسماً للربط…</option>
                 {others.map((o) => <option key={o.id} value={o.id}>{o.name}{o.abbr ? ` (${o.abbr})` : ""}</option>)}
               </select>
               <button type="button" disabled={!linkPick} onClick={() => { set("links", [...t.links, { id: linkPick }]); setLinkPick(""); }} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
                 <Plus className="size-4" /> ربط
               </button>
             </div>
-            <p className="text-xs text-muted">يظهر الربط في صفحة الجهازين: هنا تحت «يرتبط بـ»، وفي الجهاز الآخر تحت «أجهزة تشير إليه».</p>
+            <p className="text-xs text-muted">يظهر الربط في صفحة القسمين: هنا تحت «يرتبط بـ»، وفي القسم الآخر تحت «أقسام تشير إليه».</p>
           </div>
         </Section>
 
@@ -294,7 +294,7 @@ function Editor() {
         <div className="mx-auto flex max-w-5xl items-center justify-end gap-2">
           <Link href={isNew ? "/guide" : `/guide/device/${t.id}`} className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-canvas">إلغاء</Link>
           <button onClick={save} data-testid="guide-save" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-            <Save className="size-4" /> حفظ الجهاز
+            <Save className="size-4" /> حفظ القسم
           </button>
         </div>
       </div>
@@ -305,7 +305,7 @@ function Editor() {
 function GalleryAdd({ onAdd, name }: { onAdd: (id: string) => void; name: string }) {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-dashed border-line p-2 text-xs text-muted">
-      <ImagePicker value={undefined} onChange={(v) => v && onAdd(v)} label={name || "صورة جهاز"} size="size-16" />
+      <ImagePicker value={undefined} onChange={(v) => v && onAdd(v)} label={name || "صورة قسم"} size="size-16" />
       <span>أضف صورة جديدة للمعرض</span>
     </div>
   );

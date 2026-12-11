@@ -180,12 +180,12 @@ export function analysis(from: string, to: string, today = todayYmd()) {
   };
   for (const s of sales) for (const l of s.lines) {
     add(items, l.item_id, l.item_name, l.device_name, l.qty, l.line_total, l.qty * l.unit_cost);
-    add(devs, l.device_name ?? "—", l.device_name ?? "بدون جهاز", l.device_kind, l.qty, l.line_total, l.qty * l.unit_cost);
+    add(devs, l.device_name ?? "—", l.device_name ?? "بدون قسم", l.device_kind, l.qty, l.line_total, l.qty * l.unit_cost);
   }
   for (const r of rets) for (const l of r.lines) {
     const sl = byId.get(r.sale_id)?.lines[l.line];
     add(items, l.item_id, l.item_name, sl?.device_name ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
-    add(devs, sl?.device_name ?? "—", sl?.device_name ?? "بدون جهاز", sl?.device_kind ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
+    add(devs, sl?.device_name ?? "—", sl?.device_name ?? "بدون قسم", sl?.device_kind ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
   }
   const labs = new Map<string, Omit<ProfitRow, "margin">>();
   for (const s of sales) {

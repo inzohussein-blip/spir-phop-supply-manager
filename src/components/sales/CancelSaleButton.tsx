@@ -13,7 +13,7 @@ export function CancelSaleButton({ id, cancel, onDone, note }: { id: string; can
       type="button"
       disabled={pending}
       onClick={() => {
-        if (!confirm(`إلغاء الفاتورة؟ ترجع موادها إلى المخزن ولا تُحسب في التقارير.${note ? `\n\n${note}` : ""}`)) return;
+        if (!confirm(`إلغاء الفاتورة؟ ترجع منتجاتها إلى المخزن ولا تُحسب في التقارير.${note ? `\n\n${note}` : ""}`)) return;
         start(async () => {
           const r = await cancel(id);
           if (r.ok) toast.success("أُلغيت الفاتورة");

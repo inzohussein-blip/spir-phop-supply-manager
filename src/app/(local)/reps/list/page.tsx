@@ -33,7 +33,7 @@ export default function RepsList() {
     <div className="flex flex-col gap-4">
     <div>
       <h1 className="flex items-center gap-2 text-2xl font-bold"><Users className="size-6 text-brand" /> المندوبون</h1>
-      <p className="mt-1 text-sm text-muted">بيانات كل مندوب ونسبة عمولته والمختبرات التي يخدمها، ورمز دخوله إلى «مندوب».</p>
+      <p className="mt-1 text-sm text-muted">بيانات كل مندوب ونسبة عمولته والزبائن التي يخدمها، ورمز دخوله إلى «مندوب».</p>
     </div>
     <div className="grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
       <section className={card} data-testid="rep-form">
@@ -47,13 +47,13 @@ export default function RepsList() {
             <label className="text-sm">العمولة بعد بلوغ الهدف %<input value={f.bonusRate} onChange={(e) => setF({ ...f, bonusRate: e.target.value })} inputMode="decimal" placeholder="نفس النسبة" aria-label="عمولة بعد الهدف" className={`mt-1 ${field}`} /></label>
           </div>
           <div className="text-sm">
-            مختبراته ({f.labs.length})
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث عن مختبر…" aria-label="بحث المختبرات" className={`mt-1 ${field}`} />
+            زبائنه ({f.labs.length})
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث عن زبون…" aria-label="بحث الزبائن" className={`mt-1 ${field}`} />
             <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-line p-2">
-              {labs.length === 0 && <p className="text-xs text-muted">أضف المختبرات من محطة البيع أولاً.</p>}
+              {labs.length === 0 && <p className="text-xs text-muted">أضف الزبائن من محطة البيع أولاً.</p>}
               {shownLabs.map((l) => (
                 <label key={l.id} className="flex items-center gap-2 py-0.5 text-sm">
-                  <input type="checkbox" checked={f.labs.includes(l.id)} aria-label={`مختبر ${l.name}`} onChange={(e) => setF({ ...f, labs: e.target.checked ? [...f.labs, l.id] : f.labs.filter((x) => x !== l.id) })} /> {l.name}
+                  <input type="checkbox" checked={f.labs.includes(l.id)} aria-label={`زبون ${l.name}`} onChange={(e) => setF({ ...f, labs: e.target.checked ? [...f.labs, l.id] : f.labs.filter((x) => x !== l.id) })} /> {l.name}
                 </label>
               ))}
             </div>
@@ -79,7 +79,7 @@ export default function RepsList() {
                   {!r.active && <span className="rounded-full bg-surface px-2 text-[11px] text-muted">موقوف</span>}
                   <span className="text-xs text-muted" dir="ltr">{r.phone}</span>
                   <span className="text-xs">عمولة {r.rate}%</span>
-                  <span className="text-xs text-muted">{r.labs.length} مختبر</span>
+                  <span className="text-xs text-muted">{r.labs.length} زبون</span>
                   <div className="ms-auto flex gap-1">
                     <button type="button" onClick={async () => setCode({ rep: r, code: await repCode(r) })} className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs" data-testid="rep-code"><KeyRound className="size-3.5" /> رمز الدخول</button>
                     <button type="button" onClick={() => edit(r)} aria-label={`تعديل ${r.name}`} className="rounded-lg border border-line px-2 py-1"><Pencil className="size-3.5" /></button>

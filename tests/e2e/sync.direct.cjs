@@ -15,7 +15,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
     return p;
   };
   const stamp = Date.now().toString(36);
-  const PCLAB = `مختبر الحاسوب ${stamp}`, PHLAB = `مختبر الموبايل ${stamp}`;
+  const PCLAB = `زبون الحاسوب ${stamp}`, PHLAB = `زبون الموبايل ${stamp}`;
   // The phone: another browser (its own storage) on the same address.
   const phoneBase = B;
   const pc = await open(b1, B), ph = await open(b2, phoneBase);

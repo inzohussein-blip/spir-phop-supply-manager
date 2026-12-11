@@ -29,9 +29,9 @@ const DAY = 86400000;
     await o.click('button:text-is("تم")');
     return code;
   };
-  const codeA = await create('مختبر الأمل', 30, false);
-  const codeB = await create('مختبر النور', 365, true);
-  const codeC = await create('مختبر يوم واحد', -1, false);
+  const codeA = await create('زبون الأمل', 30, false);
+  const codeB = await create('مريم حسين', 365, true);
+  const codeC = await create('زبون يوم واحد', -1, false);
   ok(/^[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(codeA), `code format ${codeA}`);
   const owner = async (lab, btn) => { await o.reload(); await o.waitForTimeout(700); await go('codes'); const card = o.locator(`div[data-lab="${lab}"]`); return card; };
   // ── device A: new device must activate ──
@@ -45,9 +45,9 @@ const DAY = 86400000;
   await a.goto(B + '/station'); await a.waitForTimeout(1200);
   ok(await a.locator('div[role=dialog]').count() === 0 && await a.locator('h1').count() > 0, 'station opens on device A');
   // Some station data on device A (kept through every lock below).
-  await a.goto(B + '/station/labs'); await a.waitForSelector('button:has-text("إضافة مختبر")', { timeout: 20000 });
-  await a.click('button:has-text("إضافة مختبر")');
-  await a.getByRole('dialog').locator('input[name=name]').fill('مختبر على الجهاز أ');
+  await a.goto(B + '/station/labs'); await a.waitForSelector('button:has-text("إضافة زبون")', { timeout: 20000 });
+  await a.click('button:has-text("إضافة زبون")');
+  await a.getByRole('dialog').locator('input[name=name]').fill('زبون على الجهاز أ');
   await a.getByRole('dialog').getByRole('button', { name: 'حفظ' }).click(); await a.waitForTimeout(500);
   // admin panel refused (code A has no admin)
   await a.goto(B + '/login'); await a.waitForTimeout(800);
@@ -58,7 +58,7 @@ const DAY = 86400000;
   await chip.waitFor({ timeout: 10000 });
   const until = new Date(Date.now() + 30 * 86400000).toLocaleDateString('en-CA');
   const chipText = await chip.innerText();
-  ok(chipText.includes('مختبر الأمل') && chipText.includes(until) && /30 يوماً/.test(chipText), `account box: lab, end date and days left (${chipText.replace(/\s+/g, ' ')})`);
+  ok(chipText.includes('زبون الأمل') && chipText.includes(until) && /30 يوماً/.test(chipText), `account box: lab, end date and days left (${chipText.replace(/\s+/g, ' ')})`);
   const box = await chip.boundingBox();
   ok(box && box.x < 400 && box.y < 120, 'account box sits at the top left');
   await chip.click();
@@ -74,7 +74,7 @@ const DAY = 86400000;
   await bdev.fill('input[aria-label="رمز الشركة"]', codeA); await bdev.click('button:has-text("تفعيل")'); await bdev.waitForTimeout(1200);
   ok(await bdev.locator('text=مفعّل على جهاز آخر').count() === 1, 'code A refused on a second device');
   // ── owner removes «الحسابات والإحصائيات» from A ──
-  let card = await owner('مختبر الأمل');
+  let card = await owner('زبون الأمل');
   await card.locator('button[aria-pressed]:has-text("الحسابات والإحصائيات")').click(); await o.waitForTimeout(600);
   ok((await card.innerText()).includes('فعّال'), 'owner list shows A active');
   const forceRefresh = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('local.license.v1')); s.checkedAt = 0; localStorage.setItem('local.license.v1', JSON.stringify(s)); });
@@ -83,11 +83,11 @@ const DAY = 86400000;
   await a.goto(B + '/welcome'); await a.waitForTimeout(1500);
   ok(await a.locator('text=غير مفعّلة في رمزك').count() >= 2, 'Welcome greys out the statistics card too');
   // ── stop / resume ──
-  card = await owner('مختبر الأمل');
+  card = await owner('زبون الأمل');
   await card.locator('button[aria-label="إيقاف"]').click(); await o.waitForTimeout(600);
   await forceRefresh(a); await a.goto(B + '/station'); await a.waitForTimeout(1800);
   ok(await a.locator('div[role=dialog]:has-text("المحطات مقفلة")').count() === 1 && await a.locator('text=موقوف').count() >= 1, 'stopped code locks the device');
-  card = await owner('مختبر الأمل');
+  card = await owner('زبون الأمل');
   await card.locator('button[aria-label="إعادة تفعيل"]').click(); await o.waitForTimeout(600);
   await a.click('button:has-text("تحقق الآن")'); await a.waitForTimeout(1800);
   ok(await a.locator('div[role=dialog]').count() === 0, 'resume + «تحقق الآن» unlocks');
@@ -107,7 +107,7 @@ const DAY = 86400000;
   await c3.goto(B + '/station'); await c3.waitForSelector('text=تاريخ الجهاز أو ساعته غير صحيحة', { timeout: 15000 }).catch(() => {});
   ok(await c3.locator('text=تاريخ الجهاز أو ساعته غير صحيحة').count() === 1, 'clock turned back is detected');
   // owner extends C → «تحقق الآن» on the future-clock device unlocks
-  card = await owner('مختبر يوم واحد');
+  card = await owner('زبون يوم واحد');
   await card.locator('select[aria-label="تمديد"]').selectOption('30'); await o.waitForTimeout(700);
   await c2.click('button:has-text("تحقق الآن")'); await c2.waitForTimeout(2000);
   ok(await c2.locator('div[role=dialog]').count() === 0, 'extension reaches the device via «تحقق الآن»');
@@ -136,13 +136,13 @@ const DAY = 86400000;
   await d.waitForSelector('[data-testid="admin-nodb"], input[name="username"], [data-testid="first-run"]', { timeout: 15000 }).catch(() => {});
   ok(new URL(d.url()).pathname === '/login' || (await d.getByTestId('admin-nodb').count() === 1 && await d.locator('a[href="/connect-db"]').count() === 1), `admin login reachable with admin code (or, with no database yet, the card says so) (${new URL(d.url()).pathname})`);
   // owner removes admin from B → refresh clears cookie
-  card = await owner('مختبر النور');
+  card = await owner('مريم حسين');
   await card.locator('button[aria-pressed]:has-text("لوحة الإدارة الكاملة")').click(); await o.waitForTimeout(600);
   await forceRefresh(d); await d.goto(B + '/welcome'); await d.waitForTimeout(1800);
   await d.goto(B + '/login'); await d.waitForTimeout(800);
   ok(new URL(d.url()).pathname === '/welcome', 'removing admin from the code closes the panel');
   // ── move A to device B ──
-  card = await owner('مختبر الأمل');
+  card = await owner('زبون الأمل');
   await card.locator('button[aria-label="نقل لجهاز جديد"]').click(); await o.waitForTimeout(600);
   await bdev.goto(B + '/welcome'); await bdev.waitForTimeout(1500);
   await bdev.fill('input[aria-label="رمز الشركة"]', codeA); await bdev.click('button:has-text("تفعيل")'); await bdev.waitForTimeout(1500);
@@ -150,15 +150,15 @@ const DAY = 86400000;
   await forceRefresh(a); await a.goto(B + '/station'); await a.waitForTimeout(1800);
   ok(await a.locator('text=لم يعد صالحاً').count() === 1, 'old device A locks once the code moved');
   // renewal with a new code on the locked device
-  const codeA2 = await create('مختبر الأمل 2', 30, false);
+  const codeA2 = await create('زبون الأمل 2', 30, false);
   await a.fill('input[aria-label="رمز الشركة"]', codeA2); await a.click('button:has-text("تفعيل رمز جديد")'); await a.waitForTimeout(1800);
   ok(await a.locator('div[role=dialog]').count() === 0, 'locked device unlocks with a new code');
   // data kept
-  ok(((await kv(a, 'station.labs.v1')) || []).some((l) => l.name === 'مختبر على الجهاز أ'), 'station data still on the device');
+  ok(((await kv(a, 'station.labs.v1')) || []).some((l) => l.name === 'زبون على الجهاز أ'), 'station data still on the device');
   // owner list
   await o.reload(); await o.waitForTimeout(800); await go('codes');
   const txt = await o.locator('body').innerText();
-  ok(txt.includes('مختبر الأمل') && txt.includes('Chrome'), 'owner list shows device label');
+  ok(txt.includes('زبون الأمل') && txt.includes('Chrome'), 'owner list shows device label');
   await o.screenshot({ path: tmp('lic-owner.png'), fullPage: true });
   await c2.goto(B + '/welcome'); await c2.waitForTimeout(300);
   await l.goto(B + '/station'); await l.waitForTimeout(1500); await l.screenshot({ path: tmp('lic-grace.png') });

@@ -102,7 +102,7 @@ function Hub() {
 }
 
 function Flow() {
-  const steps: [string, string][] = [["المختبر", "من القائمة"], ["المواد", "بحث أو جهاز"], ["الكمية", "والخصم والمجاني"], ["حفظ", "نقدي أو آجل"], ["طباعة", "أو واتساب"]];
+  const steps: [string, string][] = [["الزبون", "من القائمة"], ["المنتجات", "بحث أو قسم"], ["الكمية", "والخصم والمجاني"], ["حفظ", "نقدي أو آجل"], ["طباعة", "أو واتساب"]];
   const w = 66, gap = 12, total = steps.length * w + (steps.length - 1) * gap, x0 = (400 - total) / 2;
   return (
     <svg viewBox="0 0 400 110">
@@ -129,7 +129,7 @@ function StationArt() {
       <Win x={10} y={10} w={380} h={210} accent={C.station} items={6}>
         {/* the point of sale (right) */}
         <rect x={192} y={32} width={100} height={16} rx={4} fill={CANVAS} stroke={LINE} />
-        <T x={242} y={40} size={8} fill={MUTED} weight={500}>المختبر</T>
+        <T x={242} y={40} size={8} fill={MUTED} weight={500}>الزبون</T>
         {[["Glucose kit", "4", "120,000"], ["EDTA tubes", "10", "35,000"], ["TSH kit", "2", "90,000"], ["مجاني", "1", "0"]].map(([n, q, v], i) => (
           <g key={i}>
             <rect x={192} y={58 + i * 18} width={100} height={14} rx={3} fill={i % 2 ? SURF : CANVAS} stroke={LINE} />
@@ -160,7 +160,7 @@ function StationArt() {
 }
 
 function ReportArt() {
-  const labels: [number, string][] = [[46, "الترويسة والشعار"], [86, "المختبر ورقم الفاتورة"], [150, "جدول المواد"], [214, "الإجمالي والخصم والصافي"], [246, "التوقيع والختم"]];
+  const labels: [number, string][] = [[46, "الترويسة والشعار"], [86, "الزبون ورقم الفاتورة"], [150, "جدول المنتجات"], [214, "الإجمالي والخصم والصافي"], [246, "التوقيع والختم"]];
   return (
     <svg viewBox="-20 0 440 280">
       <rect x={130} y={20} width={180} height={250} rx={4} fill="#fff" stroke={LINE} strokeWidth={1.5} />
@@ -201,7 +201,7 @@ function StoreArt() {
       {/* stock (middle) */}
       <rect x={140} y={20} width={120} height={130} rx={12} fill={SURF} stroke={C.store} strokeWidth={1.8} />
       <T x={200} y={36} size={11}>المخزن</T>
-      {[["كاشف السكر", 0.8, C.ok], ["أنابيب EDTA", 0.45, C.warn], ["كاشف TSH", 0.08, C.bad]].map(([n, v, c], i) => (
+      {[["منتج السكر", 0.8, C.ok], ["أنابيب EDTA", 0.45, C.warn], ["منتج TSH", 0.08, C.bad]].map(([n, v, c], i) => (
         <g key={i}>
           <T x={250} y={58 + i * 30} size={8.5} anchor="end" weight={500}>{n as string}</T>
           <rect x={150} y={64 + i * 30} width={100} height={7} rx={3.5} fill={LINE} />
@@ -253,9 +253,9 @@ function GuideArt() {
       <rect x={266} y={46} width={60} height={40} rx={4} fill={C.guide} opacity={0.15} />
       <rect x={334} y={50} width={22} height={8} rx={2} fill={C.guide} /><rect x={334} y={64} width={22} height={8} rx={2} fill={LINE} />
       <rect x={266} y={96} width={88} height={20} rx={4} fill={CANVAS} stroke={LINE} />
-      <T x={310} y={146} size={11}>الجهاز</T>
+      <T x={310} y={146} size={11}>القسم</T>
       <Arrow x1={244} y1={80} x2={196} y2={80} color={C.guide} />
-      {[["كاشف 1", "رصيد 40", C.ok], ["كاشف 2", "رصيد 6", C.warn], ["معايِر", "نفد", C.bad]].map(([n, b, c], i) => (
+      {[["منتج 1", "رصيد 40", C.ok], ["منتج 2", "رصيد 6", C.warn], ["معايِر", "نفد", C.bad]].map(([n, b, c], i) => (
         <g key={i}>
           <rect x={30} y={30 + i * 36} width={160} height={28} rx={8} fill={SURF} stroke={LINE} />
           <circle cx={176} cy={44 + i * 36} r={5} fill={c as string} />
@@ -410,7 +410,7 @@ function AccountsArt() {
       <Arrow x1={146} y1={80} x2={110} y2={80} color={C.bad} />
       <rect x={14} y={38} width={94} height={84} rx={12} fill={SURF} stroke={C.bad} strokeWidth={1.8} />
       <T x={61} y={62} size={11}>المصروف</T>
-      <T x={61} y={82} size={8.5} fill={MUTED} weight={500}>كلفة المواد</T>
+      <T x={61} y={82} size={8.5} fill={MUTED} weight={500}>كلفة المنتجات</T>
       <T x={61} y={98} size={8.5} fill={MUTED} weight={500}>والخصم والمجاني</T>
     </svg>
   );
