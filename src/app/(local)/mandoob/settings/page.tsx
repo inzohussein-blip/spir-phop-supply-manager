@@ -26,7 +26,7 @@ export default function MandoobSettings() {
                 <dt className="text-muted">نسبة العمولة</dt><dd className="tabular-nums">{me.rep.rate}%</dd>
                 <dt className="text-muted">الزبائن</dt><dd>{me.labs.length ? me.labs.map((l) => l.name).join("، ") : "—"}</dd>
               </dl>
-              <p className="mt-3 text-xs text-muted">تغيّر الشركة هذه البيانات من «محطة المندوب»، وتصلك بعد نشرها.</p>
+              <p className="mt-3 text-xs text-muted">تغيّر الشركة هذه البيانات من «محطة المندوبين والتوصيل»، وتصلك بعد نشرها.</p>
               <button type="button" onClick={signOut} data-testid="mandoob-signout" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
                 <LogOut className="size-4" /> خروج من هذا الهاتف
               </button>

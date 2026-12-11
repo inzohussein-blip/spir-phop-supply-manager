@@ -13,14 +13,13 @@ import { kvGet, kvSet, kvFlush, onKvChange } from "@/lib/local/kv";
 import { getPrefs } from "./prefs";
 import { money } from "@/lib/utils";
 
-export type Perm = "sell" | "invoices" | "money" | "prices" | "stock" | "service" | "reports" | "settings";
+export type Perm = "sell" | "invoices" | "money" | "prices" | "stock" | "reports" | "settings";
 export const PERMS: [Perm, string, string][] = [
   ["sell", "البيع", "لوحة البيع وعروض الأسعار وطلبات المندوب"],
   ["invoices", "تعديل وحذف الفواتير", "تعديل فاتورة محفوظة، إلغاؤها، حذفها، سلة المحذوفات"],
   ["money", "الديون والتحصيل", "سندات القبض والمرتجعات وكشوف الحساب"],
   ["prices", "المنتجات والأسعار", "تعديل الأسعار والخصومات والأسعار الخاصة والعروض"],
   ["stock", "المخزن", "الاستلام والجرد واقتراح الشراء"],
-  ["service", "الصيانة", "أجهزة الزبائن والصيانة والأعطال"],
   ["reports", "التقارير والأرباح", "اللوحة العامة والتقارير والكلفة والأرباح وتوقّع الحاجة"],
   ["settings", "الإعدادات والموظفون", "الإعدادات، الموظفون، سجل النشاط"],
 ];
@@ -139,7 +138,6 @@ export function permForPath(path: string): Perm | undefined {
     [/^\/station\/(debts|statement|receipts?|returns)/, "money"],
     [/^\/station\/(items|pricing|devices)/, "prices"],
     [/^\/(station|store)\/(inventory|stocktake|reorder|receive|lots)/, "stock"],
-    [/^\/(station|guide)\/service/, "service"],
     [/^\/(station\/(today|forecast)|accounts\/forecast)/, "reports"],
     [/^\/station(\/(sales|quotes|quote|invoice|labs|rep|page)|$|\?)/, "sell"],
   ];
@@ -232,21 +230,6 @@ export function describeChange(k: string, prev: string | null, next: string | nu
       const d = diff();
       d.added.forEach((r) => out.push(["زبون جديد", str(r, "name")]));
       d.removed.forEach((r) => out.push(["حذف زبون", str(r, "name")]));
-      break;
-    }
-    case "station.units.v1": {
-      const d = diff();
-      d.added.forEach((r) => out.push(["تسجيل جهاز زبون", `${str(r, "model")} — ${str(r, "lab_name")}`]));
-      d.removed.forEach((r) => out.push(["حذف جهاز زبون", `${str(r, "model")} — ${str(r, "lab_name")}`]));
-      break;
-    }
-    case "station.visits.v1":
-      diff().added.filter((r) => r.kind !== "install" && !r.ticket_id).forEach((r) => out.push(["زيارة صيانة", `${str(r, "date")} ${str(r, "note")}`]));
-      break;
-    case "station.tickets.v1": {
-      const d = diff();
-      d.added.forEach((r) => out.push(["بلاغ عطل", `${str(r, "ticket_ref")} — ${str(r, "lab_name")}: ${str(r, "problem")}`]));
-      d.changed.filter(([o, r]) => o.status !== r.status).forEach(([, r]) => out.push([r.status === "done" ? "إغلاق بلاغ" : "إعادة فتح بلاغ", `${str(r, "ticket_ref")} ${str(r, "fix")}`]));
       break;
     }
     case "station.prefs.v1": out.push(["تغيير إعدادات المحطة", ""]); break;

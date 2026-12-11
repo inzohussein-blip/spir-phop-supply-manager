@@ -16,7 +16,7 @@ import { RichTextarea } from "@/components/guide/RichText";
 
 const inp = "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand";
 const KINDS = ["أمراض الدم (Hematology)", "الكيمياء الحيوية (Chemistry)", "المناعة والهرمونات (Immunology)", "الأملاح (Electrolytes)", "التخثر (Coagulation)", "تحليل الإدرار (Urinalysis)", "الغازات (Blood gas)", "أخرى"];
-const SAMPLES = ["دم كامل (EDTA)", "مصل (Serum)", "بلازما (Citrate)", "بلازما (Heparin)", "إدرار (Urine)", "دم شرياني"];
+const SAMPLES = ["كل الأنواع", "دهنية", "جافة", "مختلطة", "حساسة", "عادية"];
 
 function Section({ id, title, icon: Icon, children }: { id: string; title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
@@ -90,7 +90,7 @@ function Editor() {
           <p className="mt-1 text-sm text-muted">كل الحقول اختيارية عدا الاسم. اكتب الاسم نفسه المستعمل في محطة البيع لتظهر منتجاته وأسعاره تلقائياً.</p>
         </div>
         <nav className="flex flex-wrap gap-1 text-xs">
-          {[["card", "البطاقة"], ["materials", "المنتجات"], ["usage", "الاستعمال"], ["tests", "الفحوص"], ["maintenance", "الصيانة والصور"], ["links", "الربط"], ["doc", "الإصدار"]].map(([id, l]) => (
+          {[["card", "البطاقة"], ["materials", "المنتجات"], ["usage", "الاستعمال"], ["tests", "المكونات"], ["maintenance", "الصيانة والصور"], ["links", "الربط"], ["doc", "الإصدار"]].map(([id, l]) => (
             <a key={id} href={`#${id}`} className="rounded-full border border-line bg-surface px-2.5 py-1 text-muted hover:text-ink">{l}</a>
           ))}
         </nav>
@@ -107,11 +107,11 @@ function Editor() {
               <input list="kinds" value={t.kind ?? ""} onChange={(e) => set("kind", e.target.value)} className={`mt-1 ${inp}`} />
               <datalist id="kinds">{kinds.map((c) => <option key={c} value={c} />)}</datalist>
             </label>
-            <label className="text-sm font-medium">الشركة المصنّعة<input value={t.manufacturer ?? ""} onChange={(e) => set("manufacturer", e.target.value)} className={`mt-1 ${inp}`} /></label>
+            <label className="text-sm font-medium">بلد المنشأ / العلامة<input value={t.manufacturer ?? ""} onChange={(e) => set("manufacturer", e.target.value)} className={`mt-1 ${inp}`} /></label>
             <div className="text-sm font-medium sm:col-span-2">صورة القسم<div className="mt-1"><ImagePicker value={t.coverImageId} onChange={(v) => set("coverImageId", v)} label={t.name || "صورة قسم"} size="size-16" /></div></div>
             <div className="text-sm font-medium sm:col-span-2">استخدام القسم<RichTextarea rows={3} value={t.purpose ?? ""} onChange={(v) => set("purpose", v)} className="mt-1" /></div>
-            <div className="text-sm font-medium sm:col-span-2">مبدأ العمل<RichTextarea rows={3} value={t.summary ?? ""} onChange={(v) => set("summary", v)} className="mt-1" /></div>
-            <div className="text-sm font-medium sm:col-span-2 lg:col-span-4">المواصفات الفنية<RichTextarea rows={3} value={t.specs ?? ""} onChange={(v) => set("specs", v)} placeholder="السرعة (عينة/ساعة)، حجم العينة، عدد البارامترات…" className="mt-1" /></div>
+            <div className="text-sm font-medium sm:col-span-2">نبذة ونصائح الاختيار<RichTextarea rows={3} value={t.summary ?? ""} onChange={(v) => set("summary", v)} className="mt-1" /></div>
+            <div className="text-sm font-medium sm:col-span-2 lg:col-span-4">المصادر والعلامات<RichTextarea rows={3} value={t.specs ?? ""} onChange={(v) => set("specs", v)} placeholder="السرعة (عينة/ساعة)، حجم العينة، عدد البارامترات…" className="mt-1" /></div>
           </div>
           {err && <p className="mt-2 text-sm font-medium text-red-600">{err}</p>}
         </Section>
@@ -204,21 +204,21 @@ function Editor() {
             </button>
           </div>
 
-          <label className="mt-6 block text-sm font-bold"><span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-green-600" /> تعليمات السلامة لهذا الجهاز</span>
+          <label className="mt-6 block text-sm font-bold"><span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-green-600" /> تعليمات السلامة لهذا القسم</span>
             <textarea rows={3} value={t.safety ?? ""} onChange={(e) => set("safety", e.target.value)} placeholder="اتركه فارغاً لاستعمال التعليمات العامة من الإعدادات. كل سطر = بند." className={`mt-1 font-normal ${inp}`} />
           </label>
         </Section>
 
         {/* ── Tests ── */}
-        <Section id="tests" title="الفحوص التي يدعمها القسم" icon={FlaskConical}>
+        <Section id="tests" title="المكونات ونوع البشرة" icon={FlaskConical}>
           <div className="flex flex-col gap-2">
             {t.tests.map((x) => {
               const upd = (k: "name" | "code" | "sample" | "note", v: string) => set("tests", t.tests.map((y) => (y.id === x.id ? { ...y, [k]: v } : y)));
               return (
                 <div key={x.id} className="grid gap-2 rounded-xl border border-line p-2 sm:grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto]">
-                  <input value={x.name} onChange={(e) => upd("name", e.target.value)} placeholder="اسم الفحص" className={inp} />
-                  <input dir="ltr" value={x.code ?? ""} onChange={(e) => upd("code", e.target.value)} placeholder="WBC" className={inp} />
-                  <input list="samples" value={x.sample ?? ""} onChange={(e) => upd("sample", e.target.value)} placeholder="العينة" className={inp} />
+                  <input value={x.name} onChange={(e) => upd("name", e.target.value)} placeholder="اسم المكوّن" className={inp} />
+                  <input dir="ltr" value={x.code ?? ""} onChange={(e) => upd("code", e.target.value)} placeholder="Niacinamide" className={inp} />
+                  <input list="samples" value={x.sample ?? ""} onChange={(e) => upd("sample", e.target.value)} placeholder="نوع البشرة / الاستعمال" className={inp} />
                   <input value={x.note ?? ""} onChange={(e) => upd("note", e.target.value)} placeholder="ملاحظة" className={inp} />
                   <button type="button" onClick={() => set("tests", t.tests.filter((y) => y.id !== x.id))} className="grid size-9 place-items-center rounded-lg border border-line text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
                 </div>
@@ -226,15 +226,15 @@ function Editor() {
             })}
             <datalist id="samples">{SAMPLES.map((s) => <option key={s} value={s} />)}</datalist>
             <button type="button" data-testid="guide-add-test" onClick={() => set("tests", [...t.tests, { id: uid(), name: "" }])} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-dashed border-brand px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-light">
-              <Plus className="size-4" /> إضافة فحص
+              <Plus className="size-4" /> إضافة مكوّن
             </button>
           </div>
         </Section>
 
         {/* ── Maintenance & gallery ── */}
-        <Section id="maintenance" title="الصيانة ومعرض الصور" icon={Wrench}>
-          <div className="text-sm font-medium">الصيانة (يومية / أسبوعية / شهرية)<RichTextarea rows={4} value={t.maintenance ?? ""} onChange={(v) => set("maintenance", v)} className="mt-1" /></div>
-          <div className="mt-4 text-sm font-medium">معرض الصور (القسم، المنتجات، الشاشات، القطع)</div>
+        <Section id="maintenance" title="الحفظ ومعرض الصور" icon={Wrench}>
+          <div className="text-sm font-medium">الحفظ والصلاحية والتحذيرات<RichTextarea rows={4} value={t.maintenance ?? ""} onChange={(v) => set("maintenance", v)} className="mt-1" /></div>
+          <div className="mt-4 text-sm font-medium">معرض الصور (القسم والمنتجات)</div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {t.gallery.map((g) => (
               <div key={g.id} className="flex items-start gap-2 rounded-xl border border-line p-2">

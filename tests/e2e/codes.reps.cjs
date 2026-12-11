@@ -1,4 +1,4 @@
-// «محطة المندوب» ↔ «مندوب» online: the company (its code, its own database) publishes its rep; the
+// «محطة المندوبين والتوصيل» ↔ «مندوب» online: the company (its code, its own database) publishes its rep; the
 // rep signs in on a phone with the code, sees only their labs, sends an order; it reaches the
 // company's station, becomes a quotation at the sales station, and the rep sees its state and
 // their commission. A wrong or renewed code gets nothing.
@@ -65,7 +65,7 @@ const TAG = Date.now().toString(36);
   await p.click('[data-testid="reps-refresh"]');
   const row = p.locator(`[data-testid="reps-orders"] li[data-order="${LAB}"]`).first();
   await row.waitFor({ timeout: 15000 });
-  ok((await row.innerText()).includes('مندوب الكرخ') && (await row.innerText()).includes('300,000'), 'the order reached «محطة المندوب»');
+  ok((await row.innerText()).includes('مندوب الكرخ') && (await row.innerText()).includes('300,000'), 'the order reached «محطة المندوبين والتوصيل»');
   await row.getByTestId('order-accept').click();
   await waitFor(async () => (await row.getByTestId('order-status').innerText()).includes('عرض سعر'), 15000);
   const quotes = (await kv(p, 'station.quotes.v1')) || [];

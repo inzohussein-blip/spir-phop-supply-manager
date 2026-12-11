@@ -12,7 +12,7 @@ import { todayYmd } from "@/lib/local/util";
 type Row = ReturnType<typeof itemRows>[number];
 
 /**
- * «طلب مندوب» (in «محطة المندوب»): the rep takes a lab's order on the phone — the lab, the items and quantities — and
+ * «طلب مندوب» (in «محطة المندوبين والتوصيل»): the rep takes a lab's order on the phone — the lab, the items and quantities — and
  * sends it. It reaches the station (on this device, or on the others through the company's sync)
  * as an open order in «عروض الأسعار», to be turned into an invoice there.
  */

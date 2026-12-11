@@ -7,9 +7,7 @@ import { LabsTable } from "@/components/labs/LabsTable";
 import { deleteLab, getSales, getSettings, labRows, saleRef, saveLab, setLabActive } from "@/lib/supply/store";
 import { useLocal } from "@/lib/supply/useLocal";
 import { money } from "@/lib/utils";
-import { Archive, Building2, CheckCircle2, CircleOff, Plus, ReceiptText, Wrench } from "lucide-react";
-import { getPrefs } from "@/lib/supply/prefs";
-import { getUnits } from "@/lib/supply/service";
+import { Archive, Building2, CheckCircle2, CircleOff, Plus, ReceiptText } from "lucide-react";
 
 const api = { save: saveLab, setActive: setLabActive, remove: deleteLab };
 
@@ -61,11 +59,6 @@ export default function StationLabs() {
             <option value="">اختر زبوناً…</option>
             {labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
-          {lab && getPrefs().service && (
-            <Link href={`/guide/service?lab=${lab.id}`} data-testid="lab-units" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-canvas">
-              <Wrench className="size-4" /> أقسامه ({getUnits().filter((u) => u.lab_id === lab.id).length})
-            </Link>
-          )}
           {lab && (
             <Link href={`/station?lab=${lab.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark">
               <Plus className="size-4" /> فاتورة جديدة له

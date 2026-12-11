@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapPin, CalendarCheck, Wallet, Wrench, RefreshCw, Check, X, Upload } from "lucide-react";
-import { cachedEvents, confirmPayment, confirmTicket, getReps, labInfo, markSeen, publish, pullEvents, rejectEvent, setPlanDays, type Rep, type RepEvent } from "@/lib/reps/store";
+import { MapPin, CalendarCheck, Wallet, RefreshCw, Check, X, Upload } from "lucide-react";
+import { cachedEvents, confirmPayment, getReps, labInfo, markSeen, publish, pullEvents, rejectEvent, setPlanDays, type Rep, type RepEvent } from "@/lib/reps/store";
 import { getLabs } from "@/lib/supply/store";
 import { money } from "@/lib/utils";
 
@@ -18,11 +18,10 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "2-di
 /**
  * «الميدان»: the reps' work outside — each one's weekly visit plan and the visits they logged from
  * their phones (with the labs that need a visit), the money they took from labs (confirmed here it
- * becomes a receipt at the sales station), and the device faults they reported (confirmed, a ticket
- * at «دليل المنتجات»). What the phone sends comes through the company's own database.
+ * becomes a receipt at the sales station). What the phone sends comes through the company's own database.
  */
 export default function RepsField() {
-  const [tab, setTab] = useState<"visits" | "payments" | "tickets">("visits");
+  const [tab, setTab] = useState<"visits" | "payments">("visits");
   const [reps, setReps] = useState<Rep[]>([]);
   const [events, setEvents] = useState<RepEvent[]>([]);
   const [msg, setMsg] = useState("");
@@ -74,7 +73,7 @@ export default function RepsField() {
       {msg && <p className="text-sm text-brand-dark" role="status" data-testid="field-msg">{msg}</p>}
 
       <div className="flex gap-1 border-b border-line text-sm" role="tablist">
-        {([["visits", "الزيارات", CalendarCheck, waiting("visit")], ["payments", "التحصيل", Wallet, waiting("payment")], ["tickets", "بلاغات الأعطال", Wrench, waiting("ticket")]] as const).map(([k, l, Icon, n]) => (
+        {([["visits", "الزيارات", CalendarCheck, waiting("visit")], ["payments", "التحصيل", Wallet, waiting("payment")]] as const).map(([k, l, Icon, n]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`field-tab-${k}`} onClick={() => setTab(k)}
             className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-4 py-2 ${tab === k ? "border-brand font-semibold text-brand-dark" : "border-transparent text-muted hover:text-ink"}`}>
             <Icon className="size-4" /> {l}{n > 0 && <span className="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{n}</span>}
@@ -138,20 +137,6 @@ export default function RepsField() {
         </div>
       )}
 
-      {tab === "tickets" && (
-        <div className={card}>
-          <div className="mb-1 font-bold">أعطال أبلغ عنها المندوبون</div>
-          <p className="mb-3 text-xs text-muted">«تأكيد» يفتح بلاغاً في «دليل المنتجات» على الجهاز نفسه.</p>
-          <EventTable rows={of("ticket")} testid="tickets-log" cols={["المندوب", "الزبون", "الجهاز", "العطل", "عاجل", "الوقت"]}
-            cells={(e) => [e.rep_name, e.lab_name, e.data.model ?? "—", e.data.problem ?? "—", e.data.urgent ? <span className="font-semibold text-red-600">عاجل</span> : "—", when(e.created_at)]}
-            actions={(e) => e.status === "new" ? (
-              <span className="flex gap-1">
-                <button type="button" data-testid="ticket-confirm" onClick={() => void act(() => confirmTicket(e), "فُتح البلاغ")} className="inline-flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-white"><Check className="size-3.5" /> فتح بلاغ</button>
-                <button type="button" onClick={() => { const why = prompt("سبب الرفض (يراه المندوب):", ""); if (why !== null) void act(() => rejectEvent(e, why), "رُفض البلاغ"); }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs"><X className="size-3.5" /> رفض</button>
-              </span>
-            ) : null} />
-        </div>
-      )}
     </div>
   );
 }

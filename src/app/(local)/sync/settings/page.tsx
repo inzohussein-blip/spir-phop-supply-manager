@@ -106,7 +106,7 @@ export default function SyncSettings() {
             <section className={card} data-testid="sync-media">
               <label className="flex items-center gap-2 text-sm font-semibold">
                 <input type="checkbox" checked={media} aria-label="مزامنة الصور" onChange={(e) => { setMedia(e.target.checked); void import("@/lib/sync/media").then((m) => m.setMediaSync(e.target.checked)); setMsg("حُفظ."); notifySaved(); }} />
-                مزامنة الصور (شعار الشركة والتوقيع والختم وصور دليل الأجهزة)
+                مزامنة الصور (شعار الشركة والتوقيع والختم وصور دليل المنتجات)
               </label>
               <p className="mt-1 text-xs text-muted">تنتقل مع المزامنة التلقائية وملف المزامنة. أطفئها إن كان الإنترنت بطيئاً — تبقى الصور على كل حاسوب كما هي.</p>
             </section>

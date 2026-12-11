@@ -18,7 +18,7 @@ export interface TGalleryItem { id: string; imageId: string; caption: string }
 export interface TLink { id: string; note?: string }
 /** A material the device uses (reagent, solution, consumable…), beyond the sales station's items. */
 export interface GMaterial { id: string; name: string; role?: string; note?: string }
-/** A test the device runs. */
+/** An ingredient / material of the section's products, with who it suits. */
 export interface GTest { id: string; name: string; code?: string; sample?: string; note?: string }
 /** Troubleshooting row: problem → likely cause → fix. */
 export interface TTrouble { id: string; problem: string; cause: string; fix: string }
@@ -43,7 +43,7 @@ export interface GuideDevice {
   /** How to use it, step by step. */
   steps: TStep[];
   tests: GTest[];
-  /** Daily / weekly / monthly maintenance. */
+  /** Storage, shelf life after opening and warnings. */
   maintenance?: string;
   /** "Golden notes" — practical experience, common errors, tricks. */
   tips: string[];
@@ -159,8 +159,8 @@ export function contentMatch(t: GuideDevice, term: string): { field: string; bef
     ["الاستخدام", t.purpose], ["مبدأ العمل", t.summary], ["المواصفات", t.specs], ["الشركة المصنّعة", t.manufacturer],
     ...t.materials.map((m) => ["منتج", `${m.name} ${m.role ?? ""} ${m.note ?? ""}`] as [string, string]),
     ...t.steps.map((s, i) => [`الخطوة ${i + 1}`, s.text] as [string, string]),
-    ...t.tests.map((x) => ["فحص", `${x.name} ${x.code ?? ""} ${x.sample ?? ""} ${x.note ?? ""}`] as [string, string]),
-    ["الصيانة", t.maintenance],
+    ...t.tests.map((x) => ["مكوّن", `${x.name} ${x.code ?? ""} ${x.sample ?? ""} ${x.note ?? ""}`] as [string, string]),
+    ["الحفظ والتحذيرات", t.maintenance],
     ...t.tips.map((x) => ["ملاحظة", x] as [string, string]),
     ...(t.troubles ?? []).map((r) => ["حل المشاكل", `${r.problem} — ${r.cause} — ${r.fix}`] as [string, string]),
     ["السلامة", t.safety],
@@ -279,7 +279,7 @@ export function removeImageRefs(imageId: string): void {
 // ── Settings ─────────────────────────────────────────────────────────────────
 export function getSettings(): GuideSettings {
   return read<GuideSettings>(K_SETTINGS, {
-    title: "شركة سبير للتجهيزات التجميلية",
+    title: "متجر سبير أونلاين",
     subtitle: "دليل الأقسام والمنتجات",
     footer: "",
     defaultSafety:
@@ -387,58 +387,56 @@ function seedData(): GuideDevice[] {
   const base = { gallery: [] as TGalleryItem[], links: [] as TLink[], updated_at: now };
   return [
     {
-      ...base, id: "g-xn350", name: "العناية بالبشرة", name_en: "Automated Hematology Analyzer", abbr: "XN", kind: "Skincare — عناية بالبشرة", manufacturer: "Sysmex (اليابان)",
-      purpose: "محلل دم آلي لعدّ الكريات الحمر والبيض والصفائح وقياس الهيموغلوبين وحساب المؤشرات (CBC مع تفريق 5 أجزاء).",
-      summary: "يعتمد التدفق الخلوي الفلوري (Fluorescence Flow Cytometry) لتفريق الكريات البيض، والمقاومة الكهربائية (Impedance) لعدّ الكريات الحمر والصفائح، وطريقة SLS لقياس الهيموغلوبين.",
-      specs: "السرعة: حتى 60 عينة/ساعة.\nحجم العينة: 88 µL دم كامل (EDTA).\nعدد العوامل: 24 عاملاً للتقرير.",
-      materials: [mat("CELLPACK DCL", "محلول مخفِّف", "يوضع تحت القسم ويُستبدل عند إنذار النفاد"), mat("SULFOLYSER", "محلول تحليل للهيموغلوبين"), mat("Lysercell WDF", "محلول تحليل للتفريق"), mat("Fluorocell WDF", "صبغة فلورية للتفريق", "تُحفظ بعيداً عن الضوء"), mat("XN CHECK", "عينة سيطرة (3 مستويات)", "تُحفظ 2–8°م")],
+      ...base, id: "g-xn350", name: "العناية بالبشرة", name_en: "Skincare", abbr: "SK", kind: "Skincare — عناية بالبشرة", manufacturer: "كوري / ياباني / أوروبي",
+      purpose: "منتجات تنظيف وترطيب وحماية البشرة: غسول، تونر، سيروم، مرطب، واقي شمس.",
+      summary: "الروتين الأساسي: تنظيف ← تونر ← سيروم ← مرطب ← واقي شمس صباحاً. يُختار المنتج حسب نوع البشرة ومشكلتها.",
+      specs: "المصدر: Olive Young، YesStyle، Stylevana، iHerb، Amazon.\nأشهر العلامات: COSRX، Beauty of Joseon، Anua، La Roche-Posay، CeraVe.",
+      materials: [mat("COSRX Snail Essence 100ml", "سيروم مرمّم", "للبشرة الجافة والحساسة"), mat("Beauty of Joseon Sunscreen", "واقي شمس SPF50+", "يُجدَّد كل ساعتين في الشمس"), mat("CeraVe Foaming Cleanser", "غسول", "للبشرة الدهنية والمختلطة")],
       steps: [
-        step("شغّل القسم وانتظر انتهاء الفحص الذاتي والتسخين (Start-up)."),
-        step("تأكّد من كفاية المحاليل وصلاحيتها من شاشة Reagent."),
-        step("شغّل عينة السيطرة XN CHECK بالمستويات الثلاثة وراجع النتائج قبل عينات المرضى.", true),
-        step("اقلب أنبوب EDTA بلطف 8–10 مرات، ثم ضعه في وضع التحليل اليدوي (Manual) واضغط Start."),
-        step("راجع الإنذارات (Flags) على الشاشة، وأعد الفحص أو اعمل شريحة دموية عند الحاجة."),
-        step("في نهاية اليوم: شغّل Shutdown مع محلول التنظيف CELLCLEAN."),
+        step("اغسل الوجه بالغسول المناسب لنوع البشرة وجففه بلطف."),
+        step("وزّع التونر بالكفين أو بقطنة."),
+        step("ضع السيروم (قطرتين أو ثلاث) وانتظر دقيقة حتى يمتص."),
+        step("ضع المرطب، ثم واقي الشمس صباحاً بكمية كافية (إصبعين للوجه).", true),
+        step("جرّب أي منتج جديد على جزء صغير من الجلد قبل استعماله على كامل الوجه.", true),
       ],
-      tests: [test("صورة الدم الكاملة", "CBC", "دم كامل EDTA"), test("تفريق الكريات البيض (5 أجزاء)", "WBC DIFF", "دم كامل EDTA"), test("الشبكيات", "RET", "دم كامل EDTA", "حسب الطراز")],
-      maintenance: "يومياً: Shutdown مع CELLCLEAN.\nأسبوعياً: تنظيف المقبس (Probe) وفحص خراطيم المحاليل.\nشهرياً أو حسب الإنذار: معايرة (Calibration) من الوكيل.",
-      tips: ["العينة المتخثرة تسدّ القسم — افحص الأنبوب قبل التحليل.", "لا تستعمل محلولاً مفتوحاً بعد مدة الثبات المكتوبة على العبوة بعد الفتح."],
-      troubles: [{ id: uid(), problem: "إنذار انسداد (Clog)", cause: "عينة متخثرة أو ترسبات", fix: "شغّل برنامج التنظيف وأعد الفحص، وافحص العينة" }],
+      tests: [test("الحلزون", "Snail Mucin", "جافة / حساسة", "ترطيب وترميم"), test("النياسيناميد", "Niacinamide", "دهنية / مختلطة", "المسام والبقع"), test("حمض الهيالورونيك", "Hyaluronic Acid", "كل الأنواع"), test("الريتينول", "Retinol", "عادية / دهنية", "ليلاً فقط، مع واقي الشمس نهاراً")],
+      maintenance: "يُحفظ في مكان بارد وجاف بعيداً عن الشمس.\nالصلاحية بعد الفتح مكتوبة على العبوة (رمز الجرة 6M / 12M).\nلا يُستعمل الريتينول مع الأحماض في الليلة نفسها.",
+      tips: ["اسأل الزبون عن نوع بشرته قبل الترشيح.", "تأكّد من أصالة المنتج: رقم الدفعة وتاريخ الإنتاج على العبوة."],
+      troubles: [{ id: uid(), problem: "حبوب أو تهيّج بعد منتج جديد", cause: "حساسية من مكوّن أو استعمال مكثّف", fix: "أوقف المنتج وارجع للروتين البسيط، ثم جرّبه على جزء صغير" }],
     },
     {
-      ...base, id: "g-bs240", name: "المكياج", name_en: "Chemistry Analyzer", abbr: "BS", kind: "Makeup — مكياج", manufacturer: "Mindray (الصين)",
-      purpose: "محلل كيمياء سريرية آلي لفحوص الكيمياء الروتينية (السكر، وظائف الكلى والكبد، الدهون…).",
-      summary: "قياس ضوئي (Photometry) بأطوال موجية متعددة، بطرق النقطة النهائية والحركية.",
-      specs: "السرعة: 200 فحص/ساعة.\nمواقع العينات والمنتجات: 40.\nحجم التفاعل: 180–500 µL.",
-      materials: [mat("منتجات الكيمياء (Glucose, Urea, Creatinine…)", "منتج", "حسب قائمة الفحوص"), mat("محلول الغسيل (Wash Solution)", "محلول"), mat("معايرات ومنتجات سيطرة", "معايرة/سيطرة")],
+      ...base, id: "g-bs240", name: "المكياج", name_en: "Makeup", abbr: "MU", kind: "Makeup — مكياج", manufacturer: "كوري / أمريكي",
+      purpose: "كريم أساس، كونسيلر، تنت شفاه، ماسكارا، بودرة وفرش.",
+      summary: "اللون يُختار حسب درجة البشرة وأندرتونها (دافئ / بارد / محايد)؛ وتُرسل للزبون صورة الدرجات قبل الطلب.",
+      specs: "المصدر: Amazon، SHEIN، YesStyle، Noon.\nأشهر العلامات: Maybelline، Rom&nd، Clio، NYX.",
+      materials: [mat("Fit Me Foundation", "كريم أساس", "درجات 110 إلى 330"), mat("Rom&nd Lip Tint", "تنت شفاه", "ثابت لساعات"), mat("Makeup Brush Set 12pcs", "فرش", "")],
       steps: [
-        step("شغّل القسم واتركه يسخّن حتى تستقر حرارة التفاعل 37°م."),
-        step("حمّل المنتجات في مواقعها وتحقّق من الكميات في شاشة Reagent."),
-        step("اعمل المعايرة عند الحاجة، ثم شغّل عينات السيطرة.", true),
-        step("سجّل العينات (Sample Request) واختر الفحوص، ثم ضع الأنابيب في مواقعها واضغط Start."),
-        step("راجع النتائج والإنذارات واطبعها أو صدّرها."),
+        step("رطّب البشرة وضع البرايمر."),
+        step("ضع كريم الأساس بالإسفنجة أو الفرشاة من وسط الوجه للخارج."),
+        step("ثبّت بالبودرة، ثم الكونسيلر والخدود والشفاه."),
+        step("أزل المكياج كاملاً قبل النوم بمزيل مناسب.", true),
       ],
-      tests: [test("سكر الدم", "GLU", "مصل/بلازما"), test("اليوريا", "UREA", "مصل"), test("الكرياتينين", "CREA", "مصل"), test("إنزيمات الكبد", "ALT/AST", "مصل"), test("الدهون", "CHOL/TG", "مصل")],
-      maintenance: "يومياً: غسيل المقبس وتفريغ النفايات.\nأسبوعياً: تنظيف الكيوفيتات وفحص المصباح.\nعند الإنذار: استبدال المصباح (Lamp).",
-      tips: ["العينات المتحللة والدهنية تشوّش القراءة — دوّن ذلك.", "لا تخلط منتجات من دفعات مختلفة دون معايرة جديدة."],
-      troubles: [{ id: uid(), problem: "السيطرة خارج الحدود", cause: "منتج منتهي أو معايرة قديمة", fix: "تحقّق من الصلاحية وأعد المعايرة ثم السيطرة" }],
+      tests: [test("درجة البشرة", "Shade", "فاتحة / حنطية / سمراء"), test("الأندرتون", "Undertone", "دافئ / بارد / محايد"), test("نوع الثبات", "Finish", "مطفي / لامع / ساتان")],
+      maintenance: "تُغلق العبوات جيداً بعد الاستعمال.\nالماسكارا تُستبدل كل 3 أشهر بعد الفتح.\nتُغسل الفرش أسبوعياً بشامبو خفيف.",
+      tips: ["اطلب من الزبون صورة بضوء النهار لاختيار الدرجة.", "انتبه للدرجات المختلفة بين الموقع والعبوة الحقيقية."],
+      troubles: [{ id: uid(), problem: "الدرجة أغمق أو أفتح من المتوقع", cause: "إضاءة الصورة أو اختلاف الموقع", fix: "اعرض الاستبدال إن لم تُفتح العبوة، ودوّن الدرجة الصحيحة للزبون" }],
     },
     {
-      ...base, id: "g-maglumi", name: "الملابس", name_en: "Chemiluminescence Immunoassay Analyzer", abbr: "CLIA", kind: "Clothing — ملابس", manufacturer: "Snibe (الصين)",
-      purpose: "محلل مناعي بالتألق الكيميائي لفحوص الهرمونات والفيتامينات ودلالات الأورام والأمراض المعدية.",
-      summary: "مقايسة مناعية بجزيئات مغناطيسية وتألق كيميائي (CLIA)؛ شدة الضوء تتناسب مع تركيز المنتج.",
-      specs: "السرعة: حتى 180 فحص/ساعة.\nمواقع المنتجات: 9.",
-      materials: [mat("قطع الفحوص (TSH, Vitamin D…)", "منتج", "لكل فحص قطعة خاص به"), mat("Starter 1+2", "محلول بدء التفاعل"), mat("Wash Concentrate", "محلول غسيل مركّز"), mat("Reaction Modules", "مستهلكات")],
+      ...base, id: "g-maglumi", name: "الملابس", name_en: "Clothing", abbr: "CL", kind: "Clothing — ملابس", manufacturer: "SHEIN / Trendyol / Temu",
+      purpose: "فساتين، هوديات، بناطيل، ملابس رياضية وإكسسوارات.",
+      summary: "المقاس يُحدَّد من جدول المقاسات في الموقع بالسنتيمتر، لا من الرقم فقط؛ لأن المقاسات تختلف بين المواقع.",
+      specs: "المصدر: SHEIN، Trendyol، Temu، Namshi.\nمدة الشحن: 10–20 يوماً حسب الموقع.",
+      materials: [mat("SHEIN Summer Dress", "فستان", "مقاسات XS–XL"), mat("Oversized Hoodie", "هودي", "قطن")],
       steps: [
-        step("شغّل القسم وتحقّق من المحاليل والمستهلكات."),
-        step("حمّل القطع؛ عند فتح قطعة جديد اعمل معايرة (Calibration).", true),
-        step("شغّل منتجات السيطرة ثم سجّل العينات واختر الفحوص."),
-        step("ضع العينات واضغط Start، وراجع النتائج بعد انتهاء زمن الفحص."),
+        step("اطلب من الزبون قياس الصدر والخصر والطول بالسنتيمتر."),
+        step("قارن القياس بجدول مقاسات الموقع واختر المقاس الأقرب."),
+        step("اكتب المقاس واللون في خيارات سطر الطلب.", true),
+        step("افحص القطعة عند وصولها المخزن قبل تجهيزها للتوصيل."),
       ],
-      tests: [test("الهرمون المحفّز للدرقية", "TSH", "مصل"), test("فيتامين د", "25-OH Vit D", "مصل"), test("هرمون الحمل", "β-HCG", "مصل"), test("الفيريتين", "FERRITIN", "مصل")],
-      maintenance: "يومياً: فحص المحاليل وتفريغ النفايات.\nأسبوعياً: تنظيف المقبس.",
-      tips: ["تُحفظ القطع في الثلاجة 2–8°م وتُترك 30 دقيقة لتصل حرارة الغرفة قبل الاستعمال."],
-      troubles: [],
+      tests: [test("القطن", "Cotton", "كل المواسم", "مريح وقابل للانكماش"), test("البوليستر", "Polyester", "صيفي / رياضي"), test("الفسكوز", "Viscose", "صيفي", "يُغسل بماء بارد")],
+      maintenance: "تُغسل حسب ملصق القطعة.\nالقطع الداكنة تُغسل وحدها في أول غسلة.",
+      tips: ["المقاسات الآسيوية أصغر عادةً بمقاس واحد.", "صوّر القطعة عند وصولها لتجنّب الخلاف عند الإرجاع."],
+      troubles: [{ id: uid(), problem: "المقاس غير مناسب", cause: "اختيار بالرقم بدل الجدول", fix: "اتفق مع الزبون على الاستبدال أو البيع من المخزن" }],
     },
   ];
 }

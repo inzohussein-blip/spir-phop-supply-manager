@@ -7,7 +7,7 @@ import type { ArtName } from "@/lib/about/content";
  */
 
 const C = {
-  station: "#1d4ed8", store: "#d97706", accounts: "#059669", stats: "#4f46e5", letters: "#e11d48", guide: "#0891b2", roster: "#0284c7",
+  station: "#1d4ed8", store: "#d97706", accounts: "#059669", stats: "#4f46e5", orders: "#e11d48", guide: "#0891b2", roster: "#0284c7",
   reps: "#c026d3", sync: "#7c3aed", ok: "#16a34a", warn: "#f59e0b", bad: "#dc2626", admin: "#5a2a82",
 };
 const SURF = "var(--color-surface)";
@@ -80,7 +80,7 @@ function FileIcon({ x, y, color, label }: { x: number; y: number; color: string;
 }
 
 function Hub() {
-  const nodes: [string, string][] = [["البيع", C.station], ["المشتريات", C.store], ["الحسابات", C.accounts], ["الإحصائيات", C.stats], ["الطلبات", C.letters], ["الدليل", C.guide], ["الكادر", C.roster], ["المندوب", C.reps]];
+  const nodes: [string, string][] = [["البيع", C.station], ["المشتريات", C.store], ["الحسابات", C.accounts], ["الإحصائيات", C.stats], ["الطلبات", C.orders], ["الدليل", C.guide], ["الكادر", C.roster], ["المندوب", C.reps]];
   const cx = 200, cy = 124, r = 92;
   const pos = nodes.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / nodes.length; return [cx + Math.cos(a) * r * 1.5, cy + Math.sin(a) * r] as const; });
   const links: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 7], [1, 5]];
@@ -225,21 +225,21 @@ function OrdersArt() {
   return (
     <svg viewBox="0 0 400 180">
       <rect x={220} y={14} width={150} height={156} rx={4} fill="#fff" stroke={LINE} strokeWidth={1.5} />
-      <rect x={230} y={24} width={130} height={18} rx={3} fill={C.letters} opacity={0.85} />
+      <rect x={230} y={24} width={130} height={18} rx={3} fill={C.orders} opacity={0.85} />
       <T x={295} y={34} size={9} fill="#fff">طلب أونلاين</T>
       {[0, 1, 2].map((i) => <rect key={i} x={250} y={52 + i * 10} width={100 - i * 18} height={5} rx={2} fill="#cbd5e1" />)}
       {[0, 1, 2, 3].map((i) => <rect key={i} x={230} y={88 + i * 12} width={130} height={10} rx={2} fill={i === 0 ? "#ffe4e6" : i % 2 ? "#f8fafc" : "#fff"} stroke="#e2e8f0" />)}
       <rect x={234} y={142} width={20} height={20} fill="#0f172a" opacity={0.85} />
-      <circle cx={340} cy={152} r={12} fill="none" stroke={C.letters} strokeWidth={1.5} opacity={0.7} />
+      <circle cx={340} cy={152} r={12} fill="none" stroke={C.orders} strokeWidth={1.5} opacity={0.7} />
       {/* the route */}
-      <circle cx={160} cy={60} r={9} fill={C.letters} />
+      <circle cx={160} cy={60} r={9} fill={C.orders} />
       <T x={160} y={84} size={10}>المخزن</T>
-      <path d="M152,66 C110,96 110,110 60,130" stroke={C.letters} strokeWidth={2.5} fill="none" strokeDasharray="6 5" />
-      <circle cx={56} cy={132} r={9} fill={C.letters} />
+      <path d="M152,66 C110,96 110,110 60,130" stroke={C.orders} strokeWidth={2.5} fill="none" strokeDasharray="6 5" />
+      <circle cx={56} cy={132} r={9} fill={C.orders} />
       <T x={56} y={156} size={10}>الزبون</T>
       <g transform="translate(96 92)">
-        <rect x={-18} y={-10} width={30} height={16} rx={3} fill={C.letters} />
-        <rect x={12} y={-5} width={10} height={11} rx={2} fill={C.letters} opacity={0.8} />
+        <rect x={-18} y={-10} width={30} height={16} rx={3} fill={C.orders} />
+        <rect x={12} y={-5} width={10} height={11} rx={2} fill={C.orders} opacity={0.8} />
         <circle cx={-10} cy={8} r={3.5} fill={INK} /><circle cx={14} cy={8} r={3.5} fill={INK} />
       </g>
     </svg>
@@ -279,7 +279,7 @@ function RepsArt() {
       <path d="M170,72 a18,18 0 0 1 30,-16 a22,22 0 0 1 38,10 a14,14 0 0 1 -2,28 h-62 a12,12 0 0 1 -4,-22 z" fill={SURF} stroke={C.reps} strokeWidth={2} />
       <T x={204} y={84} size={8.5} fill={C.reps}>قاعدة الشركة</T>
       <Arrow x1={164} y1={84} x2={116} y2={100} color={C.reps} dash />
-      <Laptop x={20} y={92} w={90} color={C.reps} label="محطة المندوب" />
+      <Laptop x={20} y={92} w={90} color={C.reps} label="المندوبون والتوصيل" />
       <T x={65} y={168} size={9} fill={MUTED} weight={500}>قبول ← عرض سعر</T>
     </svg>
   );
@@ -371,7 +371,7 @@ function ActivationArt() {
       <rect x={168} y={62} width={30} height={26} rx={5} fill={C.ok} />
       <path d="M174,62 v-8 a10,10 0 0 1 20,-2" fill="none" stroke={C.ok} strokeWidth={3.5} />
       <Arrow x1={160} y1={72} x2={122} y2={72} color={C.sync} />
-      {[C.station, C.store, C.accounts, C.letters, C.roster, C.sync].map((c, i) => <circle key={i} cx={40 + (i % 3) * 28} cy={58 + Math.floor(i / 3) * 28} r={10} fill={c} />)}
+      {[C.station, C.store, C.accounts, C.orders, C.roster, C.sync].map((c, i) => <circle key={i} cx={40 + (i % 3) * 28} cy={58 + Math.floor(i / 3) * 28} r={10} fill={c} />)}
       <T x={68} y={125} size={10} fill={MUTED} weight={500}>المحطات مفعّلة</T>
     </svg>
   );

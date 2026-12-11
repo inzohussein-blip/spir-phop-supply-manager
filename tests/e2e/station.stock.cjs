@@ -106,10 +106,6 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok((await p.getByTestId('dash-today').innerText()).includes('الفواتير') && await p.getByTestId('dash-attention').count() === 1, 'the board shows the day and «يحتاج انتباهك»');
   ok(await p.getByTestId('dash-kpis').count() === 1 && await p.getByTestId('dash-shortcuts').count() === 1 && await p.getByTestId('dash-trend').count() === 0 && await p.getByTestId('dash-low').count() === 0, 'the lighter board: the month, shortcuts — the rest only when chosen');
   ok((await p.getByTestId('dash-kpis').innerText()).includes('صافي مبيعات الشهر'), 'the month\'s net sales on the board');
-  await p.goto(B + '/station/today'); await p.waitForURL((u) => u.pathname === '/accounts', { timeout: 15000 }).catch(() => {});
-  ok(new URL(p.url()).pathname === '/accounts', 'the old «لوحة اليوم» link opens the general board');
-  await p.goto(B + '/stats'); await p.waitForURL(/\/accounts\/stats$/, { timeout: 15000 }).catch(() => {});
-  ok(new URL(p.url()).pathname === '/accounts/stats', 'the old statistics link opens them in «الحسابات والإحصائيات»');
   await p.goto(B + '/accounts/settings#board'); await p.waitForSelector('[data-testid="board-prefs"]');
   await p.check('[data-testid="board-prefs"] input[aria-label="مبيعات آخر 14 يوماً"]'); await p.waitForTimeout(300);
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-today"]');

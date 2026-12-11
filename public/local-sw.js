@@ -24,7 +24,7 @@
 const SET = new URL(self.location.href).searchParams.get("set") === "mandoob" ? "mandoob" : "all";
 const META_CACHE = SET === "mandoob" ? "local-meta-mandoob" : "local-meta";
 const PREFIX = SET === "mandoob" ? "local-mandoob-" : "local-app-";
-const ALL_BASES = ["/welcome", "/station", "/accounts", "/stats", "/orders", "/guide", "/store", "/roster", "/sync", "/reps", "/about"];
+const ALL_BASES = ["/welcome", "/station", "/accounts", "/orders", "/guide", "/store", "/roster", "/sync", "/reps", "/about"];
 const MANDOOB_BASES = ["/mandoob"];
 const BASES = SET === "mandoob" ? MANDOOB_BASES : ALL_BASES;
 const MANDOOB_ROUTES = ["/mandoob", "/mandoob/orders", "/mandoob/labs", "/mandoob/visits", "/mandoob/commission", "/mandoob/settings"];
@@ -35,7 +35,7 @@ const ALL_ROUTES = [
   "/station/invoice/_", "/station/page/_", "/station/quote/_", "/station/statement/_", "/station/receipt/_",
   "/orders", "/orders/new", "/orders/view", "/orders/buy", "/orders/delivery", "/orders/calculator", "/orders/platforms", "/orders/shop", "/orders/report", "/orders/settings",
   "/accounts", "/accounts/dashboard", "/accounts/analytics", "/accounts/tasks", "/accounts/reports", "/accounts/stock", "/accounts/report", "/accounts/analysis", "/accounts/stats", "/accounts/labs", "/accounts/forecast", "/accounts/settings",
-  "/guide", "/guide/service", "/guide/edit", "/guide/manual", "/guide/media", "/guide/settings", "/guide/device/_",
+  "/guide", "/guide/edit", "/guide/manual", "/guide/media", "/guide/settings", "/guide/device/_",
   "/store", "/store/inventory", "/store/stocktake", "/store/reorder", "/store/lots", "/store/report", "/store/settings", "/store/suppliers",
   "/roster", "/roster/attendance", "/roster/leaves", "/roster/payroll", "/roster/schedule", "/roster/settings", "/roster/staff",
   "/sync", "/sync/file", "/sync/auto", "/sync/log", "/sync/move", "/sync/phone", "/sync/backup", "/sync/settings",

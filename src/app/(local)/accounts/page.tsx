@@ -3,10 +3,9 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
-  LayoutDashboard, Wallet, Coins, AlertTriangle, Boxes, CalendarClock, FileSignature, ClipboardCheck, TrendingUp, ReceiptText, Wrench, CalendarSearch, Smartphone,
+  LayoutDashboard, Wallet, Coins, AlertTriangle, Boxes, CalendarClock, FileSignature, ClipboardCheck, TrendingUp, ReceiptText, CalendarSearch, Smartphone,
   RefreshCw, Settings, Package, Users, Store, FileBarChart, BarChart3, ShoppingCart, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
-import { serviceAlerts } from "@/lib/supply/service";
 import { forecast } from "@/lib/supply/forecast";
 import { getQuotes, quoteState } from "@/lib/supply/quotes";
 import { dashData, smartAlerts } from "@/lib/supply/analytics";
@@ -94,7 +93,7 @@ const SHORTCUTS = [
 ];
 
 /** «اللوحة العامة»: the day and the month at a glance, with what needs attention in every station on
- *  this device — sales, money in, debts, shortages, expiry, quotations, service, purchases, staff. */
+ *  this device — sales, money in, debts, shortages, expiry, quotations, purchases, staff. */
 export default function GeneralBoard() {
   const read = useCallback(() => {
     const p = getPrefs();
@@ -103,7 +102,6 @@ export default function GeneralBoard() {
       d: dashData(),
       month: monthCompare(),
       days: dailyNet(14),
-      service: p.service ? serviceAlerts(p.serviceWarnDays) : null,
       needs: p.forecast ? forecast(p.forecastDays, p.forecastMinOrders).soon : [],
       rep: p.repOrders ? getQuotes().filter((q) => q.origin === "rep" && quoteState(q) === "open").sort((a, b) => b.created_at - a.created_at) : [],
       purchases: purchasesGlance(),
@@ -123,10 +121,6 @@ export default function GeneralBoard() {
     ...d.lowStock.map((i) => ({ kind: "low", tone: i.quantity <= 0 ? ("danger" as const) : ("warn" as const), text: `${i.quantity <= 0 ? "نفد" : "نقص"}: ${i.name}`, meta: `${i.quantity} / ${i.min_qty ?? 3}`, href: "/store/inventory" })),
     ...d.expiry.map((e) => ({ kind: "expiry", tone: e.days < 0 ? ("danger" as const) : ("warn" as const), text: `${e.days < 0 ? "منتهية" : "قرب الانتهاء"}: ${e.item}${e.lot ? ` · ${e.lot}` : ""}`, meta: `${e.qty} · ${e.days < 0 ? "انتهت" : `${e.days} يوم`}`, href: e.lot ? `/store/lots?q=${encodeURIComponent(e.lot)}` : "/store/inventory" })),
     ...(prefs.stocktake && d.stocktake.due ? [{ kind: "stocktake", tone: "warn" as const, text: "حان موعد الجرد", meta: d.stocktake.last ? `آخر جرد ${d.stocktake.last}` : "لم يُجرَ بعد", href: "/store/stocktake" }] : []),
-    ...(extra.service ? [
-      ...extra.service.open.map((x) => ({ kind: "ticket", tone: "danger" as const, text: `بلاغ عطل ${x.ticket_ref} — ${x.lab_name}`, meta: x.urgent ? "عاجل" : undefined, href: "/guide/service" })),
-      ...extra.service.late.map(({ unit, next }) => ({ kind: "service", tone: "warn" as const, text: `صيانة متأخرة: ${unit.lab_name} · ${unit.model}`, meta: next, href: "/guide/service" })),
-    ] : []),
     ...(prefs.quotes ? d.quotes.map((q) => ({ kind: "quote", tone: "info" as const, text: `عرض سعر مفتوح — ${q.lab_name}`, meta: `حتى ${q.valid_until}`, href: `/station?quote=${q.id}` })) : []),
     // «تنبيهات ذكية»: read from the sales themselves.
     ...extra.smart.stopped.map((x) => ({ kind: "stopped", tone: "warn" as const, text: `توقف عن الشراء: ${x.lab_name}`, meta: `آخر شراء قبل ${x.days} يوماً · عادةً كل ${x.every}`, href: `/station/statement/${x.lab_id}` })),
@@ -261,19 +255,6 @@ export default function GeneralBoard() {
             <p className={`text-sm ${d.stocktake.due ? "font-semibold text-amber-700" : "text-muted"}`}>
               {d.stocktake.last ? `آخر جرد ${d.stocktake.last} (قبل ${d.stocktake.days} يوم)` : "لم يُجرَ جرد بعد"}{d.stocktake.due ? " — حان موعد الجرد" : ""}
             </p>
-          </Box>
-        )}
-        {on("service") && prefs.service && extra.service && (
-          <Box icon={Wrench} title="الصيانة والأعطال" href="/guide/service" testId="dash-service">
-            <div className="mb-2 grid grid-cols-3 gap-2">
-              <Num label="صيانة مستحقة" value={String(extra.service.due.length)} tone={extra.service.due.length ? "text-amber-700" : ""} />
-              <Num label="متأخرة" value={String(extra.service.late.length)} tone={extra.service.late.length ? "text-red-600" : ""} />
-              <Num label="بلاغات مفتوحة" value={String(extra.service.open.length)} tone={extra.service.open.length ? "text-red-600" : ""} />
-            </div>
-            <ul className="flex flex-col gap-1 text-sm">
-              {extra.service.open.slice(0, 4).map((t) => <li key={t.id} className="flex gap-2 rounded-lg bg-red-50/60 px-2 py-1"><span className="font-mono text-xs" dir="ltr">{t.ticket_ref}</span><span className="flex-1 truncate">{t.lab_name}: {t.problem}</span>{t.urgent && <span className="text-[10px] text-red-700">عاجل</span>}</li>)}
-              {extra.service.due.slice(0, 4).map(({ unit, next }) => <li key={unit.id} className="flex gap-2 rounded-lg bg-canvas px-2 py-1"><span className="flex-1 truncate">{unit.lab_name} · {unit.model}</span><span className="text-xs tabular-nums">{next}</span></li>)}
-            </ul>
           </Box>
         )}
         {on("forecast") && prefs.forecast && (

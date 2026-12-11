@@ -211,13 +211,6 @@ export interface StationPrefs {
   analysisParts: Record<AnalysisPart, boolean>;
   /** Pictures (logo, signature, stamp, device guide) travel between the company's devices. */
   mediaSync: boolean;
-  /** The labs' devices: installation, warranty, maintenance schedule and fault reports. */
-  service: boolean;
-  /** Remind of maintenance due within this many days. */
-  serviceWarnDays: number;
-  /** Defaults for a newly registered device (months). */
-  warrantyMonths: number;
-  serviceMonths: number;
   /** When each lab will need its reagents again, from how often it buys them. */
   forecast: boolean;
   /** Show labs expected to need an item within this many days. */
@@ -234,12 +227,12 @@ export interface StationPrefs {
   lockMinutes: number;
 }
 
-export type DashPart = "attention" | "kpis" | "trend" | "today" | "collections" | "debts" | "lowStock" | "expiry" | "quotes" | "stocktake" | "service" | "forecast" | "repOrders" | "purchases" | "roster" | "topItems" | "recent" | "shortcuts";
+export type DashPart = "attention" | "kpis" | "trend" | "today" | "collections" | "debts" | "lowStock" | "expiry" | "quotes" | "stocktake" | "forecast" | "repOrders" | "purchases" | "roster" | "topItems" | "recent" | "shortcuts";
 export const DASH_PARTS: [DashPart, string][] = [
-  ["attention", "يحتاج انتباهك (النواقص، المنتهي، المتأخرات، العروض، الجرد، الأعطال، طلبات المندوبين)"],
+  ["attention", "يحتاج انتباهك (النواقص، المنتهي، المتأخرات، العروض، الجرد، طلبات المندوبين)"],
   ["kpis", "أرقام الشهر مقارنة بالشهر السابق"], ["trend", "مبيعات آخر 14 يوماً"], ["today", "مبيعات اليوم"], ["collections", "مقبوضات اليوم"], ["debts", "الديون والمتأخرات"], ["lowStock", "النواقص"],
   ["expiry", "قرب انتهاء الصلاحية"], ["quotes", "عروض الأسعار المفتوحة"], ["stocktake", "موعد الجرد"],
-  ["service", "الصيانة والأعطال"], ["forecast", "زبائن ستحتاج منتجات"], ["repOrders", "طلبات المندوبين"],
+  ["forecast", "زبائن ستحتاج منتجات"], ["repOrders", "طلبات المندوبين"],
   ["purchases", "المشتريات والمورّدون"], ["roster", "الكادر اليوم"], ["topItems", "الأكثر مبيعاً هذا الشهر"], ["recent", "آخر الفواتير"], ["shortcuts", "اختصارات المحطات"],
 ];
 /** What the board shows at first: the month, today, money in, debts, what needs attention, shortcuts. */
@@ -352,10 +345,6 @@ export const DEFAULT_PREFS: StationPrefs = {
   analysis: true,
   analysisParts: Object.fromEntries(ANALYSIS_PARTS.map(([k]) => [k, true])) as Record<AnalysisPart, boolean>,
   mediaSync: true,
-  service: true,
-  serviceWarnDays: 14,
-  warrantyMonths: 12,
-  serviceMonths: 6,
   forecast: true,
   forecastDays: 7,
   forecastMinOrders: 2,
@@ -498,10 +487,6 @@ export function getPrefs(): StationPrefs {
     analysis: b("analysis"),
     analysisParts: Object.fromEntries(ANALYSIS_PARTS.map(([k]) => [k, s.analysisParts?.[k] !== false])) as Record<AnalysisPart, boolean>,
     mediaSync: b("mediaSync"),
-    service: b("service"),
-    serviceWarnDays: clampN(s.serviceWarnDays, 1, 90, DEFAULT_PREFS.serviceWarnDays),
-    warrantyMonths: clampN(s.warrantyMonths, 0, 120, DEFAULT_PREFS.warrantyMonths),
-    serviceMonths: clampN(s.serviceMonths, 0, 60, DEFAULT_PREFS.serviceMonths),
     forecast: b("forecast"),
     forecastDays: clampN(s.forecastDays, 1, 60, DEFAULT_PREFS.forecastDays),
     forecastMinOrders: clampN(s.forecastMinOrders, 2, 12, DEFAULT_PREFS.forecastMinOrders),

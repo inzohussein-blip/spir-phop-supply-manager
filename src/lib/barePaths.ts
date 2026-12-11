@@ -4,7 +4,7 @@
  * (which draws the frame on a full load) and the browser (which reloads when a move crosses
  * between a framed and a bare page — the root layout is not redrawn on in-app moves).
  */
-const PREFIXES = ["/login", "/station", "/accounts", "/stats", "/orders", "/shop", "/guide", "/store", "/roster", "/sync", "/reps", "/mandoob", "/about", "/license", "/verify"];
+const PREFIXES = ["/login", "/station", "/accounts", "/orders", "/shop", "/guide", "/store", "/roster", "/sync", "/reps", "/mandoob", "/about", "/license", "/verify"];
 const EXACT = ["/welcome", "/connect-db"];
 
 export function isBarePath(pathname: string): boolean {

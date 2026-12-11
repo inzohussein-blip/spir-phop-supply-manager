@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Wallet, FileSignature, Undo2, Tags, BadgePercent, Percent, Truck, Layers, ClipboardCheck, ShoppingBasket, LayoutDashboard, LineChart, Trash2, Image as ImageIcon, Wrench, CalendarSearch, Smartphone, KeyRound } from "lucide-react";
+import { Wallet, FileSignature, Undo2, Tags, BadgePercent, Percent, Truck, Layers, ClipboardCheck, ShoppingBasket, LayoutDashboard, LineChart, Trash2, Image as ImageIcon, CalendarSearch, Smartphone, KeyRound } from "lucide-react";
 import { StaffSettings } from "./StaffSettings";
 import type { StationPrefs } from "@/lib/supply/prefs";
 
@@ -75,18 +75,13 @@ export function FeaturesSettings({ p, set }: { p: StationPrefs; set: (patch: Par
       <Feature icon={Trash2} title="التفريغ التلقائي لسلة المحذوفات" hint="الفواتير المحذوفة تُحذف نهائياً بعد المدة المحدّدة. أطفئه لتبقى حتى تُحذف يدوياً." on={p.trashDays > 0} onChange={(v) => set({ trashDays: v ? 30 : 0 })} testId="feat-trash">
         <N label="بعد" value={p.trashDays || 30} min={1} onChange={(v) => set({ trashDays: Math.max(1, v) })} />
       </Feature>
-      <Feature icon={Wrench} title="أقسام الزبائن والصيانة" hint="الأقسام المباعة لكل زبون برقمها التسلسلي وضمانها، ومواعيد الصيانة مع التذكير، وبلاغات الأعطال." on={p.service} onChange={(v) => set({ service: v })} testId="feat-service">
-        <N label="التذكير قبل الصيانة بـ" value={p.serviceWarnDays} min={1} max={90} onChange={(v) => set({ serviceWarnDays: v })} />
-        <N label="الضمان الافتراضي" value={p.warrantyMonths} max={120} suffix="شهر" onChange={(v) => set({ warrantyMonths: v })} />
-        <N label="صيانة كل" value={p.serviceMonths} max={60} suffix="شهر" onChange={(v) => set({ serviceMonths: v })} />
-      </Feature>
       <Feature icon={CalendarSearch} title="توقّع حاجة الزبائن" hint="من تكرار طلبات كل زبون: من سيحتاج منتجاته قريباً، مع تذكير واتساب وعرض سعر بالكميات المعتادة." on={p.forecast} onChange={(v) => set({ forecast: v })} testId="feat-forecast">
         <N label="من يحتاج خلال" value={p.forecastDays} min={1} max={60} onChange={(v) => set({ forecastDays: v })} />
         <N label="بعد طلبات عددها" value={p.forecastMinOrders} min={2} max={12} suffix="" onChange={(v) => set({ forecastMinOrders: v })} />
       </Feature>
       <a href="/reps/settings#order" className="flex items-center gap-2 rounded-xl border border-dashed border-line p-3 text-xs text-muted hover:border-brand/40" data-testid="feat-reporders-moved">
         <Smartphone className="size-4 text-brand" />
-        <span className="flex-1"><b className="text-ink">طلب مندوب</b> انتقل إلى «محطة المندوب» — يُشغَّل من إعداداتها، وتصل طلباته إلى «عروض الأسعار» هنا.</span>
+        <span className="flex-1"><b className="text-ink">طلب مندوب</b> انتقل إلى «محطة المندوبين والتوصيل» — يُشغَّل من إعداداتها، وتصل طلباته إلى «عروض الأسعار» هنا.</span>
       </a>
       <Feature icon={KeyRound} title="دخول الموظفين والصلاحيات" hint="رمز دخول لكل موظف، وصلاحيات (حذف الفواتير، الأسعار، الإعدادات…)، وسجل بما فعله كل موظف. يعمل بعد إضافة المدير." on={p.staffLock} onChange={(v) => set({ staffLock: v })} testId="feat-staff">
         <N label="القفل بعد خمول" value={p.lockMinutes} max={240} suffix="دقيقة (0 أبداً)" onChange={(v) => set({ lockMinutes: v })} />

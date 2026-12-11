@@ -10,7 +10,7 @@ import { ThemeCard } from "@/components/local/LocalTheme";
 import { THEME_KEYS } from "@/lib/local/theme";
 import { getPrefs, savePrefs } from "@/lib/supply/prefs";
 
-/** «إعدادات محطة المندوب»: the commission base and how long an accepted order's quotation stays open. */
+/** «إعدادات محطة المندوبين والتوصيل»: the commission base and how long an accepted order's quotation stays open. */
 export default function RepsSettingsPage() {
   const [v, setV] = useState<RepsSettings>(getRepsSettings);
   const [msg, setMsg] = useState("");
@@ -18,7 +18,7 @@ export default function RepsSettingsPage() {
   const [orders, setOrders] = useState(() => getPrefs().repOrders);
   return (
     <SettingsLayout reset="reps"
-      title="إعدادات محطة المندوب"
+      title="إعدادات محطة المندوبين والتوصيل"
       icon={<Settings className="size-6" />}
       sections={[
         {

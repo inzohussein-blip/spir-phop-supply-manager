@@ -112,7 +112,7 @@ export function BackupWindow() {
               </label>
             )}
             {a.mode !== "db" && (
-              <label className="flex items-center gap-1.5 sm:col-span-2"><input type="checkbox" checked={a.images} onChange={(e) => set({ images: e.target.checked })} aria-label="مع صور الدليل" data-testid="auto-images" /> مع صور دليل الأجهزة (ملف أكبر)</label>
+              <label className="flex items-center gap-1.5 sm:col-span-2"><input type="checkbox" checked={a.images} onChange={(e) => set({ images: e.target.checked })} aria-label="مع صور الدليل" data-testid="auto-images" /> مع صور دليل المنتجات (ملف أكبر)</label>
             )}
             {a.mode === "folder" && (
               <button onClick={async () => { if (await chooseFolder()) { setA(getAuto()); setPerm(false); } }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 hover:bg-canvas sm:col-span-2"><FolderOpen className="size-3.5" /> {a.folderName ? `المجلد: ${a.folderName}` : "اختيار المجلد"}</button>

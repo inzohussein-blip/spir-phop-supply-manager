@@ -239,7 +239,7 @@ export function analysis(from: string, to: string, today = todayYmd()) {
     const r = reps.get(k);
     if (r) { r.net -= x.total; r.cost -= x.cost_total; r.profit = r.net - r.cost; }
   }
-  // A rep of «محطة المندوب»: their commission as that station counts it (its rate, base, returns
+  // A rep of «محطة المندوبين والتوصيل»: their commission as that station counts it (its rate, base, returns
   // and — over one calendar month — the target); a name typed only on invoices: the station's rate.
   const repList = getReps();
   const oneMonth = !!from && !!to && from.slice(0, 7) === to.slice(0, 7) && from.endsWith("-01") && plusDays(to, 1).endsWith("-01");

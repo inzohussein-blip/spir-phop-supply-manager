@@ -9,7 +9,6 @@ import { Modal, field } from "@/components/ui/Modal";
 import { addPayment, deletePayment, setLabAccount } from "@/app/actions/payments";
 import { trashSales, restoreSale, purgeTrash } from "@/app/actions/sales";
 import { updatePanelPrefs } from "@/app/actions/settings";
-import { GOVERNORATES } from "@/lib/governorates";
 import { DEFAULT_COLS, type ColPick } from "@/lib/invoice-cols";
 import { ColumnsEditor } from "@/components/docs/ColumnsEditor";
 
@@ -127,12 +126,12 @@ export function EmptyTrashButton() {
 /** Settings: credit and trash days, stock and reports options, reps and commission, device defaults. */
 export function PanelPrefsForm(props: {
   creditDays: number; trashDays: number; expiryWarnDays: number; stocktakeEveryDays: number; reorderCoverDays: number;
-  reps: string[]; repRates: Record<string, number>; commissionBase: "net" | "profit"; serviceWarnDays: number; warrantyMonths: number; serviceMonths: number;
-  letterValidDays: number; letterFromGov: string; letterQr: boolean; invoiceLots?: boolean; invoicePrevDebt?: boolean; invoiceFreeTotals?: boolean; invoicePhone?: "off" | "on" | "auto";
+  reps: string[]; repRates: Record<string, number>; commissionBase: "net" | "profit";
+  invoiceLots?: boolean; invoicePrevDebt?: boolean; invoiceFreeTotals?: boolean; invoicePhone?: "off" | "on" | "auto";
   invoiceCols?: ColPick[]; freeShow?: "line" | "column" | "plus"; discShow?: "auto" | "amount" | "pct" | "both" | "net"; printWords?: boolean; pageNumbers?: boolean; invoicePaper?: "A4" | "A5" | "80mm";
   suggestMargin?: boolean; defaultMargin?: number; belowCostPolicy?: "warn" | "block"; warnExpiredSale?: boolean;
 }) {
-  const nums = ["creditDays", "trashDays", "expiryWarnDays", "stocktakeEveryDays", "reorderCoverDays", "serviceWarnDays", "warrantyMonths", "serviceMonths", "letterValidDays"] as const;
+  const nums = ["creditDays", "trashDays", "expiryWarnDays", "stocktakeEveryDays", "reorderCoverDays"] as const;
   const [v, setV] = useState<Record<string, string>>(Object.fromEntries(nums.map((k) => [k, String(props[k])])));
   const [reps, setReps] = useState<string[]>(props.reps);
   const [rates, setRates] = useState<Record<string, string>>(Object.fromEntries(props.reps.map((r) => [r, String(props.repRates[r] ?? 0)])));
@@ -141,12 +140,8 @@ export function PanelPrefsForm(props: {
   const [pending, start] = useTransition();
   const labels: Record<(typeof nums)[number], string> = {
     creditDays: "مدة سداد الفاتورة الآجلة (يوم)", trashDays: "حذف ما في السلة بعد (يوم، 0 أبداً)", expiryWarnDays: "التنبيه قبل انتهاء الصلاحية (يوم)",
-    stocktakeEveryDays: "تذكير الجرد كل (يوم، 0 بلا تذكير)", reorderCoverDays: "اقتراح الشراء يغطي (يوم)", serviceWarnDays: "التذكير قبل الصيانة (يوم)",
-    warrantyMonths: "الضمان الافتراضي للقسم (شهر)", serviceMonths: "الصيانة الافتراضية كل (شهر)",
-    letterValidDays: "مدة كتاب التخويل الجديد (يوم، 0 بلا نهاية)",
+    stocktakeEveryDays: "تذكير الجرد كل (يوم، 0 بلا تذكير)", reorderCoverDays: "اقتراح الشراء يغطي (يوم)",
   };
-  const [fromGov, setFromGov] = useState(props.letterFromGov);
-  const [letterQr, setLetterQr] = useState(props.letterQr);
   const [invLots, setInvLots] = useState(!!props.invoiceLots);
   const [invPrev, setInvPrev] = useState(props.invoicePrevDebt !== false);
   const [invFree, setInvFree] = useState(!!props.invoiceFreeTotals);
@@ -161,7 +156,7 @@ export function PanelPrefsForm(props: {
   const [margin, setMargin] = useState(String(props.defaultMargin ?? 25));
   const [below, setBelow] = useState<"warn" | "block">(props.belowCostPolicy === "block" ? "block" : "warn");
   const [expWarn, setExpWarn] = useState(props.warnExpiredSale !== false);
-  const aria: Record<string, string> = { creditDays: "مدة السداد", trashDays: "مدة السلة", letterValidDays: "مدة كتاب التخويل" };
+  const aria: Record<string, string> = { creditDays: "مدة السداد", trashDays: "مدة السلة" };
   return (
     <div className="grid gap-4" data-testid="panel-prefs">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,16 +186,6 @@ export function PanelPrefsForm(props: {
             </li>
           ))}
         </ul>
-      </div>
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-3 text-sm" data-testid="panel-letter-prefs">
-        <span className="font-semibold">كتاب التخويل</span>
-        <label>يبدأ من محافظة
-          <select value={fromGov} onChange={(e) => setFromGov(e.target.value)} aria-label="محافظة البداية" className="ms-1 rounded-lg border border-line px-2 py-1">
-            <option value="">—</option>{GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
-        </label>
-        <label className="flex items-center gap-1.5"><input type="checkbox" checked={letterQr} onChange={(e) => setLetterQr(e.target.checked)} aria-label="رمز التحقق في كتاب التخويل" /> رمز QR للتحقق</label>
-        <span className="text-xs text-muted">نص الكتاب وعنوانه وخاتمته من «تخصيص التقارير ← كتاب التخويل» أدناه.</span>
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-3 text-sm" data-testid="panel-entry-prefs">
         <span className="font-semibold">الاستلام والأسعار</span>
@@ -244,7 +229,7 @@ export function PanelPrefsForm(props: {
       <div>
         <button type="button" disabled={pending} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
           onClick={() => start(async () => {
-            const r = await updatePanelPrefs({ ...Object.fromEntries(nums.map((k) => [k, Number(v[k])])), reps, repRates: Object.fromEntries(reps.map((x) => [x, Number(rates[x]) || 0])), commissionBase: base, letterFromGov: fromGov, letterQr, invoiceLots: invLots, invoicePrevDebt: invPrev, invoiceFreeTotals: invFree, invoicePhone: invPhone, invoiceCols: cols, freeShow, discShow, printWords: words, pageNumbers: pageNums, invoicePaper: paper, suggestMargin: sugg, defaultMargin: Number(margin) || 0, belowCostPolicy: below, warnExpiredSale: expWarn });
+            const r = await updatePanelPrefs({ ...Object.fromEntries(nums.map((k) => [k, Number(v[k])])), reps, repRates: Object.fromEntries(reps.map((x) => [x, Number(rates[x]) || 0])), commissionBase: base, invoiceLots: invLots, invoicePrevDebt: invPrev, invoiceFreeTotals: invFree, invoicePhone: invPhone, invoiceCols: cols, freeShow, discShow, printWords: words, pageNumbers: pageNums, invoicePaper: paper, suggestMargin: sugg, defaultMargin: Number(margin) || 0, belowCostPolicy: below, warnExpiredSale: expWarn });
             if (r.ok) toast.success("حُفظ"); else toast.error(r.error ?? "");
           })}>
           حفظ

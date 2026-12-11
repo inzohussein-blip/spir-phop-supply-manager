@@ -1,4 +1,4 @@
-// «محطة المندوب» on its own (no company codes): reps with their details, rate and labs; the names
+// «محطة المندوبين والتوصيل» on its own (no company codes): reps with their details, rate and labs; the names
 // and rates reach the sales station's point of sale; each rep's month of commission from the
 // invoices that name them. Online parts say they need the company's code.
 const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cjs');
@@ -9,7 +9,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`)); p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
   await p.goto(B + '/welcome'); await p.waitForTimeout(800);
-  ok(await p.locator('[data-testid="reps-card"]').count() === 1, 'welcome: «محطة المندوب» among the stations');
+  ok(await p.locator('[data-testid="reps-card"]').count() === 1, 'welcome: «محطة المندوبين والتوصيل» among the stations');
   const LAB = 'زبون المندوب';
   await sellTo(p, LAB);
 

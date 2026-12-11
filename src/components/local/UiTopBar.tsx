@@ -17,7 +17,7 @@ const STATIONS: ShellLink[] = [
   { href: "/guide", label: "دليل المنتجات", icon: Cpu },
   { href: "/store", label: "المشتريات والمخزن", icon: ShoppingCart },
   { href: "/roster", label: "الكادر والدوام", icon: Users },
-  { href: "/reps", label: "محطة المندوب", icon: Smartphone },
+  { href: "/reps", label: "محطة المندوبين والتوصيل", icon: Smartphone },
   { href: "/sync", label: "محطة المزامنة", icon: RefreshCw },
   { href: "/about", label: "عن التطبيق", icon: Info },
   { href: "/welcome", label: "الصفحة الرئيسية", icon: Home },

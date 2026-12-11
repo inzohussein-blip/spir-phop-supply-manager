@@ -19,7 +19,6 @@ import {
   PackagePlus,
   ClipboardCheck,
   ShoppingBasket,
-  Wrench,
   TrendingUp,
   Smartphone,
   Banknote,
@@ -76,7 +75,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/trash", label: "سلة المحذوفات", icon: Trash2, roles: ["admin"] },
       { href: "/labs", label: "الزبائن", icon: Building2 },
       { href: "/debts", label: "الديون والتحصيل", icon: Wallet },
-      { href: "/deliveries", label: "مكتب التوصيل", icon: PackageOpen, roles: SALES },
       { href: "/pricing", label: "الأسعار الخاصة والعروض", icon: BadgePercent, roles: SALES },
     ],
   },
@@ -113,13 +111,13 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "دليل المنتجات",
     items: [
       { href: "/devices", label: "الأقسام", icon: Cpu, roles: SALES },
-      { href: "/service", label: "الصيانة والأعطال", icon: Wrench, roles: SALES },
     ],
   },
   {
-    label: "المندوب",
+    label: "المندوبون والتوصيل",
     items: [
       { href: "/rep", label: "طلب مندوب", icon: Smartphone, roles: [...SALES, "rep"] },
+      { href: "/deliveries", label: "مكتب التوصيل", icon: PackageOpen, roles: SALES },
     ],
   },
   {

@@ -11,7 +11,7 @@ export function linkedStations(self: "station" | "store" | "guide" | "accounts")
     { id: "station", href: "/station", label: "محطة البيع", hint: "البيع والزبائن والديون", icon: Store },
     { id: "station", href: "/station/receive", label: "استلام بضاعة", hint: "من المورّد إلى المخزن المشترك", icon: PackagePlus },
     { id: "store", href: "/store/inventory", label: "المشتريات والمخزن", hint: "الكميات والدفعات والموردون", icon: Boxes },
-    { id: "guide", href: "/guide", label: "دليل المنتجات", hint: "دليل الأجهزة ومنتجاتها وصيانتها", icon: Cpu },
+    { id: "guide", href: "/guide", label: "دليل المنتجات", hint: "بطاقات الأقسام ومنتجاتها وطريقة استعمالها", icon: Cpu },
     { id: "accounts", href: "/accounts", label: "الحسابات والإحصائيات", hint: "الأرباح والتقارير والتوقع", icon: BarChart3 },
   ];
   return { title: "المحطات المرتبطة", items: all.filter((s) => s.id !== self && !(self === "store" && s.href === "/station/receive")).map(({ id: _id, ...x }) => { void _id; return x; }) };

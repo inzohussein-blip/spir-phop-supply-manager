@@ -116,7 +116,7 @@ export interface PinPolicy { id: string; at: number; hidden: boolean; stations: 
 export const PIN_MAX_ENTRIES = 10;
 /** Same hash as the stations (lib/local/pin): sha256 of a fixed prefix and the digits. */
 export const pinHash = (pin: string) => createHash("sha256").update(`spir-station-pin:${pin.trim()}`).digest("hex");
-const PIN_NAMES: Record<string, string> = { reps: "محطة المندوب", sync: "محطة المزامنة", about: "عن التطبيق" };
+const PIN_NAMES: Record<string, string> = { reps: "محطة المندوبين والتوصيل", sync: "محطة المزامنة", about: "عن التطبيق" };
 const pinStationName = (st: string) => PIN_NAMES[st] ?? moduleLabel(st);
 export interface ExtraDevice { device_id: string; label: string; activated_at: number; last_seen_at: number | null; app_version: string }
 export interface AdminDbInfo { host: string; by: "owner" | "lab"; at: number; provider?: ProviderId }
@@ -1082,7 +1082,7 @@ export async function importCodes(data: unknown, pass = ""): Promise<{ licenses:
 /** The hash a rep's short code is kept under (the code itself is never stored). */
 export const repCodeHash = (code: string) => createHash("sha256").update("spir-rep-code:" + normalizeCode(code)).digest("hex");
 export const isShortRepCode = (code: string) => /^[2-9A-HJ-NP-Z]{12}$/.test(normalizeCode(code));
-/** The company's reps' codes, as published from its «محطة المندوب» (replacing the earlier list). */
+/** The company's reps' codes, as published from its «محطة المندوبين والتوصيل» (replacing the earlier list). */
 export async function setRepCodes(lid: string, codes: { hash: string; repId: string }[]): Promise<void> {
   await ensureTables();
   await query(`delete from license_rep_codes where license_id = $1`, [lid]);

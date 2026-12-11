@@ -1,5 +1,5 @@
 -- 0002_supply.sql — the supply business: labs (customers), devices, items with prices and
--- stock, stock movements, direct sales with their lines, and authorization letters.
+-- stock, stock movements, direct sales with their lines.
 
 -- ── Labs directory (the customers) ──────────────────────────────────────────
 create table if not exists labs (
@@ -95,18 +95,3 @@ create table if not exists sale_items (
 );
 create index if not exists idx_sale_items_sale on sale_items (sale_id);
 
--- ── Authorization letters (كتاب تخويل) ──────────────────────────────────────
-create sequence if not exists letter_no_seq start 1;
-create table if not exists authorization_letters (
-  id               uuid primary key default gen_random_uuid(),
-  letter_no        text not null,
-  letter_date      date not null default current_date,
-  recipient        text not null,           -- الجهة: المتجر / الشركة
-  authorized_name  text not null,           -- اسم الشخص المخوّل
-  authorized_id    text,                    -- رقم الهوية
-  authorized_title text,                    -- الصفة / الوظيفة
-  materials        text,                    -- المنتجات المراد استلامها
-  notes            text,
-  created_by       uuid references app_users (id) on delete set null,
-  created_at       timestamptz not null default now()
-);

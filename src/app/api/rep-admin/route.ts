@@ -6,7 +6,7 @@ import { hubKeyMatches, hubOn } from "@/lib/sync/hub";
 import { HUB_LID } from "@/lib/reps/hub";
 
 /**
- * «محطة المندوب» online: the company's station publishes its reps and price list, and receives the
+ * «محطة المندوبين والتوصيل» online: the company's station publishes its reps and price list, and receives the
  * orders its reps send. Only a device presenting the company's signed license; everything in the
  * company's own database.
  */
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       await q.query(`update rep_orders set status = $2, ref = coalesce($3, ref), reason = coalesce($4, reason), updated_at = now() where id = $1`, [id, status, String(b.ref ?? "").slice(0, 60) || null, String(b.reason ?? "").trim().slice(0, 300) || null]);
       return json({ ok: true });
     }
-    // What the reps sent besides orders: visits, payments taken, fault tickets.
+    // What the reps sent besides orders: visits and payments taken.
     if (b.op === "events") {
       const r = await q.query(`select id, rep_id, rep_name, kind, lab_id, lab_name, data, status, reason, ref, created_at, updated_at
         from rep_events order by created_at desc limit 500`);

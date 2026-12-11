@@ -48,7 +48,7 @@ const TABS: [Tab, string][] = [
   ["look", "الألوان والمشاركة"],
 ];
 
-export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void; letter?: boolean }) {
+export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void }) {
   const router = useRouter();
   const refresh = onChanged ?? (() => router.refresh());
   const [s, setS] = useState<AppSettings>(initial);

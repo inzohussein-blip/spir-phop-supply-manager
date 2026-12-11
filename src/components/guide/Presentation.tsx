@@ -51,12 +51,12 @@ export function Presentation({ device, all, materials, onClose }: {
     // 2. Use & principle & specs
     if (test.purpose?.trim() || test.summary?.trim() || test.specs?.trim()) {
       s.push({
-        title: "الاستخدام ومبدأ العمل",
+        title: "الاستخدام والنبذة",
         fit: true,
         body: (
           <div className="grid gap-[1em] md:grid-cols-2">
             {test.purpose?.trim() && <Box label="ما هو القسم واستخداماته"><RichText text={test.purpose} /></Box>}
-            {test.summary?.trim() && <Box label="مبدأ العمل"><RichText text={test.summary} /></Box>}
+            {test.summary?.trim() && <Box label="نبذة ونصائح الاختيار"><RichText text={test.summary} /></Box>}
             {test.specs?.trim() && <Box label="المواصفات"><div className="whitespace-pre-line"><RichText text={test.specs} /></div></Box>}
           </div>
         ),
@@ -124,11 +124,11 @@ export function Presentation({ device, all, materials, onClose }: {
     // 5. Supported tests
     for (const g of chunk(test.tests.filter((x) => x.name.trim()), 7)) {
       s.push({
-        title: "الفحوص التي يدعمها القسم",
+        title: "المكونات ونوع البشرة",
         fit: true,
         body: (
           <table className="w-full border-collapse">
-            <thead><tr className="bg-slate-100 text-right"><th className="p-[0.5em]">الفحص</th><th className="p-[0.5em]">الرمز</th><th className="p-[0.5em]">العينة</th></tr></thead>
+            <thead><tr className="bg-slate-100 text-right"><th className="p-[0.5em]">المكوّن</th><th className="p-[0.5em]">الاسم العلمي</th><th className="p-[0.5em]">يناسب</th></tr></thead>
             <tbody>
               {g.map((x) => (
                 <tr key={x.id} className="border-b border-slate-200 align-top">
@@ -145,7 +145,7 @@ export function Presentation({ device, all, materials, onClose }: {
 
     // 6. Maintenance
     if (test.maintenance?.trim()) {
-      s.push({ title: "الصيانة", fit: true, body: <Box label="الصيانة الدورية"><div className="whitespace-pre-line"><RichText text={test.maintenance} /></div></Box> });
+      s.push({ title: "الحفظ والتحذيرات", fit: true, body: <Box label="الحفظ والصلاحية"><div className="whitespace-pre-line"><RichText text={test.maintenance} /></div></Box> });
     }
 
     // 7. Golden notes

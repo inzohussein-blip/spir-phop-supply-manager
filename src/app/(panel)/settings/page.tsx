@@ -43,7 +43,7 @@ export default async function SettingsPage() {
         subtitle="شعار الشركة، الترويسة الفوقية والتحتية، العناوين والشروط، وما يظهر في الفاتورة — تتحكم بشكل الـ PDF النهائي دون لمس الكود"
       />
       <Card className="mb-4">
-        <div className="mb-2 font-semibold">البيع الآجل والسلة والمخزن والمندوبون والصيانة</div>
+        <div className="mb-2 font-semibold">البيع الآجل والسلة والمخزن والمندوبون</div>
         <PanelPrefsForm {...(await getPanelPrefs())} />
       </Card>
       <ReportCustomizer initial={s} api={{ save: updateSettings, image: updateImage }} />

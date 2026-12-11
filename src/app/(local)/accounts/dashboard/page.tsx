@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Bell, Plus, Store, Wallet, Package, Inbox, CalendarClock } from "lucide-react";
+import { ArrowUpRight, Bell, Plus, Store, Wallet, Package, Inbox } from "lucide-react";
 import { controlData } from "@/lib/supply/control";
 import { useLocal } from "@/lib/supply/useLocal";
 import { PillBars, Gauge, Sparkline, Avatar } from "@/components/charts/NewCharts";
@@ -69,7 +69,7 @@ export default function ControlPage() {
               <div className="mt-1 text-sm text-muted">{d.reminder.sub}</div>
               <div className="mt-2 text-xs text-muted">الموعد: <span className="tabular-nums" dir="ltr">{d.reminder.date}</span></div>
               <Link href={d.reminder.href} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-brand to-brand-dark px-4 py-2.5 text-sm font-semibold text-white">
-                {d.reminder.kind === "service" ? <CalendarClock className="size-4" /> : <Wallet className="size-4" />} {d.reminder.kind === "service" ? "إلى الصيانة" : "إلى كشف الحساب"}
+                <Wallet className="size-4" /> إلى كشف الحساب
               </Link>
             </>
           ) : <p className="py-8 text-center text-sm text-muted"><Bell className="mx-auto mb-2 size-6" />لا شيء مستحق قريباً.</p>}
@@ -92,7 +92,7 @@ export default function ControlPage() {
         <section className={card} data-testid="control-reps">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">المندوبون</h2><Link href="/reps" className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-3 py-1 text-xs"><Plus className="size-3.5" /> مندوب</Link></div>
           <ul className="flex flex-col gap-3">
-            {d.reps.length === 0 && <li className="py-6 text-center text-sm text-muted">لا مندوبين بعد — أضفهم من محطة المندوب</li>}
+            {d.reps.length === 0 && <li className="py-6 text-center text-sm text-muted">لا مندوبين بعد — أضفهم من محطة المندوبين والتوصيل</li>}
             {d.reps.map((r) => (
               <li key={r.id} className="flex items-center gap-3">
                 <Avatar name={r.name} />

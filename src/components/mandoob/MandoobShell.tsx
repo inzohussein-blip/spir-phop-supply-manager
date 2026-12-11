@@ -18,7 +18,7 @@ const SECTIONS: SideSection[] = [
   { title: "العمل", items: [
     { href: "/mandoob", label: "طلب جديد", hint: "الزبون والمنتجات ثم الإرسال", icon: ShoppingBag, exact: true },
     { href: "/mandoob/visits", label: "زياراتي", hint: "خطة اليوم والزبائن التي تحتاج زيارة", icon: CalendarCheck },
-    { href: "/mandoob/labs", label: "زبائني", hint: "كشف الحساب والتحصيل وبلاغ عطل", icon: Building2 },
+    { href: "/mandoob/labs", label: "زبائني", hint: "كشف الحساب والتحصيل", icon: Building2 },
     { href: "/mandoob/orders", label: "طلباتي", hint: "حالة كل طلب أرسلته", icon: ListChecks },
     { href: "/mandoob/commission", label: "عمولتي", hint: "عمولة هذا الشهر", icon: Coins },
   ] },

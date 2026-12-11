@@ -48,7 +48,7 @@ export default async function CalendarPage(props: { searchParams: Promise<{ d?: 
   const canEdit = user?.role !== "rep";
   return (
     <div data-testid="calendar">
-      <PageHeader title="التقويم" subtitle="التوصيل وزيارات المندوبين والتذكيرات، والصيانة المستحقة، واستحقاق الديون، ووصول الطلبيات، والجرد، والمناوبات" action={<div className="no-print"><PrintButton /></div>} />
+      <PageHeader title="التقويم" subtitle="التوصيل وزيارات المندوبين والتذكيرات، واستحقاق الديون، ووصول الطلبيات، والجرد، والمناوبات" action={<div className="no-print"><PrintButton /></div>} />
       <div className="no-print mb-3 flex flex-wrap items-center gap-2">
         <Link href={q(addDays(day, -step))} className="grid size-9 place-items-center rounded-lg border border-line bg-surface hover:bg-canvas" aria-label="السابق"><ChevronRight className="size-4" /></Link>
         <span className="px-1 font-semibold tabular-nums" dir="ltr">{from}{view === "week" ? ` → ${to}` : ""}</span>

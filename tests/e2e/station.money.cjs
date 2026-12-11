@@ -167,7 +167,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.check('[data-testid="pref-auto-date"]'); await p.check('[data-testid="pref-print-time"]'); await p.waitForTimeout(300);
 
   // ── Features switched off from Settings ──
-  // Rep orders also arrive in «عروض الأسعار»: the page leaves the menu when both are off (rep orders: «محطة المندوب»).
+  // Rep orders also arrive in «عروض الأسعار»: the page leaves the menu when both are off (rep orders: «محطة المندوبين والتوصيل»).
   await p.goto(B + '/reps/settings#order'); await p.waitForSelector('[data-testid="feat-reporders"]');
   await p.uncheck('[data-testid="feat-reporders"]'); await p.waitForTimeout(300);
   await p.goto(B + '/station/settings#features'); await p.waitForSelector('[data-testid="prefs-features"]');

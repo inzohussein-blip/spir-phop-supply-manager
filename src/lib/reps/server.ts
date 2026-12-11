@@ -5,7 +5,7 @@ import { HUB_LID } from "./hub";
 import { LabDbError, type Queryable } from "@/lib/sync/pg";
 
 /**
- * The company's reps online («محطة المندوب» ↔ «مندوب»): what the station publishes (its reps with a
+ * The company's reps online («محطة المندوبين والتوصيل» ↔ «مندوب»): what the station publishes (its reps with a
  * hash of each one's sign-in secret, the price list, each rep's labs and commission) and the orders
  * the reps send — all in the company's own database, never the site's.
  */
@@ -53,7 +53,7 @@ export interface PubItem { id: string; name: string; device: string; price: numb
 export interface PubLabInfo {
   balance: number; overdue: number; last_sale: string | null;
   invoices: { ref: string; date: string; total: number; remaining: number; overdue: boolean }[];
-  due: string[]; units: { id: string; model: string; serial: string }[];
+  due: string[];
 }
 export interface PubCommission { month: string; sales: number; net: number; returns: number; collected: number; commission: number; base: string; target: number; progress: number; rate: number; reached: boolean }
 export interface PubState {
@@ -92,7 +92,6 @@ export function cleanState(v: unknown): PubState | null {
       balance: num(v?.balance), overdue: num(v?.overdue), last_sale: v?.last_sale ? str(v.last_sale, 10) : null,
       invoices: (Array.isArray(v?.invoices) ? v.invoices : []).slice(0, 30).map((iv) => ({ ref: str(iv.ref, 40), date: str(iv.date, 10), total: num(iv.total), remaining: num(iv.remaining), overdue: iv.overdue === true })),
       due: (Array.isArray(v?.due) ? v.due : []).slice(0, 5).map((d) => str(d, 160)),
-      units: (Array.isArray(v?.units) ? v.units : []).slice(0, 50).map((u) => ({ id: str(u.id, 60), model: str(u.model, 120), serial: str(u.serial, 60) })),
     }])) : {},
     allowLocation: x.allowLocation === true,
     at: Date.now(),

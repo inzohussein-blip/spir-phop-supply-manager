@@ -14,7 +14,6 @@ const ACTION_LABEL: Record<string, string> = {
   "item.updated": "تعديل منتج",
   "stock.in": "إدخال مخزني",
   "stock.adjust": "تسوية جرد",
-  "letter.saved": "كتاب تخويل",
   "settings.updated": "حفظ الإعدادات",
   "user.created": "إضافة مستخدم",
   "user.role": "تغيير دور مستخدم",
@@ -24,7 +23,7 @@ const ACTION_LABEL: Record<string, string> = {
 function summarize(action: string, details: any): string {
   if (!details) return "";
   if (action === "sale.created") return `${details.lab ?? ""} — الصافي ${details.net ?? ""}`;
-  if (action.startsWith("lab.") || action === "letter.saved") return details.name ?? details.recipient ?? "";
+  if (action.startsWith("lab.")) return details.name ?? "";
   if (action.startsWith("item.")) return `${details.name ?? ""}${details.price != null ? ` — ${details.price}` : ""}`;
   if (action.startsWith("stock.")) return `الكمية ${details.qty}`;
   if (action.startsWith("user.")) return details.username ?? details.role ?? "";

@@ -3,7 +3,7 @@
 // actions; the company's name and logo (Settings) show on the panel, the invoice and the sign-in page.
 const { B, ok, launch, done, settled } = require('./lib.cjs');
 const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports', '/authorizations', '/authorizations/new',
-  '/users', '/audit', '/settings', '/debts', '/trash', '/quotes', '/returns', '/pricing', '/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/service', '/forecast', '/rep', '/cashbox', '/expenses', '/profit', '/stock-value', '/suppliers', '/purchase-orders', '/purchase-orders/new', '/purchase-orders/new?from=reorder', '/deliveries', '/calendar', '/calendar?v=day', '/staff', '/approvals', '/approvals?s=', '/insights', '/tools', '/import', '/history', '/stations-link'];
+  '/users', '/audit', '/settings', '/debts', '/trash', '/quotes', '/returns', '/pricing', '/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/forecast', '/rep', '/cashbox', '/expenses', '/profit', '/stock-value', '/suppliers', '/purchase-orders', '/purchase-orders/new', '/purchase-orders/new?from=reorder', '/deliveries', '/calendar', '/calendar?v=day', '/staff', '/approvals', '/approvals?s=', '/insights', '/tools', '/import', '/history', '/stations-link'];
 (async () => {
   const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
@@ -90,7 +90,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   await p.click('[data-testid="settings-save"]'); await p.waitForSelector('text=حُفظت الإعدادات', { timeout: 15000 });
   await p.click('button:has-text("إزالة")'); await p.waitForSelector('text=أُزيلت الصورة', { timeout: 15000 });
   await p.reload(); await p.waitForSelector('[data-testid="lab-name"]', { timeout: 15000 });
-  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('شركة سبير للتجهيزات التجميلية') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
+  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('متجر سبير أونلاين') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
 
   // Cancelling an invoice returns its items.
   await p.goto(B + salePath); await p.getByRole('button', { name: /إلغاء الفاتورة/ }).click();

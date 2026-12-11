@@ -1,7 +1,6 @@
 -- 0027_panel_stock_service.sql — the rest of the sales station's stock, reports and after-sales in
 -- the admin panel: batches with expiry dates (sold first-expiring-first), stock receipts from
--- suppliers (weighted cost), stocktakes, reorder levels, sales reps on invoices, and the labs'
--- devices with their maintenance and fault reports. Every statement can run again safely: the app
+-- suppliers (weighted cost), stocktakes, reorder levels and sales reps on invoices. Every statement can run again safely: the app
 -- also applies this file on first use (src/lib/panel/schema.ts).
 
 -- ── Batches (رقم الدفعة وتاريخ الانتهاء); a batch's balance is the sum of its movements ─
@@ -68,41 +67,3 @@ create table if not exists stock_count_lines (
 -- ── Sales reps on invoices (commission rates are in the panel's settings) ───
 alter table sales add column if not exists rep text;
 
--- ── The labs' devices, their visits and fault reports ────────────────────────
-create table if not exists lab_units (
-  id              uuid primary key default gen_random_uuid(),
-  lab_id          uuid not null references labs (id) on delete cascade,
-  model           text not null,
-  serial          text not null default '',
-  installed_on    date not null default current_date,
-  warranty_until  date,
-  service_months  integer not null default 0,
-  sale_id         uuid references sales (id) on delete set null,
-  notes           text,
-  active          boolean not null default true,
-  created_at      timestamptz not null default now()
-);
-create table if not exists unit_visits (
-  id          uuid primary key default gen_random_uuid(),
-  unit_id     uuid not null references lab_units (id) on delete cascade,
-  visit_date  date not null default current_date,
-  kind        text not null check (kind in ('install', 'maintenance', 'repair', 'calibration')),
-  tech        text,
-  note        text,
-  ticket_id   uuid,
-  created_at  timestamptz not null default now()
-);
-create sequence if not exists ticket_no_seq start 1;
-create table if not exists unit_tickets (
-  id          uuid primary key default gen_random_uuid(),
-  ticket_no   integer not null unique default nextval('ticket_no_seq'),
-  unit_id     uuid not null references lab_units (id) on delete cascade,
-  opened      date not null default current_date,
-  problem     text not null,
-  urgent      boolean not null default false,
-  status      text not null default 'open' check (status in ('open', 'done')),
-  closed      date,
-  fix         text,
-  tech        text,
-  created_at  timestamptz not null default now()
-);

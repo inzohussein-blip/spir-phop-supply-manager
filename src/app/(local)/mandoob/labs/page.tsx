@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, MessageCircle, Wallet, Wrench } from "lucide-react";
+import { Building2, MessageCircle, Wallet } from "lucide-react";
 import { money, CURRENCY } from "@/lib/utils";
 import { useMandoob } from "@/components/mandoob/MandoobShell";
 import { api, ERR, EVENT_STATUS, field, type RepEvent } from "@/components/mandoob/shared";
@@ -10,18 +10,15 @@ const METHOD = { cash: "نقداً", transfer: "تحويل", cheque: "صك" } as
 /** An Iraqi number as WhatsApp wants it (07… → 9647…). */
 const waPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.startsWith("00") ? d.slice(2) : d.startsWith("0") ? `964${d.slice(1)}` : d; };
 
-/** «زبائني»: one lab's statement (sent on WhatsApp), money taken from it, and a fault reported. */
+/** «زبائني»: one lab's statement (sent on WhatsApp), and money taken from it. */
 export default function MandoobLabs() {
   const { me, code, reload, setMe } = useMandoob();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- fresh accounts once, when the page opens
   useEffect(() => { void reload(); }, []);
   const [lab, setLab] = useState("");
-  const [tab, setTab] = useState<"account" | "pay" | "ticket">("account");
+  const [tab, setTab] = useState<"account" | "pay">("account");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<keyof typeof METHOD>("cash");
-  const [unit, setUnit] = useState("");
-  const [problem, setProblem] = useState("");
-  const [urgent, setUrgent] = useState(false);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -37,23 +34,22 @@ export default function MandoobLabs() {
     return [`كشف حساب ${L.name} — ${me.company}`, ...rows, `الرصيد المستحق: ${money(info.balance)} ${CURRENCY}`, ...(info.overdue > 0 ? [`منه متأخر: ${money(info.overdue)} ${CURRENCY}`] : []), `المندوب: ${me.rep.name}`].join("\n");
   };
 
-  async function send(op: "payment" | "ticket") {
+  async function sendPayment() {
     setErr(""); setMsg("");
     if (!lab) return setErr("bad_lab");
     setBusy(true);
-    const r = await api(code, op, op === "payment" ? { labId: lab, amount: Math.round(Number(amount.replace(/,/g, "")) || 0), method, notes } : { labId: lab, unitId: unit, problem, urgent });
+    const r = await api(code, "payment", { labId: lab, amount: Math.round(Number(amount.replace(/,/g, "")) || 0), method, notes });
     setBusy(false);
     if (!r.ok) return setErr(String(r.error ?? "unreachable"));
     setMe((m) => ({ ...m, events: (r.events as RepEvent[]) ?? m.events }));
     const later = r.queued ? " (حُفظ على الهاتف — يُرسل تلقائياً عند عودة الاتصال)" : "";
-    if (op === "payment") { setAmount(""); setNotes(""); setMsg(`أُرسلت الدفعة — تصبح سند قبض حين تؤكّدها الشركة.${later}`); }
-    else { setProblem(""); setUrgent(false); setUnit(""); setMsg(`أُرسل البلاغ إلى الشركة.${later}`); }
+    setAmount(""); setNotes(""); setMsg(`أُرسلت الدفعة — تصبح سند قبض حين تؤكّدها الشركة.${later}`);
   }
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-3">
       <h1 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="size-6 text-brand" /> زبائني</h1>
-      <select value={lab} onChange={(e) => { setLab(e.target.value); setMsg(""); setErr(""); setUnit(""); }} aria-label="الزبون" className={field} data-testid="labs-pick">
+      <select value={lab} onChange={(e) => { setLab(e.target.value); setMsg(""); setErr(""); }} aria-label="الزبون" className={field} data-testid="labs-pick">
         <option value="">اختر الزبون…</option>
         {me.labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
@@ -62,7 +58,7 @@ export default function MandoobLabs() {
       {L && (
         <>
           <div className="flex gap-1 rounded-2xl border border-line bg-surface p-1 text-sm" role="tablist">
-            {([["account", "كشف الحساب", Building2], ["pay", "تسجيل دفعة", Wallet], ["ticket", "بلاغ عطل", Wrench]] as const).map(([k, l, Icon]) => (
+            {([["account", "كشف الحساب", Building2], ["pay", "تسجيل دفعة", Wallet]] as const).map(([k, l, Icon]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`labs-tab-${k}`}
                 className={`inline-flex flex-1 items-center justify-center gap-1 rounded-xl py-2 ${tab === k ? "bg-brand font-semibold text-white" : "text-muted"}`}><Icon className="size-4" /> {l}</button>
             ))}
@@ -101,24 +97,8 @@ export default function MandoobLabs() {
                 {Object.entries(METHOD).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
               <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظة (رقم الصك…)" aria-label="ملاحظة الدفعة" className={field} />
-              <button type="button" disabled={busy} onClick={() => void send("payment")} className="rounded-2xl bg-brand py-3 font-semibold text-white disabled:opacity-60" data-testid="pay-send">إرسال الدفعة للشركة</button>
-              <p className="text-[11px] text-muted">تُسجَّل سند قبض باسمك حين تؤكّدها الشركة في «محطة المندوب».</p>
-            </div>
-          )}
-
-          {tab === "ticket" && (
-            <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]" data-testid="lab-ticket">
-              {(info?.units.length ?? 0) === 0 ? <p className="text-sm text-muted">لا أجهزة مسجّلة لهذا الزبون.</p> : (
-                <>
-                  <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="الجهاز" className={field}>
-                    <option value="">اختر الجهاز…</option>
-                    {info!.units.map((u) => <option key={u.id} value={u.id}>{u.model}{u.serial ? ` · ${u.serial}` : ""}</option>)}
-                  </select>
-                  <textarea value={problem} onChange={(e) => setProblem(e.target.value)} rows={3} placeholder="وصف العطل" aria-label="وصف العطل" className={`${field} text-sm`} />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="size-4" aria-label="عاجل" /> عاجل</label>
-                  <button type="button" disabled={busy} onClick={() => void send("ticket")} className="rounded-2xl bg-brand py-3 font-semibold text-white disabled:opacity-60" data-testid="ticket-send">إرسال البلاغ</button>
-                </>
-              )}
+              <button type="button" disabled={busy} onClick={() => void sendPayment()} className="rounded-2xl bg-brand py-3 font-semibold text-white disabled:opacity-60" data-testid="pay-send">إرسال الدفعة للشركة</button>
+              <p className="text-[11px] text-muted">تُسجَّل سند قبض باسمك حين تؤكّدها الشركة في «محطة المندوبين والتوصيل».</p>
             </div>
           )}
 
@@ -129,10 +109,9 @@ export default function MandoobLabs() {
               {mine.map((e) => (
                 <li key={e.id} data-kind={e.kind} data-status={e.status} className="rounded-xl border border-line bg-surface px-3 py-2 text-xs">
                   <div className="flex items-center gap-2">
-                    <b className="flex-1">{e.kind === "payment" ? `دفعة ${money(Number(e.data.amount) || 0)} · ${METHOD[e.data.method ?? "cash"]}` : `عطل ${e.data.model ?? ""}${e.data.urgent ? " · عاجل" : ""}`}</b>
+                    <b className="flex-1">{`دفعة ${money(Number(e.data.amount) || 0)} · ${METHOD[e.data.method ?? "cash"]}`}</b>
                     <span className={`rounded-full px-2 py-0.5 ${EVENT_STATUS[e.status][1]}`}>{EVENT_STATUS[e.status][0]}</span>
                   </div>
-                  {e.kind === "ticket" && e.data.problem && <div className="mt-0.5 text-muted">{e.data.problem}</div>}
                   {e.ref && <div className="mt-0.5 text-muted">المرجع: <span dir="ltr">{e.ref}</span></div>}
                   {e.reason && <div className="mt-0.5 text-red-700" data-testid="event-reason">السبب: {e.reason}</div>}
                 </li>

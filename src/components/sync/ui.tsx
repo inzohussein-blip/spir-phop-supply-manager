@@ -7,10 +7,10 @@ export const STATION_META: Record<string, { label: string; icon: LucideIcon; col
   accounts: { label: "الحسابات والإحصائيات", icon: FileBarChart, color: "#059669" },
   stats: { label: "الإحصائيات", icon: BarChart3, color: "#4f46e5" },
   orders: { label: "الطلبات أونلاين", icon: FileSignature, color: "#e11d48" },
-  guide: { label: "دليل الأجهزة", icon: Cpu, color: "#0891b2" },
+  guide: { label: "دليل المنتجات", icon: Cpu, color: "#0891b2" },
   purchasing: { label: "المشتريات", icon: ShoppingCart, color: "#d97706" },
   roster: { label: "الكادر والدوام", icon: Users, color: "#0284c7" },
-  reps: { label: "محطة المندوب", icon: Smartphone, color: "#c026d3" },
+  reps: { label: "محطة المندوبين والتوصيل", icon: Smartphone, color: "#c026d3" },
 };
 
 /** A page title with its icon and a line under it. */

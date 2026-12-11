@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { LayoutDashboard, TrendingUp, Coins, Wallet, Boxes, CalendarClock, FileText, ClipboardCheck, Wrench, ReceiptText, AlertTriangle } from "lucide-react";
+import { LayoutDashboard, TrendingUp, Coins, Wallet, Boxes, CalendarClock, FileText, ClipboardCheck, ReceiptText, AlertTriangle } from "lucide-react";
 import { PageHeader } from "@/components/ui/primitives";
 import { query, queryOne } from "@/lib/db";
 import { ensurePanel } from "@/lib/panel/schema";
 import { getPanelPrefs } from "@/lib/panel/prefs";
 import { labAccounts } from "@/lib/panel/finance";
 import { expiringLots, lastCount, reorderList } from "@/lib/panel/stock";
-import { serviceAlerts } from "@/lib/panel/service";
 import { money, today } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -27,12 +26,12 @@ const Num = ({ label, value, tone }: { label: string; value: string; tone?: stri
   <div className="rounded-xl bg-canvas px-3 py-2"><div className="text-[11px] text-muted">{label}</div><div className={`text-lg font-bold tabular-nums ${tone ?? ""}`}>{value}</div></div>
 );
 
-/** «اللوحة العامة» (the local stations' name for it): the day at a glance — sales, money in, debts, shortages, expiry, quotations, stocktake, service. */
+/** «اللوحة العامة» (the local stations' name for it): the day at a glance — sales, money in, debts, shortages, expiry, quotations, stocktake. */
 export default async function TodayPage() {
   await ensurePanel();
   const day = today();
   const prefs = await getPanelPrefs();
-  const [sales, cash, pays, refunds, accts, expiry, reorder, count, quotes, service, recent, top] = await Promise.all([
+  const [sales, cash, pays, refunds, accts, expiry, reorder, count, quotes, recent, top] = await Promise.all([
     queryOne<{ n: number; net: number; profit: number; credit: number; kits: number }>(
       `select count(*)::int as n, coalesce(sum(net_total), 0)::float as net, coalesce(sum(net_total - cost_total), 0)::float as profit,
               coalesce(sum(net_total) filter (where pay = 'credit'), 0)::float as credit,
@@ -47,7 +46,6 @@ export default async function TodayPage() {
     lastCount(),
     query<{ id: string; quote_no: number; lab_name: string; valid_until: string; net_total: number }>(
       `select id, quote_no, lab_name, valid_until, net_total::float from quotes where status = 'open' and valid_until >= $1 order by valid_until limit 6`, [day]),
-    serviceAlerts(prefs.serviceWarnDays),
     query<{ id: string; sale_no: number; lab_name: string; net_total: number; pay: string }>(
       `select id, sale_no, lab_name, net_total::float, pay from sales where status = 'done' order by created_at desc limit 6`),
     query<{ name: string; qty: number; net: number }>(
@@ -92,10 +90,6 @@ export default async function TodayPage() {
         </Box>
         <Box icon={ClipboardCheck} title="الجرد" href="/stocktake" testId="today-count">
           <p className={`text-sm ${due ? "font-semibold text-amber-700" : "text-muted"}`}>{count ? `آخر جرد ${count.date} (قبل ${count.days} يوم)` : "لم يُجرَ جرد بعد"}{due ? " — حان موعد الجرد" : ""}</p>
-        </Box>
-        <Box icon={Wrench} title="الصيانة والأعطال" href="/service" testId="today-service">
-          <div className="mb-2 grid grid-cols-3 gap-2"><Num label="صيانة مستحقة" value={String(service.due.length)} tone={service.due.length ? "text-amber-700" : ""} /><Num label="متأخرة" value={String(service.late.length)} tone={service.late.length ? "text-red-600" : ""} /><Num label="بلاغات مفتوحة" value={String(service.open.length)} tone={service.open.length ? "text-red-600" : ""} /></div>
-          <ul className="flex flex-col gap-1 text-sm">{service.open.slice(0, 4).map((t) => <li key={t.id} className="flex gap-2 rounded-lg bg-red-50/60 px-2 py-1"><span className="font-mono text-xs">T{t.ticket_no}</span><span className="flex-1 truncate">{t.lab_name}: {t.problem}</span></li>)}</ul>
         </Box>
         <Box icon={TrendingUp} title="الأكثر مبيعاً هذا الشهر" href="/analysis" testId="today-top">
           {top.length === 0 ? <p className="text-xs text-muted">لا مبيعات هذا الشهر.</p> : <ul className="flex flex-col gap-1 text-sm">{top.map((t) => <li key={t.name} className="flex justify-between rounded-lg bg-canvas px-2 py-1"><span className="truncate">{t.name}</span><span className="tabular-nums"><b>{t.qty}</b> · {money(t.net)}</span></li>)}</ul>}

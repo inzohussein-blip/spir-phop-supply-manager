@@ -88,7 +88,7 @@ export default function GuideLibraryPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Library className="size-6 text-brand" /> مكتبة الأقسام</h1>
-          <p className="mt-1 text-sm text-muted">لكل قسم: المنتجات التابعة له، طريقة استعماله، الفحوص التي يدعمها، الصيانة وحل المشاكل — مع الصور والطباعة ووضع العرض.</p>
+          <p className="mt-1 text-sm text-muted">لكل قسم: منتجاته، طريقة استعمالها، المكونات ونوع البشرة، الحفظ والمشاكل الشائعة — مع الصور والطباعة ووضع العرض.</p>
         </div>
         {canEdit && <div className="flex gap-2">
           <button onClick={() => importRef.current?.click()} title="استيراد قسم مُصدَّر من حاسوب آخر" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas">
@@ -137,7 +137,7 @@ export default function GuideLibraryPage() {
 
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو داخل المحتوى (المنتجات، الخطوات، الفحوص، حل المشاكل…)" className="w-full rounded-xl border border-line bg-surface py-2.5 pl-3 pr-9 text-sm outline-none focus:border-brand" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو داخل المحتوى (المنتجات، الخطوات، المكونات، حل المشاكل…)" className="w-full rounded-xl border border-line bg-surface py-2.5 pl-3 pr-9 text-sm outline-none focus:border-brand" />
       </div>
       <div className="mb-5 flex flex-wrap items-center gap-1.5">
         {["", ...cats].map((c) => (
@@ -209,7 +209,7 @@ export default function GuideLibraryPage() {
                 <div className="mt-auto flex items-center gap-4 border-t border-line px-4 py-2.5 text-[11px] text-muted">
                   <span className="inline-flex items-center gap-1"><Boxes className="size-3.5" /> {t.materials.length + stationMaterials(t.name).length} منتج</span>
                   <span className="inline-flex items-center gap-1"><ListOrdered className="size-3.5" /> {t.steps.length} خطوة</span>
-                  <span className="inline-flex items-center gap-1"><FlaskConical className="size-3.5" /> {t.tests.length} فحص</span>
+                  <span className="inline-flex items-center gap-1"><FlaskConical className="size-3.5" /> {t.tests.length} مكوّن</span>
                   <span className="ms-auto tabular-nums" dir="ltr">v{t.version ?? 1}</span>
                 </div>
               </Link>

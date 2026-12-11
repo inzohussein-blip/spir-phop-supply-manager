@@ -28,7 +28,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   await p.waitForSelector('[data-testid="guide-device-name"]', { timeout: 20000 });
   await p.click('a:has-text("تعديل")'); await p.waitForSelector('[data-testid="guide-name"]', { timeout: 20000 });
   await p.click('[data-testid="guide-add-test"]');
-  await p.fill('input[placeholder="اسم الفحص"]', 'فحص الدليل');
+  await p.fill('input[placeholder="اسم المكوّن"]', 'فحص الدليل');
   await p.fill('input[placeholder="WBC"]', 'GT1');
   await p.click('[data-testid="guide-save"]'); await p.waitForURL(/\/guide\/device\//, { timeout: 15000 });
 

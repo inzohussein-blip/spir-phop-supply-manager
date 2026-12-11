@@ -22,8 +22,8 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "card", label: "البطاقة التعريفية", icon: IdCard },
   { id: "materials", label: "المنتجات", icon: Package },
   { id: "usage", label: "طريقة الاستعمال", icon: ListOrdered },
-  { id: "tests", label: "الفحوص المدعومة", icon: FlaskConical },
-  { id: "maintenance", label: "الصيانة والصور", icon: Wrench },
+  { id: "tests", label: "المكونات", icon: FlaskConical },
+  { id: "maintenance", label: "الحفظ والصور", icon: Wrench },
   { id: "links", label: "أقسام مرتبطة", icon: Network },
 ];
 
@@ -164,10 +164,10 @@ export default function GuideDevicePage() {
         {tab === "card" && (
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title="استخدام القسم" icon={IdCard}>{device.purpose ? <RichText text={device.purpose} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
-            <Card title="مبدأ العمل" icon={Cpu}>{device.summary ? <RichText text={device.summary} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
+            <Card title="نبذة ونصائح الاختيار" icon={Cpu}>{device.summary ? <RichText text={device.summary} className="text-sm" /> : <p className="text-sm">—</p>}</Card>
             <div className="lg:col-span-2">
               <Card title="بيانات القسم" icon={Cpu}>
-                <Row k="النوع" v={device.kind} /><Row k="الشركة المصنّعة" v={device.manufacturer} /><Row k="المواصفات" v={device.specs} />
+                <Row k="النوع" v={device.kind} /><Row k="بلد المنشأ / العلامة" v={device.manufacturer} /><Row k="المواصفات" v={device.specs} />
                 {!device.kind && !device.manufacturer && !device.specs && <p className="text-sm text-muted">—</p>}
               </Card>
             </div>
@@ -296,11 +296,11 @@ export default function GuideDevicePage() {
         )}
 
         {tab === "tests" && (
-          <Card title={`الفحوص التي يدعمها القسم (${device.tests.length})`} icon={FlaskConical}>
-            {device.tests.length === 0 ? <p className="text-sm text-muted">لم تُضف فحوص بعد — أضفها من «تعديل».</p> : (
+          <Card title={`المكونات ونوع البشرة (${device.tests.length})`} icon={FlaskConical}>
+            {device.tests.length === 0 ? <p className="text-sm text-muted">لم تُضف مكونات بعد — أضفها من «تعديل».</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-sm" data-testid="guide-tests">
-                  <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">الفحص</th><th className="py-2 font-medium">الرمز</th><th className="py-2 font-medium">العينة</th><th className="py-2 font-medium">ملاحظات</th></tr></thead>
+                  <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">المكوّن</th><th className="py-2 font-medium">الاسم العلمي</th><th className="py-2 font-medium">يناسب</th><th className="py-2 font-medium">ملاحظات</th></tr></thead>
                   <tbody>
                     {device.tests.map((x) => (
                       <tr key={x.id} className="border-b border-line last:border-0">
@@ -319,7 +319,7 @@ export default function GuideDevicePage() {
 
         {tab === "maintenance" && (
           <div className="grid gap-4">
-            <Card title="الصيانة (يومية / أسبوعية / شهرية)" icon={Wrench}>
+            <Card title="الحفظ والصلاحية والتحذيرات" icon={Wrench}>
               {device.maintenance ? <RichText text={device.maintenance} className="whitespace-pre-line text-sm" /> : <p className="text-sm text-muted">—</p>}
             </Card>
             <Card title="معرض الصور" icon={Images}>

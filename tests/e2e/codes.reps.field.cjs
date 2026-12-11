@@ -1,7 +1,6 @@
 // «الميدان»: the station plans a rep's week (with a monthly target and a bonus rate after it); the
 // phone sees today's labs and logs a visit (with its place, when allowed), sees stock and promotions,
-// a lab's statement, takes a payment and reports a fault; the station confirms them (a receipt in the
-// rep's name, a ticket on the device), rejects an order with a reason the rep reads; the commission
+// a lab's statement and takes a payment; the station confirms it (a receipt in the rep's name), rejects an order with a reason the rep reads; the commission
 // takes the returns off and moves to the bonus rate; «الأداء» counts the visit.
 const { B, OWNER, ok, launch, done, kv, kvPut, sellTo } = require('./lib.cjs');
 const { PG, freshDb, waitFor } = require('./pgfake.cjs');
@@ -29,13 +28,12 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   const LAB = `زبون الميدان ${TAG}`, REP = 'مندوب الرصافة';
   await sellTo(p, LAB);
 
-  // Seed: the sale is the rep's, 20,000 of it came back; the lab has a device; Test Kit has a promotion.
+  // Seed: the sale is the rep's, 20,000 of it came back; Test Kit has a promotion.
   const today = await p.evaluate(() => new Date().toLocaleDateString('en-CA'));
   const sales = await kv(p, 'station.sales.v1');
   await kvPut(p, 'station.sales.v1', sales.map((s) => (s.lab_name === LAB ? { ...s, rep: REP } : s)));
   const sale = sales.find((s) => s.lab_name === LAB);
   await kvPut(p, 'station.returns.v1', [{ id: 'r-' + TAG, return_no: 1, return_ref: 'RET-1', sale_id: sale.id, sale_ref: '', refund: 'credit', note: null, lab_id: sale.lab_id, lab_name: LAB, date: today, lines: [], total: 20000, cost_total: 12000, created_at: Date.now() }]);
-  await kvPut(p, 'station.units.v1', [{ id: 'u-' + TAG, lab_id: sale.lab_id, lab_name: LAB, model: 'Analyzer X', serial: 'SN-77', installed_on: today, service_months: 0, active: true }]);
   const kit = (await kv(p, 'station.items.v1')).find((i) => i.name === 'Test Kit');
   await kvPut(p, 'station.promos.v1', [{ id: 'pr-' + TAG, name: 'عرض القطع', item_id: kit.id, buy: 5, free: 1, active: true }]);
   await kvPut(p, 'reps.settings.v1', { ...((await kv(p, 'reps.settings.v1')) || {}), allowLocation: true });
@@ -97,14 +95,7 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   await phone.getByTestId('labs-tab-pay').click();
   await phone.fill('input[aria-label="المبلغ المستلم"]', '25000'); await phone.getByTestId('pay-send').click();
   await phone.waitForSelector('[data-testid="labs-msg"]', { timeout: 15000 });
-  await phone.getByTestId('labs-tab-ticket').click();
-  await phone.selectOption('select[aria-label="الجهاز"]', { index: 1 });
-  await phone.getByTestId('ticket-send').click();
-  ok((await phone.getByTestId('labs-error').innerText().catch(() => '')).includes('وصف العطل'), 'a fault needs its description');
-  await phone.fill('textarea[aria-label="وصف العطل"]', 'لا يقرأ العينات'); await phone.check('input[aria-label="عاجل"]');
-  await phone.getByTestId('ticket-send').click();
-  await phone.waitForSelector('[data-testid="labs-msg"]', { timeout: 15000 });
-  ok(await phone.locator('[data-testid="lab-events"] li[data-status="new"]').count() === 2, 'the payment and the fault wait for the company');
+  ok(await phone.locator('[data-testid="lab-events"] li[data-status="new"]').count() === 1, 'the payment waits for the company');
 
   // ── An order rejected with a reason ──
   await phone.goto(B + '/mandoob'); await phone.waitForSelector('[data-testid="mandoob-lab"]', { timeout: 20000 });
@@ -122,11 +113,6 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   await p.locator('[data-testid="payments-log"] [data-testid="payment-confirm"]').first().click();
   await waitFor(async () => ((await kv(p, 'station.payments.v1')) || []).some((x) => x.rep === REP && x.amount === 25000), 15000);
   ok(((await kv(p, 'station.payments.v1')) || []).some((x) => x.rep === REP && x.amount === 25000 && x.lab_name === LAB), 'confirmed: a 25,000 receipt in the rep\'s name');
-  await p.click('[data-testid="field-tab-tickets"]');
-  await p.locator('[data-testid="tickets-log"] [data-testid="ticket-confirm"]').first().click();
-  await waitFor(async () => ((await kv(p, 'station.tickets.v1')) || []).length === 1, 15000);
-  const tk = ((await kv(p, 'station.tickets.v1')) || [])[0];
-  ok(tk?.unit_id === 'u-' + TAG && tk.urgent === true && tk.problem.includes('لا يقرأ العينات'), 'confirmed: an urgent ticket on the device');
   await p.goto(B + '/reps'); await p.waitForSelector('[data-testid="reps-refresh"]');
   await p.click('[data-testid="reps-refresh"]');
   const orow = p.locator(`[data-testid="reps-orders"] li[data-order="${LAB}"]`).first();

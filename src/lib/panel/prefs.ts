@@ -5,8 +5,7 @@ import { cleanCols, DEFAULT_COLS, type ColPick } from "@/lib/invoice-cols";
 
 /**
  * The admin panel's own options (Settings): credit days, trash days, the stock and reports options
- * (expiry warning, stocktake reminder, reorder cover), the sales reps and their commission, and the
- * defaults for a lab's device (warranty, maintenance). Kept in lab_settings under "panel", in the
+ * (expiry warning, stocktake reminder, reorder cover), and the sales reps and their commission. Kept in lab_settings under "panel", in the
  * request's own database.
  */
 export interface PanelPrefs {
@@ -18,13 +17,6 @@ export interface PanelPrefs {
   reps: string[];
   repRates: Record<string, number>;
   commissionBase: "net" | "profit";
-  serviceWarnDays: number;
-  warrantyMonths: number;
-  serviceMonths: number;
-  /** A new authorization letter is valid this many days (0: no end), starts from this governorate, carries a check code. */
-  letterValidDays: number;
-  letterFromGov: string;
-  letterQr: boolean;
   /** The panel backs itself up every this many hours (0: never), keeping the last this many. */
   autoBackupHours: number;
   autoBackupKeep: number;
@@ -53,8 +45,8 @@ export interface PanelPrefs {
 }
 export const PANEL_DEFAULTS: PanelPrefs = {
   creditDays: 30, trashDays: 30, expiryWarnDays: 60, stocktakeEveryDays: 30, reorderCoverDays: 30,
-  reps: [], repRates: {}, commissionBase: "net", serviceWarnDays: 14, warrantyMonths: 12, serviceMonths: 6,
-  letterValidDays: 7, letterFromGov: "", letterQr: true, autoBackupHours: 24, autoBackupKeep: 7, invoiceLots: false, invoicePrevDebt: true, invoiceFreeTotals: false, invoicePhone: "off",
+  reps: [], repRates: {}, commissionBase: "net",
+  autoBackupHours: 24, autoBackupKeep: 7, invoiceLots: false, invoicePrevDebt: true, invoiceFreeTotals: false, invoicePhone: "off",
   invoiceCols: DEFAULT_COLS, freeShow: "line", discShow: "auto", printWords: false, pageNumbers: false, invoicePaper: "A4",
   suggestMargin: true, defaultMargin: 25, belowCostPolicy: "warn", warnExpiredSale: true,
 };
@@ -72,12 +64,6 @@ export const cleanPanelPrefs = (v: Partial<Record<keyof PanelPrefs, unknown>>): 
     reps,
     repRates: Object.fromEntries(reps.map((r) => [r, Math.min(100, Math.max(0, Number(rates[r]) || 0))])),
     commissionBase: v.commissionBase === "profit" ? "profit" : "net",
-    serviceWarnDays: clamp(v.serviceWarnDays, 1, 90, PANEL_DEFAULTS.serviceWarnDays),
-    warrantyMonths: clamp(v.warrantyMonths, 0, 120, PANEL_DEFAULTS.warrantyMonths),
-    serviceMonths: clamp(v.serviceMonths, 0, 60, PANEL_DEFAULTS.serviceMonths),
-    letterValidDays: clamp(v.letterValidDays, 0, 365, PANEL_DEFAULTS.letterValidDays),
-    letterFromGov: typeof v.letterFromGov === "string" ? v.letterFromGov.slice(0, 40) : "",
-    letterQr: v.letterQr !== false,
     autoBackupHours: clamp(v.autoBackupHours, 0, 168, PANEL_DEFAULTS.autoBackupHours),
     autoBackupKeep: clamp(v.autoBackupKeep, 1, 30, PANEL_DEFAULTS.autoBackupKeep),
     invoiceLots: v.invoiceLots === true,

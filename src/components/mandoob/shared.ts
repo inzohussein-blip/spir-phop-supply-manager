@@ -5,12 +5,12 @@ export type Order = { id: string; lab_name: string; lines: { name: string; qty: 
 export type LabInfo = {
   balance: number; overdue: number; last_sale: string | null;
   invoices: { ref: string; date: string; total: number; remaining: number; overdue: boolean }[];
-  due: string[]; units: { id: string; model: string; serial: string }[];
+  due: string[];
 };
-/** What the rep sent besides orders: a visit, money taken, a fault. */
+/** What the rep sent besides orders: a visit or money taken. */
 export type RepEvent = {
-  id: string; kind: "visit" | "payment" | "ticket"; lab_id: string | null; lab_name: string;
-  data: { done?: boolean; note?: string; loc?: { lat: number; lng: number }; amount?: number; method?: "cash" | "transfer" | "cheque"; model?: string; problem?: string; urgent?: boolean };
+  id: string; kind: "visit" | "payment"; lab_id: string | null; lab_name: string;
+  data: { done?: boolean; note?: string; loc?: { lat: number; lng: number }; amount?: number; method?: "cash" | "transfer" | "cheque" };
   status: "new" | "confirmed" | "rejected" | "seen"; reason: string | null; ref: string | null; created_at: string;
 };
 export type Me = {
@@ -48,13 +48,11 @@ export const ERR: Record<string, string> = {
   bad_lab: "اختر زبوناً من زبائنك.",
   no_lines: "أضف منتج واحد على الأقل.",
   bad_amount: "اكتب المبلغ المستلم.",
-  bad_unit: "اختر القسم.",
-  no_problem: "اكتب وصف العطل.",
 };
 export const field = "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base outline-none focus:border-brand";
 
 /** What the rep sends (an order, a visit, money taken, a fault): kept on the phone when it cannot reach the company. */
-const WRITE_OPS = new Set(["order", "visit", "payment", "ticket"]);
+const WRITE_OPS = new Set(["order", "visit", "payment"]);
 export const OUTBOX_KEY = "mandoob.outbox.v1";
 export const ME_CACHE_KEY = "mandoob.me.v1";
 export const OUTBOX_EVENT = "mandoob-outbox";
@@ -104,5 +102,5 @@ export async function flushOutbox(code: string): Promise<{ sent: number; left: n
   return { sent, left: outbox().filter((p) => p.code === code && !p.error).length };
 }
 export const dropPending = (cid: string) => saveOutbox(outbox().filter((p) => p.cid !== cid));
-export const PENDING_LABEL: Record<string, string> = { order: "طلب", visit: "زيارة", payment: "دفعة", ticket: "بلاغ عطل" };
+export const PENDING_LABEL: Record<string, string> = { order: "طلب", visit: "زيارة", payment: "دفعة" };
 

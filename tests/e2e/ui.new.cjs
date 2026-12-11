@@ -1,5 +1,5 @@
 // The new green look's own pages (accounts station): «لوحة التحكم», «التحليلات», «لوحة المهام»
-// (quotes and fault tickets moved between stages), the top bar's pill tabs and ⌘K over the records,
+// (quotes moved between stages), the top bar's pill tabs and ⌘K over the records,
 // the reps' phone card — and none of it in the classic look.
 const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = require('./lib.cjs');
 (async () => {
@@ -12,13 +12,11 @@ const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = requi
   const LAB = 'زبون اللوحة';
   await sellTo(p, LAB);
 
-  // A quote and a fault ticket, straight into this device's data.
+  // A quote, straight into this device's data.
   const today = ymdBaghdad();
   await kvPut(p, 'station.quotes.v1', [{ id: 'q-ui-1', quote_no: 7, quote_ref: 'Q-7', date: today, valid_until: ymdBaghdad(5), lab_id: null, lab_name: LAB, lab_phone: null, rep: null, notes: null,
     lines: [{ item_id: 'x', name: 'Test Kit', device_name: 'Test Device', qty: 2, unit_price: 100000, discount_pct: 0, is_free: false, line_gross: 200000, line_discount: 0, line_total: 200000, unit_cost: 60000 }],
     gross_total: 200000, discount_total: 0, free_value: 0, net_total: 200000, status: 'open', created_at: Date.now() }]);
-  await kvPut(p, 'station.units.v1', [{ id: 'u-ui-1', lab_id: 'l1', lab_name: LAB, model: 'المكياج', serial: 'S1', installed_on: '2026-01-01', service_months: 0, active: true, created_at: Date.now() }]);
-  await kvPut(p, 'station.tickets.v1', [{ id: 't-ui-1', ticket_no: 3, ticket_ref: 'T-3', unit_id: 'u-ui-1', lab_id: 'l1', lab_name: LAB, opened: today, problem: 'لا يقرأ', urgent: true, status: 'open', created_at: Date.now() }]);
 
   // ── «لوحة التحكم» ──
   await p.goto(B + '/accounts/dashboard'); await p.waitForSelector('[data-testid="control-page"]', { timeout: 20000 });
@@ -49,12 +47,6 @@ const { B, ok, launch, done, resetLocal, sellTo, kv, kvPut, ymdBaghdad } = requi
   await p.locator('[data-card="Q-7"]').dragTo(p.getByTestId('col-accepted'));
   await p.locator('[data-testid="col-accepted"] [data-card="Q-7"]').waitFor({ timeout: 5000 }).catch(() => {});
   ok(await p.locator('[data-testid="col-accepted"] [data-card="Q-7"]').count() === 1, 'tasks: dragged to «مقبول»');
-  await p.click('[data-testid="board-tickets"]');
-  ok(await p.locator('[data-testid="col-open"] [data-card="T-3"]').count() === 1, 'tasks: the fault ticket in «مفتوح»');
-  await p.selectOption('select[aria-label="نقل T-3"]', 'done');
-  await p.locator('[data-testid="col-done"] [data-card="T-3"]').waitFor({ timeout: 5000 });
-  const t = ((await kv(p, 'station.tickets.v1')) || [])[0];
-  ok(t?.status === 'done' && t?.fix === 'استبدال الحساس', 'tasks: «مُغلق» closes the ticket with what was done');
 
   // ── ⌘K over the records ──
   await p.keyboard.press('Control+k'); await p.waitForSelector('[data-testid="ui-palette"]');
