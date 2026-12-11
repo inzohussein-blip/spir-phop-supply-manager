@@ -1,5 +1,5 @@
 /* Offline service worker for the LOCAL stations only (welcome portal, sales station,
-   accounts & statistics, authorization letters, devices guide, purchasing, staff, sync, reps,
+   accounts & statistics, online orders, products guide, purchasing, staff, sync, reps,
    about; the reps' phone window «مندوب» has a set of its own, see SET). Every page must be listed —
    tests/e2e/offline.routes.cjs fails when one is missing. The admin panel keeps its own /sw.js.
 
@@ -24,14 +24,14 @@
 const SET = new URL(self.location.href).searchParams.get("set") === "mandoob" ? "mandoob" : "all";
 const META_CACHE = SET === "mandoob" ? "local-meta-mandoob" : "local-meta";
 const PREFIX = SET === "mandoob" ? "local-mandoob-" : "local-app-";
-const ALL_BASES = ["/welcome", "/station", "/accounts", "/stats", "/letters", "/guide", "/store", "/roster", "/sync", "/reps", "/about"];
+const ALL_BASES = ["/welcome", "/station", "/accounts", "/stats", "/orders", "/guide", "/store", "/roster", "/sync", "/reps", "/about"];
 const MANDOOB_BASES = ["/mandoob"];
 const BASES = SET === "mandoob" ? MANDOOB_BASES : ALL_BASES;
 const MANDOOB_ROUTES = ["/mandoob", "/mandoob/orders", "/mandoob/labs", "/mandoob/visits", "/mandoob/commission", "/mandoob/settings"];
 const ALL_ROUTES = [
   "/welcome",
   "/station", "/station/sales", "/station/labs", "/station/trash", "/station/items", "/station/devices", "/station/settings",
-  "/station/receive", "/station/quotes", "/station/debts", "/station/receipts", "/station/returns", "/station/pricing", "/station/letters", "/station/letters/new", "/station/letters/view/_", 
+  "/station/receive", "/station/quotes", "/station/debts", "/station/receipts", "/station/returns", "/station/pricing", 
   "/station/invoice/_", "/station/page/_", "/station/quote/_", "/station/statement/_", "/station/receipt/_",
   "/accounts", "/accounts/dashboard", "/accounts/analytics", "/accounts/tasks", "/accounts/reports", "/accounts/stock", "/accounts/report", "/accounts/analysis", "/accounts/stats", "/accounts/labs", "/accounts/forecast", "/accounts/settings",
   "/guide", "/guide/service", "/guide/edit", "/guide/manual", "/guide/media", "/guide/settings", "/guide/device/_",
@@ -39,12 +39,12 @@ const ALL_ROUTES = [
   "/roster", "/roster/attendance", "/roster/leaves", "/roster/payroll", "/roster/schedule", "/roster/settings", "/roster/staff",
   "/sync", "/sync/file", "/sync/auto", "/sync/log", "/sync/move", "/sync/phone", "/sync/backup", "/sync/settings",
   "/reps", "/reps/order", "/reps/list", "/reps/commissions", "/reps/field", "/reps/performance", "/reps/settings",
-  "/about", "/about/settings", "/about/start", "/about/station", "/about/report", "/about/accounts", "/about/letters", "/about/guide", "/about/store", "/about/roster", "/about/reps", "/about/sync", "/about/admin", "/about/data", "/about/tips", "/about/faq", "/about/support", "/about/status",
+  "/about", "/about/settings", "/about/start", "/about/station", "/about/report", "/about/accounts", "/about/orders", "/about/guide", "/about/store", "/about/roster", "/about/reps", "/about/sync", "/about/admin", "/about/data", "/about/tips", "/about/faq", "/about/support", "/about/status",
 ];
 const ROUTES = SET === "mandoob" ? MANDOOB_ROUTES : ALL_ROUTES;
 const FIRST = ROUTES[0]; // fetched first: its build id names the version
 // Pages with an id in the URL are client pages: one saved copy serves every id.
-const TEMPLATES = [["/station/invoice/", "/station/invoice/_"], ["/station/page/", "/station/page/_"], ["/station/quote/", "/station/quote/_"], ["/station/statement/", "/station/statement/_"], ["/station/receipt/", "/station/receipt/_"], ["/station/letters/view/", "/station/letters/view/_"], ["/guide/device/", "/guide/device/_"]];
+const TEMPLATES = [["/station/invoice/", "/station/invoice/_"], ["/station/page/", "/station/page/_"], ["/station/quote/", "/station/quote/_"], ["/station/statement/", "/station/statement/_"], ["/station/receipt/", "/station/receipt/_"], ["/guide/device/", "/guide/device/_"]];
 const EXTRA = ["/app-logo.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", () => self.skipWaiting());

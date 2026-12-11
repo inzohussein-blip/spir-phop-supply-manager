@@ -6,7 +6,7 @@ export const STATION_META: Record<string, { label: string; icon: LucideIcon; col
   station: { label: "محطة البيع", icon: Store, color: "#1d4ed8" },
   accounts: { label: "الحسابات والإحصائيات", icon: FileBarChart, color: "#059669" },
   stats: { label: "الإحصائيات", icon: BarChart3, color: "#4f46e5" },
-  letters: { label: "كتب التخويل", icon: FileSignature, color: "#e11d48" },
+  orders: { label: "الطلبات أونلاين", icon: FileSignature, color: "#e11d48" },
   guide: { label: "دليل الأجهزة", icon: Cpu, color: "#0891b2" },
   purchasing: { label: "المشتريات", icon: ShoppingCart, color: "#d97706" },
   roster: { label: "الكادر والدوام", icon: Users, color: "#0284c7" },

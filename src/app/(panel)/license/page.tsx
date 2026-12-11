@@ -142,7 +142,7 @@ function status(r: Row, now: number, soonMs?: number) {
 const MOD_TONE: Record<LicenseModule, string> = {
   station: "border-teal-300 bg-teal-50 text-teal-800",
   accounts: "border-emerald-300 bg-emerald-50 text-emerald-800",
-  letters: "border-rose-300 bg-rose-50 text-rose-700",
+  orders: "border-rose-300 bg-rose-50 text-rose-700",
   guide: "border-cyan-300 bg-cyan-50 text-cyan-800",
   purchasing: "border-amber-300 bg-amber-50 text-amber-800",
   roster: "border-sky-300 bg-sky-50 text-sky-700",

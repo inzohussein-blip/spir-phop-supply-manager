@@ -228,21 +228,19 @@ export interface StationPrefs {
   repOrders: boolean;
   /** «المواد والأسعار» in the sales station (off: hidden there for privacy — switched from the purchasing station). */
   stationItems: boolean;
-  /** «كتب التخويل» (merged into the sales station from its own station). */
-  letters: boolean;
   /** Staff sign in with a PIN; each has permissions, and what they do is logged. */
   staffLock: boolean;
   /** Lock the station after this many idle minutes (0: never). */
   lockMinutes: number;
 }
 
-export type DashPart = "attention" | "kpis" | "trend" | "today" | "collections" | "debts" | "lowStock" | "expiry" | "quotes" | "stocktake" | "service" | "forecast" | "repOrders" | "purchases" | "roster" | "letters" | "topItems" | "recent" | "shortcuts";
+export type DashPart = "attention" | "kpis" | "trend" | "today" | "collections" | "debts" | "lowStock" | "expiry" | "quotes" | "stocktake" | "service" | "forecast" | "repOrders" | "purchases" | "roster" | "topItems" | "recent" | "shortcuts";
 export const DASH_PARTS: [DashPart, string][] = [
   ["attention", "يحتاج انتباهك (النواقص، المنتهي، المتأخرات، العروض، الجرد، الأعطال، طلبات المندوبين)"],
   ["kpis", "أرقام الشهر مقارنة بالشهر السابق"], ["trend", "مبيعات آخر 14 يوماً"], ["today", "مبيعات اليوم"], ["collections", "مقبوضات اليوم"], ["debts", "الديون والمتأخرات"], ["lowStock", "النواقص"],
   ["expiry", "قرب انتهاء الصلاحية"], ["quotes", "عروض الأسعار المفتوحة"], ["stocktake", "موعد الجرد"],
   ["service", "الصيانة والأعطال"], ["forecast", "مختبرات ستحتاج مواد"], ["repOrders", "طلبات المندوبين"],
-  ["purchases", "المشتريات والمورّدون"], ["roster", "الكادر اليوم"], ["letters", "كتب التخويل"], ["topItems", "الأكثر مبيعاً هذا الشهر"], ["recent", "آخر الفواتير"], ["shortcuts", "اختصارات المحطات"],
+  ["purchases", "المشتريات والمورّدون"], ["roster", "الكادر اليوم"], ["topItems", "الأكثر مبيعاً هذا الشهر"], ["recent", "آخر الفواتير"], ["shortcuts", "اختصارات المحطات"],
 ];
 /** What the board shows at first: the month, today, money in, debts, what needs attention, shortcuts. */
 export const BOARD_DEFAULT: DashPart[] = ["attention", "kpis", "today", "collections", "debts", "shortcuts"];
@@ -363,7 +361,6 @@ export const DEFAULT_PREFS: StationPrefs = {
   forecastMinOrders: 2,
   repOrders: true,
   stationItems: false,
-  letters: true,
   staffLock: false,
   lockMinutes: 10,
 };
@@ -510,7 +507,6 @@ export function getPrefs(): StationPrefs {
     forecastMinOrders: clampN(s.forecastMinOrders, 2, 12, DEFAULT_PREFS.forecastMinOrders),
     repOrders: b("repOrders"),
     stationItems: b("stationItems"),
-    letters: b("letters"),
     staffLock: b("staffLock"),
     lockMinutes: clampN(s.lockMinutes, 0, 240, DEFAULT_PREFS.lockMinutes),
   };

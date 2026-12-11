@@ -174,8 +174,8 @@ export interface StationBackup { app: "spir-supply-station"; version: 1; at: num
 const BACKUP_KEYS = [K.labs, K.devices, K.items, K.moves, K.sales, K.settings, K.counter, K.trash, K.prefs, K.pages,
   K.lots, K.payments, K.receiptCounter, K.returns, K.returnCounter, K.quotes, K.quoteCounter, K.labPrices, K.promos, K.counts,
   "station.units.v1", "station.visits.v1", "station.tickets.v1", "station.staff.v1", "station.audit.v1",
-  // «كتب التخويل» is part of the station.
-  "letters.letters.v1", "letters.settings.v1", "letters.counter.v1"];
+  // «الطلبات أونلاين» go with the station backup.
+  "orders.orders.v1", "orders.settings.v1", "orders.counter.v1"];
 /** What the first backups held (before «keys» was written into the file). */
 const FIRST_BACKUP_KEYS = [K.labs, K.devices, K.items, K.moves, K.sales, K.settings, K.counter];
 

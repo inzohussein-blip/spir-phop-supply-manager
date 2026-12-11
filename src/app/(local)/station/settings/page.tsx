@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Check, Download, HardDrive, Hash, Sparkles, Upload, ListCollapse, UsersRound, Table2, QrCode as QrCodeIcon, Printer, Smartphone, Plus, Pencil, Trash2, X, BellRing, type LucideIcon, Settings, FileText, ToggleRight, RefreshCw, ShieldCheck, FileSignature, History, Maximize2, Building2, Type, MessageCircle, PackageCheck,
+  Check, Download, HardDrive, Hash, Sparkles, Upload, ListCollapse, UsersRound, Table2, QrCode as QrCodeIcon, Printer, Smartphone, Plus, Pencil, Trash2, X, BellRing, type LucideIcon, Settings, FileText, ToggleRight, RefreshCw, ShieldCheck, History, Maximize2, Building2, Type, MessageCircle, PackageCheck,
   DatabaseBackup, HandCoins,
 } from "lucide-react";
 import { ColumnsEditor } from "@/components/docs/ColumnsEditor";
@@ -19,7 +19,6 @@ import { PinCard } from "@/components/local/PinGate";
 import { SyncPanel } from "@/components/local/SyncPanel";
 import { InstallApp } from "@/components/local/InstallApp";
 import { FeaturesSettings } from "@/components/station/FeaturesSettings";
-import { LetterSettingsCards } from "@/components/letters/LetterSettingsCards";
 import { AuditLog } from "@/components/station/AuditLog";
 import { readLS } from "@/lib/local/util";
 import { QrCode } from "@/components/station/QrCode";
@@ -146,15 +145,8 @@ export default function StationSettings() {
           content: (
             <>
               <LetterheadCards s={s} onChanged={reload} />
-              <p className="text-xs text-muted" data-testid="letters-moved">
-                نص كتاب التخويل وعنوانه وخاتمته ومدته في قسم <a href="/station/settings#letters" className="font-semibold text-brand-dark underline">كتب التخويل</a> — والترويسة والشعار والتوقيع والختم هنا تُستخدم فيه.
-              </p>
             </>
           ),
-        },
-        {
-          id: "letters", label: "كتب التخويل", hint: "نص الكتاب والمدة وQR ونسخة الكتب", icon: <FileSignature />,
-          content: <LetterSettingsCards />,
         },
         {
           id: "features", label: "الميزات", hint: "ما تحتاجه شركتك وتطفئ الباقي", icon: <ToggleRight />,

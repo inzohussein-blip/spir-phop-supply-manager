@@ -50,7 +50,7 @@ export async function resetStationDefaults(station: ResettableStation): Promise<
       const s = readLS<Partial<AppSettings>>("station.settings.v1", {});
       const id = Object.fromEntries(IDENTITY.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
       writeLS("station.settings.v1", { ...DEFAULT_SETTINGS, ...id });
-      kvRemove("letters.settings.v1");
+      kvRemove("orders.settings.v1");
       theme(THEME_KEYS.station);
       break;
     }

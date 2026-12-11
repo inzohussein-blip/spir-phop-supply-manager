@@ -19,13 +19,13 @@
 
 const DB_NAME = "lab-local";
 const STORE = "kv";
-const PREFIXES = ["station.", "accounts.", "stats.", "letters.", "guide.", "purchasing.", "roster.", "reps."];
+const PREFIXES = ["station.", "accounts.", "stats.", "orders.", "guide.", "purchasing.", "roster.", "reps."];
 /** Kept in localStorage: read by the inline script that sets the theme before the page paints. */
 const isTheme = (k: string) => k.endsWith(".theme.v1");
 const isData = (k: string) => PREFIXES.some((p) => k.startsWith(p)) && !isTheme(k);
 /** Station data that stays on this device when the company syncs its devices (this device's
  *  last backup, its own invoice / letter counters and device tag). */
-const DEVICE_ONLY = new Set(["station.drafts.v1", "station.backupAt.v1", "station.counter.v1", "station.deviceTag.v1", "station.receiptCounter.v1", "station.returnCounter.v1", "station.quoteCounter.v1", "station.ticketCounter.v1", "station.session.v1", "station.autoBackup.v1", "letters.counter.v1", "guide.recent.v1", "station.syncClock.v1", "station.syncDevice.v1", "station.syncLog.v1"]);
+const DEVICE_ONLY = new Set(["station.drafts.v1", "station.backupAt.v1", "station.counter.v1", "station.deviceTag.v1", "station.receiptCounter.v1", "station.returnCounter.v1", "station.quoteCounter.v1", "station.ticketCounter.v1", "station.session.v1", "station.autoBackup.v1", "orders.counter.v1", "guide.recent.v1", "station.syncClock.v1", "station.syncDevice.v1", "station.syncLog.v1"]);
 /** Keys the lab's devices share through the lab's database (lib/sync). */
 export const isSyncedKey = (k: string) => isData(k) && !DEVICE_ONLY.has(k);
 
@@ -42,7 +42,7 @@ const notify = (k: string, prev: string | null, next: string | null, origin: KvO
 /** Fired when records arrived from the lab's other devices (pages may offer to refresh). */
 export const KV_REMOTE_EVENT = "lab-kv-remote";
 /** Records a lab may enter in an older saved copy; merged in by id when both sides have them. */
-const RECORDS = new Set(["station.sales.v1", "station.labs.v1", "station.trash.v1", "station.payments.v1", "station.returns.v1", "station.quotes.v1", "station.moves.v1", "station.units.v1", "station.visits.v1", "station.tickets.v1", "station.audit.v1", "letters.letters.v1"]);
+const RECORDS = new Set(["station.sales.v1", "station.labs.v1", "station.trash.v1", "station.payments.v1", "station.returns.v1", "station.quotes.v1", "station.moves.v1", "station.units.v1", "station.visits.v1", "station.tickets.v1", "station.audit.v1", "orders.orders.v1"]);
 
 /** What to keep for a key found in localStorage while IndexedDB already holds it. */
 function merge(k: string, current: string, found: string): string {

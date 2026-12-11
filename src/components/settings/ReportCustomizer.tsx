@@ -3,14 +3,13 @@
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ImageUp, RotateCcw, Trash2 } from "lucide-react";
+import { ImageUp, Trash2 } from "lucide-react";
 import { Button, Card } from "@/components/ui/primitives";
 import { field } from "@/components/ui/Modal";
 import type { SettingsApi } from "@/lib/supply/types";
 import { shrinkImage } from "@/lib/shrinkImage";
-import { DEFAULT_SETTINGS, type AppSettings, type ImageKind } from "@/lib/settings-shared";
+import { type AppSettings, type ImageKind } from "@/lib/settings-shared";
 import { InvoiceDoc, type InvoiceData } from "@/components/docs/InvoiceDoc";
-import { LetterDoc, type LetterData } from "@/components/docs/LetterDoc";
 import { cn } from "@/lib/utils";
 
 /** Images are saved on their own, as soon as they are chosen. */
@@ -41,34 +40,19 @@ const SAMPLE_INVOICE: InvoiceData = {
   ],
 };
 
-const SAMPLE_LETTER: LetterData = {
-  letter_no: "2026/7",
-  letter_date: "2026-01-15",
-  recipient: "مذخر الرافدين للمستلزمات الطبية",
-  authorized_name: "علي حسن محمد",
-  authorized_id: "199012345678",
-  authorized_title: "مندوب",
-  materials: "CBC Diluent 20L — 5 كارتون\nGlucose Kit — 10",
-  notes: null,
-};
-
-type Tab = "identity" | "header" | "invoice" | "letter" | "look";
+type Tab = "identity" | "header" | "invoice" | "look";
 const TABS: [Tab, string][] = [
   ["identity", "الهوية والشعار"],
   ["header", "الترويسة"],
   ["invoice", "الفاتورة والتقرير"],
-  ["letter", "كتاب التخويل"],
   ["look", "الألوان والمشاركة"],
 ];
 
-/** `letter` false (the sales station): the authorization letter's texts live in its own station
- *  (محطة كتاب التخويل ← الإعدادات), so this page only shapes the letterhead they share. */
-export function ReportCustomizer({ initial, api, onChanged, letter = true }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void; letter?: boolean }) {
+export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void; letter?: boolean }) {
   const router = useRouter();
   const refresh = onChanged ?? (() => router.refresh());
   const [s, setS] = useState<AppSettings>(initial);
   const [tab, setTab] = useState<Tab>("identity");
-  const [preview, setPreview] = useState<"invoice" | "letter">("invoice");
   const [pending, start] = useTransition();
   const dirty = JSON.stringify({ ...s, logo: "", signature: "", stamp: "" }) !== JSON.stringify({ ...initial, logo: "", signature: "", stamp: "" });
 
@@ -91,7 +75,7 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
     <div className="grid gap-5 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
       <div>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          {TABS.filter(([k]) => letter || k !== "letter").map(([k, label]) => (
+          {TABS.map(([k, label]) => (
             <button key={k} type="button" onClick={() => setTab(k)} className={cn("rounded-lg px-3 py-1.5 text-sm", tab === k ? "bg-brand font-semibold text-white" : "border border-line hover:bg-canvas")}>
               {label}
             </button>
@@ -181,22 +165,6 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
             </>
           )}
 
-          {tab === "letter" && (
-            <>
-              <F label="عنوان الكتاب"><input {...txt("letterTitle")} className={field} /></F>
-              <F
-                label="نص الكتاب"
-                hint="المتغيّرات: {name} الاسم، {title_line} الصفة، {id_line} رقم الهوية، {recipient} الجهة، {company} الشركة، {date} التاريخ، {number} العدد"
-              >
-                <textarea {...txt("letterBody")} rows={5} className={field} />
-              </F>
-              <button type="button" onClick={() => set("letterBody", DEFAULT_SETTINGS.letterBody)} className="inline-flex w-fit items-center gap-1 text-xs text-brand-dark underline">
-                <RotateCcw className="size-3" /> النص الافتراضي
-              </button>
-              <F label="الخاتمة"><input {...txt("letterClosing")} className={field} /></F>
-            </>
-          )}
-
           {tab === "look" && (
             <>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -230,22 +198,10 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
       </div>
 
       <div className="min-w-0">
-        <div className="mb-2 flex items-center gap-2 text-sm">
-          <span className="text-muted">معاينة:</span>
-          {(
-            [
-              ["invoice", "الفاتورة"],
-              ["letter", "كتاب التخويل"],
-            ] as const
-          ).filter(([k]) => letter || k !== "letter").map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setPreview(k)} className={cn("rounded-full px-3 py-1", preview === k ? "bg-brand text-white" : "border border-line")}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <div className="mb-2 text-sm text-muted">معاينة: الفاتورة</div>
         <div className="overflow-x-auto rounded-2xl border border-line bg-canvas p-3">
           <div style={{ zoom: 0.7 }}>
-            {preview === "invoice" ? <InvoiceDoc s={s} sale={SAMPLE_INVOICE} /> : <LetterDoc s={s} letter={SAMPLE_LETTER} />}
+            <InvoiceDoc s={s} sale={SAMPLE_INVOICE} />
           </div>
         </div>
       </div>

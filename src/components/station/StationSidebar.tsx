@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Store, ShoppingCart, ReceiptText, Building2, HandCoins, Tags, FileText, Plus, Settings, Home,
-  Menu, X, ChevronLeft, Lock, ScrollText, PackagePlus, type LucideIcon,
+  Menu, X, ChevronLeft, Lock, PackagePlus, type LucideIcon,
 } from "lucide-react";
 import { useSideCollapsed, SideCollapseButton, SideReopenButton } from "@/components/local/SideCollapse";
 import { getItems, getSales, getSettings, requestPersistentStorage, lowStock, reconcileStock, purgeExpiredTrash } from "@/lib/supply/store";
@@ -32,7 +32,6 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/station", label: "البيع المباشر", hint: "لوحة الطلب والفاتورة", icon: ShoppingCart },
       { href: "/station/sales", label: "المستندات", hint: "الفواتير والعروض والمرتجعات والمحذوفة", icon: ReceiptText, group: "docs" },
-      { href: "/station/letters", label: "كتب التخويل", hint: "نقل المواد واستلامها", icon: ScrollText, on: (p) => p.letters },
       { href: "/station/labs", label: "المختبرات والديون", hint: "السجل والأرصدة والتحصيل", icon: Building2, group: "labs" },
       { href: "/station/receipts", label: "سندات القبض", hint: "قبض جزء من المبلغ أو كله", icon: HandCoins, also: ["/station/receipt/"] },
       { href: "/station/receive", label: "استلام بضاعة", hint: "من المورّد إلى المخزن المشترك", icon: PackagePlus },

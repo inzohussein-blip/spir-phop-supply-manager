@@ -10,7 +10,7 @@ import { serviceAlerts } from "@/lib/supply/service";
 import { forecast } from "@/lib/supply/forecast";
 import { getQuotes, quoteState } from "@/lib/supply/quotes";
 import { dashData, smartAlerts } from "@/lib/supply/analytics";
-import { monthCompare, dailyNet, purchasesGlance, rosterToday, lettersGlance } from "@/lib/supply/board";
+import { monthCompare, dailyNet, purchasesGlance, rosterToday } from "@/lib/supply/board";
 import { getPrefs, type DashPart } from "@/lib/supply/prefs";
 import { saleRef } from "@/lib/supply/store";
 import { STATUS_LABEL } from "@/lib/roster/store";
@@ -89,13 +89,12 @@ const SHORTCUTS = [
   { href: "/accounts/reports?tab=sales", label: "التقارير", icon: FileBarChart },
   { href: "/accounts/reports?tab=debts", label: "الديون", icon: BarChart3 },
   { href: "/store", label: "المشتريات", icon: ShoppingCart },
-  { href: "/station/letters/new", label: "كتاب تخويل", icon: FileSignature },
   { href: "/roster/attendance", label: "الحضور", icon: Users },
   { href: "/sync", label: "المزامنة", icon: RefreshCw },
 ];
 
 /** «اللوحة العامة»: the day and the month at a glance, with what needs attention in every station on
- *  this device — sales, money in, debts, shortages, expiry, quotations, service, purchases, staff, letters. */
+ *  this device — sales, money in, debts, shortages, expiry, quotations, service, purchases, staff. */
 export default function GeneralBoard() {
   const read = useCallback(() => {
     const p = getPrefs();
@@ -110,7 +109,6 @@ export default function GeneralBoard() {
       purchases: purchasesGlance(),
       smart: smartAlerts(),
       roster: rosterToday(),
-      letters: lettersGlance(),
     };
   }, []);
   const [v, reload] = useLocal(read);
@@ -313,12 +311,6 @@ export default function GeneralBoard() {
               <Num label="لم يحضر" value={String((extra.roster.count.absent ?? 0) + (extra.roster.count.pending ?? 0))} tone={extra.roster.count.absent ? "text-red-600" : ""} />
             </div>
             {extra.roster.absent.length > 0 ? <p className="text-xs text-muted">{STATUS_LABEL.pending}: {extra.roster.absent.join("، ")}</p> : <p className="text-xs text-muted">من {extra.roster.total} موظف.</p>}
-          </Box>
-        )}
-        {on("letters") && extra.letters.used && (
-          <Box icon={FileSignature} title="كتب التخويل" href="/station/letters" testId="dash-letters">
-            <p className="mb-2 text-xs text-muted">هذا الشهر: <b className="tabular-nums">{extra.letters.month}</b> كتاب{extra.letters.cancelled ? ` (منها ${extra.letters.cancelled} ملغى)` : ""}</p>
-            <ul className="flex flex-col gap-1 text-sm">{extra.letters.latest.map((l) => <li key={l.id} className={`flex items-center gap-2 rounded-lg bg-canvas px-2 py-1 ${l.cancelled ? "opacity-60" : ""}`}><Link href={`/station/letters/view/${l.id}`} className="font-mono text-xs underline" dir="ltr">{l.no}</Link><span className="flex-1 truncate">{l.to}</span><span className="text-xs text-muted tabular-nums">{l.date}</span></li>)}</ul>
           </Box>
         )}
         {on("topItems") && (

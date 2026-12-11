@@ -75,7 +75,6 @@ export function FeaturesSettings({ p, set }: { p: StationPrefs; set: (patch: Par
       <Feature icon={Trash2} title="التفريغ التلقائي لسلة المحذوفات" hint="الفواتير المحذوفة تُحذف نهائياً بعد المدة المحدّدة. أطفئه لتبقى حتى تُحذف يدوياً." on={p.trashDays > 0} onChange={(v) => set({ trashDays: v ? 30 : 0 })} testId="feat-trash">
         <N label="بعد" value={p.trashDays || 30} min={1} onChange={(v) => set({ trashDays: Math.max(1, v) })} />
       </Feature>
-      <Feature icon={FileSignature} title="كتب التخويل" hint="كتاب رسمي لنقل المواد واستلامها: الطريق والسائق والمركبة والمواد، برمز QR — نصه من قسم «كتب التخويل» في الإعدادات." on={p.letters} onChange={(v) => set({ letters: v })} testId="feat-letters" />
       <Feature icon={Wrench} title="أجهزة المختبرات والصيانة" hint="الأجهزة المباعة لكل مختبر برقمها التسلسلي وضمانها، ومواعيد الصيانة مع التذكير، وبلاغات الأعطال." on={p.service} onChange={(v) => set({ service: v })} testId="feat-service">
         <N label="التذكير قبل الصيانة بـ" value={p.serviceWarnDays} min={1} max={90} onChange={(v) => set({ serviceWarnDays: v })} />
         <N label="الضمان الافتراضي" value={p.warrantyMonths} max={120} suffix="شهر" onChange={(v) => set({ warrantyMonths: v })} />

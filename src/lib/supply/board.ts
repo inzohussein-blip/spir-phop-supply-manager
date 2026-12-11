@@ -2,12 +2,11 @@
 
 /**
  * «اللوحة العامة» beyond the day: the month so far against the same days of the month before, the
- * last 14 days, and a glance at the other stations on this device (purchases, staff, letters).
+ * last 14 days, and a glance at the other stations on this device (purchases, staff).
  * Reads only — nothing here writes a record.
  */
 
 import { periodTotals } from "./analytics";
-import { getLetters } from "./letters";
 import { getPurchases, getSuppliers } from "@/lib/purchasing/store";
 import { rosterCtx, dayStatus, type DayStatus } from "@/lib/roster/store";
 import { addDays, readLS, todayYmd } from "@/lib/local/util";
@@ -74,14 +73,3 @@ export function rosterToday(today = todayYmd()) {
   return { total: staff.length, count, absent: absent.slice(0, 6) };
 }
 
-/** «كتب التخويل»: this month's letters and the latest ones. */
-export function lettersGlance(today = todayYmd()) {
-  const all = getLetters();
-  const month = all.filter((l) => l.letter_date.startsWith(today.slice(0, 7)));
-  return {
-    used: all.length > 0,
-    month: month.length,
-    cancelled: month.filter((l) => l.status === "cancelled").length,
-    latest: all.slice(0, 4).map((l) => ({ id: l.id, no: l.letter_no, date: l.letter_date, to: l.authorized_name || l.recipient, cancelled: l.status === "cancelled" })),
-  };
-}

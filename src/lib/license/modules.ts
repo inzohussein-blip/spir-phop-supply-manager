@@ -1,8 +1,8 @@
 /** What a company code can switch on (shared by the server, the stations and the code manager). */
 export const LICENSE_MODULES = [
   { id: "station", label: "محطة البيع", path: "/station" },
+  { id: "orders", label: "الطلبات أونلاين", path: "/orders" },
   { id: "accounts", label: "الحسابات والإحصائيات", path: "/accounts" },
-  { id: "letters", label: "كتب التخويل (في محطة البيع)", path: "/station/letters" },
   { id: "guide", label: "الأجهزة والصيانة", path: "/guide" },
   { id: "purchasing", label: "المشتريات والمخزن", path: "/store" },
   { id: "roster", label: "محطة الكادر والدوام", path: "/roster" },
@@ -12,7 +12,7 @@ export const LICENSE_MODULES = [
 export type LicenseModule = (typeof LICENSE_MODULES)[number]["id"];
 export const MODULE_IDS = LICENSE_MODULES.map((m) => m.id) as LicenseModule[];
 /** A new code gets the local stations; the full admin panel is switched on per code. */
-export const DEFAULT_MODULES: LicenseModule[] = ["station", "accounts", "letters", "guide", "purchasing", "roster"];
+export const DEFAULT_MODULES: LicenseModule[] = ["station", "orders", "accounts", "guide", "purchasing", "roster"];
 export const moduleLabel = (id: string) => LICENSE_MODULES.find((m) => m.id === id)?.label ?? id;
 /** «محطة الإحصائيات» was merged into «الحسابات والإحصائيات»: a code that still carries "stats" opens it. */
 const MERGED: Record<string, LicenseModule> = { stats: "accounts" };

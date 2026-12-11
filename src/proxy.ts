@@ -30,12 +30,12 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isLogin = pathname === "/login";
   // Public routes that need no login: the version chooser (portal) and the offline
-  // local stations (sales, accounts, statistics, letters, purchasing, staff) — all
+  // local stations (sales, accounts, statistics, orders, purchasing, staff) — all
   // browser-storage only, no database.
   // Whole path segments only, so e.g. "/stations-x" or "/storeroom" stay protected.
   const under = (base: string) => pathname === base || pathname.startsWith(base + "/");
   // /license is the owner's code manager (its own password, no lab login).
-  const isPublic = ["/welcome", "/station", "/accounts", "/stats", "/letters", "/guide", "/store", "/roster", "/sync", "/reps", "/mandoob", "/about", "/license", "/signup", "/connect-db", "/verify"].some(under);
+  const isPublic = ["/welcome", "/station", "/accounts", "/stats", "/orders", "/guide", "/store", "/roster", "/sync", "/reps", "/mandoob", "/about", "/license", "/signup", "/connect-db", "/verify"].some(under);
 
   if (isPublic) {
     const res = NextResponse.next();
@@ -103,5 +103,5 @@ export const config = {
   // be served without an auth redirect so public pages can load their assets —
   // and the local stations (public, static files from the CDN: nothing to check,
   // and nothing should run on the server when they open).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api|(?:welcome|station|accounts|stats|letters|guide|store|roster|sync|reps|mandoob|about)(?:/|$)|.*\\.[\\w]+$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api|(?:welcome|station|accounts|stats|orders|guide|store|roster|sync|reps|mandoob|about)(?:/|$)|.*\\.[\\w]+$).*)"],
 };

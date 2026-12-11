@@ -12,7 +12,7 @@ import { LICENSE_MODULES, type LicenseModule } from "@/lib/license/modules";
 export const MODULE_META: Record<LicenseModule, { icon: LucideIcon; color: string; desc: string }> = {
   station: { icon: ShoppingCart, color: "#0d9488", desc: "فواتير البيع للمختبرات، النقدي والآجل والدفعات، عروض الأسعار والمرتجعات، الأسعار الخاصة والعروض." },
   accounts: { icon: Calculator, color: "#0f766e", desc: "اللوحة العامة، كشف الحسابات والأرباح، التقارير المتقدمة مع Excel، والإحصائيات لكل جهاز ومختبر." },
-  letters: { icon: FileSignature, color: "#7c3aed", desc: "كتب التخويل لنقل المواد: الطريق والسائق والمركبة والمواد، والإلغاء والإصدار الجديد ورمز QR." },
+  orders: { icon: FileSignature, color: "#e11d48", desc: "طلبات الزبائن أونلاين: من المخزن، أو من المورّدين (أمازون، شي إن، علي بابا…)، أو سلة برابط؛ مراحل الطلب والشحن والتوصيل وحاسبة السعر." },
   guide: { icon: BookOpen, color: "#4f46e5", desc: "دليل الأجهزة والمواد: مواد كل جهاز بأسعارها ورصيدها وصورها." },
   purchasing: { icon: Package, color: "#d97706", desc: "المشتريات من الموردين والمخزن والدفعات وتواريخ الانتهاء والجرد واقتراح الشراء." },
   roster: { icon: Users, color: "#0284c7", desc: "المناوبات والحضور والإجازات والسلف وكشف الرواتب." },
