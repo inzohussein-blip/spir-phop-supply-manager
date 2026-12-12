@@ -53,12 +53,12 @@ const { B, ok, launch, done, kv, resetLocal } = require('./lib.cjs');
   await p.goto(B + '/store'); await p.waitForSelector('[data-testid="purchase-form"]');
   ok((await p.locator('body').innerText()).includes(`${DEV}: Fit Me Foundation × 12`), 'purchasing: the purchase shows its device, then material × quantity');
   await p.fill('input[aria-label="اسم المورّد"]', SUP);
-  await p.fill('input[aria-label="قسم السطر 1"]', DEV); await p.fill('input[aria-label="منتج السطر 1"]', 'glucose kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', DEV); await p.fill('input[aria-label="منتج السطر 1"]', 'fit me foundation');
   ok((await p.inputValue('input[aria-label="سعر السطر 1"]')) === '25000', 'a known material of the device brings its cost as the price');
   await p.locator('input[aria-label="عدد السطر 1"]').fill('8');
   await p.click('[data-testid="purchase-save"]'); await p.waitForTimeout(800);
   const items2 = await kv(p, 'station.items.v1');
-  ok(items2.filter((i) => i.name.toLowerCase() === 'glucose kit').length === 1 && items2.find((i) => i.name === 'Fit Me Foundation').quantity === 20, 'the same material (any case) is matched: 12 + 8 = 20, not a second item');
+  ok(items2.filter((i) => i.name.toLowerCase() === 'fit me foundation').length === 1 && items2.find((i) => i.name === 'Fit Me Foundation').quantity === 20, 'the same material (any case) is matched: 12 + 8 = 20, not a second item');
   ok(await p.locator('aside a[href="/guide"]').count() >= 1 && await p.locator('aside a[href="/accounts"]').count() >= 1 && await p.locator('aside a[href="/station"]').count() >= 1, 'purchasing menu: «المحطات المرتبطة» (sales, devices, accounts)');
   // One page for purchases, stock and prices: the menu has one entry for it, its stock tab lists the
   // material with its price, and the sales station's «المنتجات والأسعار» opens the same page.
@@ -68,7 +68,7 @@ const { B, ok, launch, done, kv, resetLocal } = require('./lib.cjs');
   await p.goto(B + '/store/inventory'); await p.waitForSelector('[data-testid="item-entry"]');
   await p.click('[data-testid="entry-kind-purchase"]'); await p.waitForSelector('input[aria-label="اسم المورّد"]');
   await p.click('[data-testid="view-purchases"]');
-  ok((await p.getByTestId('purchases-log').innerText()).toLowerCase().includes(`${DEV}: glucose kit × 8`.toLowerCase()), 'the sales station\'s items page: buying from a supplier and the purchases log too');
+  ok((await p.getByTestId('purchases-log').innerText()).toLowerCase().includes(`${DEV}: fit me foundation × 8`.toLowerCase()), 'the sales station\'s items page: buying from a supplier and the purchases log too');
 
   // ── Accounts reads purchasing and the stock ──
   await p.goto(B + '/accounts/stock'); await p.waitForSelector('[data-testid="accounts-stock"]', { timeout: 20000 });

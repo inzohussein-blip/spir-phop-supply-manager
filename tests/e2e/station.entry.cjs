@@ -88,7 +88,7 @@ const fs = require('node:fs');
   await p.getByTestId('share-whatsapp').click();
   await p.waitForFunction(() => window.__shared, null, { timeout: 20000 });
   const winName = await p.evaluate(() => window.__shared);
-  ok(/^mkhtbr-alakhtbar-[\x20-\x7e]*\.pdf$/.test(winName), `WhatsApp on Windows: the PDF's name in Latin letters (${winName})`);
+  ok(/^zbwn-alakhtbar-[\x20-\x7e]*\.pdf$/.test(winName), `WhatsApp on Windows: the PDF's name in Latin letters (${winName})`);
   await popup.close();
 
   // ── Stock ──
