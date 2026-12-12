@@ -39,9 +39,9 @@ export function buildSale(input: SaleInput, opts: { stock?: boolean; giveBack?: 
   { ok: false; error: string } | { ok: true; lines: SaleLine[]; need: Map<string, number>; totals: Totals } {
   const stock = opts.stock !== false;
   const lines = cleanLines(input);
-  if (!lines.length) return { ok: false, error: "أضف مادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false, error: "أضف منتج واحد على الأقل" };
   const byId = new Map(getItems().map((i) => [i.id, i]));
-  if (lines.some((l) => !byId.has(l.itemId))) return { ok: false, error: "مادة غير موجودة — حدّث الصفحة" };
+  if (lines.some((l) => !byId.has(l.itemId))) return { ok: false, error: "منتج غير موجودة — حدّث الصفحة" };
   const back = qtyByItem((opts.giveBack ?? []).map((l) => ({ id: l.item_id, qty: l.qty })));
   const need = qtyByItem(lines.map((l) => ({ id: l.itemId, qty: l.qty })));
   if (stock) {
@@ -106,7 +106,7 @@ function payOf(input: SaleInput): Pick<Sale, "pay" | "due_date"> {
  */
 export async function createSale(input: SaleInput): Promise<{ ok: boolean; id?: string; error?: string }> {
   const lab = getLabs().find((l) => l.id === input?.labId);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const b = buildSale(input);
   if (!b.ok) return b;
   const date = saleDate(input.date);
@@ -144,7 +144,7 @@ export async function updateSale(id: string, input: SaleInput): Promise<{ ok: bo
   if (old.status !== "done") return { ok: false, error: "الفاتورة ملغاة — لا يمكن تعديلها" };
   if (hasReturns(id)) return { ok: false, error: "على الفاتورة مرتجع — احذف المرتجع أولاً لتعديلها" };
   const lab = getLabs().find((l) => l.id === input?.labId);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const b = buildSale(input, { giveBack: old.lines });
   if (!b.ok) return b;
   const date = saleDate(input.date);
@@ -216,7 +216,7 @@ export async function restoreSale(id: string): Promise<{ ok: boolean; error?: st
   if (s.status === "done") {
     const need = qtyByItem(s.lines.map((l) => ({ id: l.item_id, qty: l.qty })));
     const items = new Map(getItems().map((i) => [i.id, i]));
-    const short = [...need].filter(([iid, q]) => (items.get(iid)?.quantity ?? 0) < q).map(([iid]) => items.get(iid)?.name ?? "مادة محذوفة");
+    const short = [...need].filter(([iid, q]) => (items.get(iid)?.quantity ?? 0) < q).map(([iid]) => items.get(iid)?.name ?? "منتج محذوف");
     if (short.length) return { ok: false, error: `الكمية غير كافية في المخزن: ${short.join("، ")}` };
     const free = lotBalances();
     const lots = getLots();
@@ -247,7 +247,7 @@ export function purgeExpiredTrash(now = Date.now()): number {
 /** What was paid on these invoices (receipts tied to them): kept as the lab's credit if they go. */
 export const paidOnSales = (ids: string[]) => { const set = new Set(ids); return getPayments().filter((p) => p.sale_id && set.has(p.sale_id)).reduce((a, p) => a + p.amount, 0); };
 /** The note shown before an invoice with payments is cancelled or deleted. */
-export const paidNote = (ids: string[]) => { const v = paidOnSales(ids); return v > 0 ? `عليها دفعات بمبلغ ${v.toLocaleString("en-US")} — تبقى في حساب المختبر رصيداً له (تظهر في كشف حسابه).` : ""; };
+export const paidNote = (ids: string[]) => { const v = paidOnSales(ids); return v > 0 ? `عليها دفعات بمبلغ ${v.toLocaleString("en-US")} — تبقى في حساب الزبون رصيداً له (تظهر في كشف حسابه).` : ""; };
 export async function cancelSale(id: string): Promise<{ ok: boolean; error?: string }> {
   const sales = getSales();
   const s = sales.find((x) => x.id === id);
@@ -293,7 +293,7 @@ function labBalance(labId: string): number {
 }
 export async function addPayment(v: { lab_id: string; amount: number; date?: string; method?: Payment["method"]; note?: string; sale_id?: string; rep?: string; time?: string; received_by?: string; for_text?: string }): Promise<{ ok: boolean; id?: string; error?: string }> {
   const lab = getLabs().find((l) => l.id === v.lab_id);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const amount = Math.round(Number(v.amount) || 0);
   if (amount <= 0) return { ok: false, error: "أدخل مبلغاً صحيحاً" };
   const num = nextNumber(K.receiptCounter, getPayments().map((x) => ({ no: x.receipt_no, ref: x.receipt_ref })), 0);
@@ -348,7 +348,7 @@ export async function createReturn(saleId: string, v: { lines: { line: number; q
     }
     lines.push({ line: i, item_id: sl.item_id, item_name: sl.item_name, qty, unit_price: Math.round(unit), amount: Math.round(unit * qty), unit_cost: sl.unit_cost, ...(lots.length ? { lots } : {}) });
   }
-  if (!lines.length) return { ok: false, error: "حدّد كمية مادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false, error: "حدّد كمية منتج واحد على الأقل" };
   const num = nextNumber(K.returnCounter, getReturns().map((r) => ({ no: r.return_no, ref: r.return_ref })), 0);
   const ret: SaleReturn = {
     id: newId(), return_no: num.no, return_ref: num.ref, sale_id: sale.id, sale_ref: saleRef(sale), lab_id: sale.lab_id, lab_name: sale.lab_name,
@@ -372,7 +372,7 @@ export async function deleteReturn(id: string): Promise<{ ok: boolean; error?: s
   const moves = getMoves().filter((m) => m.returnId === id);
   const need = qtyByItem(moves.map((m) => ({ id: m.itemId, qty: m.qty })));
   const items = new Map(getItems().map((i) => [i.id, i]));
-  const short = [...need].filter(([iid, q]) => (items.get(iid)?.quantity ?? 0) < q).map(([iid]) => items.get(iid)?.name ?? "مادة محذوفة");
+  const short = [...need].filter(([iid, q]) => (items.get(iid)?.quantity ?? 0) < q).map(([iid]) => items.get(iid)?.name ?? "منتج محذوف");
   if (short.length) return { ok: false, error: `الكمية غير كافية في المخزن: ${short.join("، ")}` };
   applyOps(moves.map((m) => ({ itemId: m.itemId, qty: -m.qty, kind: "adjust" as const, unit_cost: m.unit_cost, lotId: m.lotId, saleId: r.sale_id, note: "حذف مرتجع" })));
   writeLS(K.returns, getReturns().filter((x) => x.id !== id));
@@ -397,7 +397,7 @@ export function priceFor(labId: string | null | undefined, item: { id: string; p
 export async function savePromo(p: Omit<Promo, "id"> & { id?: string }): Promise<{ ok: boolean; error?: string }> {
   const buy = Math.round(Number(p.buy)), free = Math.round(Number(p.free));
   if (!(buy >= 1) || !(free >= 1)) return { ok: false, error: "حدّد «اشترِ» و«مجاناً» بأرقام صحيحة" };
-  if (!p.item_id && !p.device_id) return { ok: false, error: "اختر مادة أو جهازاً" };
+  if (!p.item_id && !p.device_id) return { ok: false, error: "اختر منتج أو قسماً" };
   const rec: Promo = { id: p.id || newId(), name: String(p.name ?? "").trim().slice(0, 80) || `${buy} + ${free}`, item_id: p.item_id || undefined, device_id: p.item_id ? undefined : p.device_id || undefined, buy, free, from: p.from || undefined, to: p.to || undefined, active: p.active !== false };
   writeLS(K.promos, [...getPromos().filter((x) => x.id !== rec.id), rec]);
   return { ok: true };

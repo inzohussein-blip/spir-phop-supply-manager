@@ -85,7 +85,7 @@ export function salesIn(from: string, to: string, labId = "", rep = ""): Sale[] 
 export const salesReps = () => [...new Set(getSales().map((s) => s.rep).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, "ar"));
 
 /** The financial statement for a period and (optionally) one lab and / or one sales rep. */
-/** «المواد المجانية في مربع الإجمالي» is off (the default): free items stay out of the totals. */
+/** «المنتجات المجانية في مربع الإجمالي» is off (the default): free items stay out of the totals. */
 function freeOutOfTotals(): boolean {
   return readLS<{ freeInTotals?: boolean }>(K.prefs, {}).freeInTotals !== true;
 }
@@ -106,7 +106,7 @@ export function financeReport(from: string, to: string, labId = "", rep = ""): R
   });
   const retOf = (pred: (r: SaleReturn) => boolean) => rets.filter(pred).reduce((a, r) => ({ v: a.v + r.total, c: a.c + r.cost_total }), { v: 0, c: 0 });
   const sum = (f: (s: Sale) => number, xs = list) => xs.reduce((a, s) => a + f(s), 0);
-  // «المواد المجانية في مربع الإجمالي» (Settings) off: free items add nothing to the sales and take
+  // «المنتجات المجانية في مربع الإجمالي» (Settings) off: free items add nothing to the sales and take
   // nothing off as a discount — as on the printed invoice (an invoice that counted them at their
   // price, the newer ones, has them taken out again; the older ones never had them in).
   const freeOut = freeOutOfTotals();
@@ -126,7 +126,7 @@ export function financeReport(from: string, to: string, labId = "", rep = ""): R
   const back = retOf(() => true);
   return {
     from, to, freeOut,
-    labLabel: (labId ? getLabs().find((l) => l.id === labId)?.name ?? "—" : "كل المختبرات") + (rep ? ` — المندوب: ${rep}` : ""),
+    labLabel: (labId ? getLabs().find((l) => l.id === labId)?.name ?? "—" : "كل الزبائن") + (rep ? ` — المندوب: ${rep}` : ""),
     totals: {
       sales_count: list.length, kits, free_kits: freeKits,
       gross: sum(grossOf), discount: sum(discOf), free_value: sum((s) => s.free_value),
@@ -160,7 +160,7 @@ export async function importPriceList(raw: unknown, addNew: boolean): Promise<{ 
     if (cur) {
       if (cur.price !== price || cur.cost !== cost || cur.discount_pct !== discount_pct) { items = items.map((i) => (i.id === cur.id ? { ...i, price, cost, discount_pct } : i)); updated++; }
     } else if (addNew) {
-      const item: Item = { id: newId(), name, deviceId: x.device ? deviceId(String(x.device).trim().slice(0, 120)) : undefined, price, discount_pct, cost, quantity: 0, unit: String(x.unit ?? "").slice(0, 20) || "كت", is_active: true, ledger: true, ...(x.min_qty != null ? { min_qty: Math.max(0, Math.round(Number(x.min_qty))) } : {}) };
+      const item: Item = { id: newId(), name, deviceId: x.device ? deviceId(String(x.device).trim().slice(0, 120)) : undefined, price, discount_pct, cost, quantity: 0, unit: String(x.unit ?? "").slice(0, 20) || "قطعة", is_active: true, ledger: true, ...(x.min_qty != null ? { min_qty: Math.max(0, Math.round(Number(x.min_qty))) } : {}) };
       items = [...items, item]; added++;
     }
   }
@@ -173,9 +173,9 @@ export async function importPriceList(raw: unknown, addNew: boolean): Promise<{ 
 export interface StationBackup { app: "spir-supply-station"; version: 1; at: number; data: Record<string, string>; keys?: string[] }
 const BACKUP_KEYS = [K.labs, K.devices, K.items, K.moves, K.sales, K.settings, K.counter, K.trash, K.prefs, K.pages,
   K.lots, K.payments, K.receiptCounter, K.returns, K.returnCounter, K.quotes, K.quoteCounter, K.labPrices, K.promos, K.counts,
-  "station.units.v1", "station.visits.v1", "station.tickets.v1", "station.staff.v1", "station.audit.v1",
-  // «كتب التخويل» is part of the station.
-  "letters.letters.v1", "letters.settings.v1", "letters.counter.v1"];
+  "station.staff.v1", "station.audit.v1",
+  // «الطلبات أونلاين» go with the station backup.
+  "orders.orders.v1", "orders.settings.v1", "orders.counter.v1", "orders.platforms.v1", "orders.couriers.v1", "orders.settlements.v1", "orders.photos.v1"];
 /** What the first backups held (before «keys» was written into the file). */
 const FIRST_BACKUP_KEYS = [K.labs, K.devices, K.items, K.moves, K.sales, K.settings, K.counter];
 
@@ -213,23 +213,23 @@ export const syncedCount = () => kvSyncedEntries().length;
 export async function loadDemo(): Promise<boolean> {
   if (hasData()) return false;
   const dev = (name: string, kind: string): Device => ({ id: newId(), name, kind });
-  const d = [dev("Sysmex XN-350", "Hematology — دم"), dev("Mindray BS-240", "Chemistry — كيمياء"), dev("Maglumi 800", "Immunology — هرمونات")];
+  const d = [dev("العناية بالبشرة", "Skincare — عناية بالبشرة"), dev("المكياج", "Makeup — مكياج"), dev("الملابس", "Clothing — ملابس")];
   writeLS(K.devices, d);
   const item = (name: string, dv: Device, price: number, pct: number, cost: number, qty: number): Item =>
-    ({ id: newId(), name, deviceId: dv.id, price, discount_pct: pct, cost, quantity: qty, unit: "كت", is_active: true, ledger: true });
+    ({ id: newId(), name, deviceId: dv.id, price, discount_pct: pct, cost, quantity: qty, unit: "قطعة", is_active: true, ledger: true });
   const demoItems = [
-    item("CBC Diluent 20L", d[0], 150000, 5, 110000, 40),
-    item("CBC Lyse 1L", d[0], 120000, 0, 85000, 30),
-    item("Glucose Kit", d[1], 45000, 10, 30000, 60),
-    item("Urea Kit", d[1], 50000, 10, 32000, 50),
-    item("TSH Kit (100T)", d[2], 250000, 5, 180000, 20),
-    item("Vitamin D Kit (100T)", d[2], 300000, 0, 210000, 15),
+    item("COSRX Snail Essence 100ml", d[0], 150000, 5, 110000, 40),
+    item("Beauty of Joseon Sunscreen", d[0], 120000, 0, 85000, 30),
+    item("Fit Me Foundation", d[1], 45000, 10, 30000, 60),
+    item("Rom&nd Lip Tint", d[1], 50000, 10, 32000, 50),
+    item("SHEIN Summer Dress", d[2], 250000, 5, 180000, 20),
+    item("Oversized Hoodie", d[2], 300000, 0, 210000, 15),
   ];
   writeLS(K.items, demoItems);
   addMoves(demoItems.map((i) => ({ itemId: i.id, qty: i.quantity, kind: "in" as const, unit_cost: i.cost, note: "رصيد افتتاحي" })));
   const lab = (name: string, owner: string, phone: string, city: string, active = true): Lab =>
     ({ id: newId(), name, owner_name: owner, phone, city, is_active: active, created_at: Date.now() });
-  writeLS(K.labs, [lab("مختبر الشفاء", "د. أحمد علي", "07701234567", "بغداد"), lab("مختبر النور", "د. سارة حسين", "07809876543", "بغداد"), lab("مختبر الحياة", "د. علي كاظم", "07501112233", "النجف", false)]);
+  writeLS(K.labs, [lab("زينب علي", "زينب علي", "07701234567", "بغداد"), lab("مريم حسين", "مريم حسين", "07809876543", "بغداد"), lab("نور كاظم", "نور كاظم", "07501112233", "النجف", false)]);
   return true;
 }
 
@@ -270,8 +270,8 @@ export function statsData(from: string, now: string, to = ""): StatsData {
       free_kits: lines.filter((l) => l.is_free).reduce((a, l) => a + l.qty, 0),
     },
     labs: { total: labs.length, active: labs.filter((l) => l.is_active).length, buying: new Set(list.map((s) => s.lab_id)).size },
-    byDevice: group((l) => l.device_name ?? "بدون جهاز")
-      .map(([label, ls]) => { const back = retOfLine((sl) => (sl.device_name ?? "بدون جهاز") === label); return { label, sub: ls.find((l) => l.device_kind)?.device_kind ?? null, kits: ls.reduce((a, l) => a + l.qty, 0) - back.kits, profit: ls.reduce((a, l) => a + profitOf(l), 0) - back.profit }; })
+    byDevice: group((l) => l.device_name ?? "بدون قسم")
+      .map(([label, ls]) => { const back = retOfLine((sl) => (sl.device_name ?? "بدون قسم") === label); return { label, sub: ls.find((l) => l.device_kind)?.device_kind ?? null, kits: ls.reduce((a, l) => a + l.qty, 0) - back.kits, profit: ls.reduce((a, l) => a + profitOf(l), 0) - back.profit }; })
       .sort((a, b) => b.kits - a.kits),
     byKind: group((l) => l.device_kind || "غير محدد")
       .map(([label, ls]) => { const back = retOfLine((sl) => (sl.device_kind || "غير محدد") === label); return { label, kits: ls.reduce((a, l) => a + l.qty, 0) - back.kits, profit: ls.reduce((a, l) => a + profitOf(l), 0) - back.profit }; })

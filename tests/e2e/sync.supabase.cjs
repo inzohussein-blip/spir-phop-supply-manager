@@ -48,7 +48,7 @@ const { PG, freshDb, fakeSupabase, waitFor } = require('./pgfake.cjs');
 
   // ── Device A: works alone, then links; wrong details are explained ──
   const A = await device('A');
-  await addVisit(A.p, 'مختبر سوبابيس 1');
+  await addVisit(A.p, 'زبون سوبابيس 1');
   await settings(A.p);
   ok((await A.p.locator('[data-testid="sync-panel"]').innerText()).includes('غير مربوط'), 'not linked: data on this device only');
   ok((await link(A.p, { password: 'wrong' })).includes('تعذّر الدخول'), 'wrong password → «تعذّر الدخول»');
@@ -56,12 +56,12 @@ const { PG, freshDb, fakeSupabase, waitFor } = require('./pgfake.cjs');
   const m1 = await link(A.p);
   ok(m1.includes('تم الربط'), `A linked (${m1})`);
   ok(await synced(A.p), 'A: first sync done (empty lab database → this device uploads)');
-  ok((await remoteNames()).includes('مختبر سوبابيس 1'), 'A\'s visit is in the lab database');
+  ok((await remoteNames()).includes('زبون سوبابيس 1'), 'A\'s visit is in the lab database');
   ok((await db.query(`select count(*)::int as n from lab_sync_records where coll in ('station.labs.v1', 'station.items.v1', 'station.devices.v1')`))[0].n === 3, 'A\'s lab, item and device uploaded record by record');
 
   // ── Device B: has its own visit; merges ──
   const B2 = await device('B', -2 * 3600_000); // its clock is 2 hours behind
-  await addVisit(B2.p, 'مختبر سوبابيس 2');
+  await addVisit(B2.p, 'زبون سوبابيس 2');
   await settings(B2.p);
   const m2 = await link(B2.p);
   ok(m2.includes('تم الربط') && /\d+ سجلاً/.test(m2), `B linked; told the lab database has records (${m2})`);
@@ -70,37 +70,37 @@ const { PG, freshDb, fakeSupabase, waitFor } = require('./pgfake.cjs');
   await B2.p.click('button:has-text("دمج بيانات هذا الجهاز معها")');
   await synced(B2.p);
   const bNames = await names(B2.p);
-  ok(bNames.includes('مختبر سوبابيس 1') && bNames.includes('مختبر سوبابيس 2'), `merge: B has both sales (${bNames.join(' / ')})`);
-  ok((await remoteNames()).includes('مختبر سوبابيس 2'), 'merge: B\'s visit reached the lab database');
+  ok(bNames.includes('زبون سوبابيس 1') && bNames.includes('زبون سوبابيس 2'), `merge: B has both sales (${bNames.join(' / ')})`);
+  ok((await remoteNames()).includes('زبون سوبابيس 2'), 'merge: B\'s visit reached the lab database');
   await syncNow(A.p);
-  ok((await names(A.p)).includes('مختبر سوبابيس 2'), 'A received B\'s visit');
+  ok((await names(A.p)).includes('زبون سوبابيس 2'), 'A received B\'s visit');
 
   // ── Device C: «use the lab's data», then restore its own ──
   const C = await device('C');
-  await addVisit(C.p, 'مختبر الجهاز الثالث');
+  await addVisit(C.p, 'زبون الجهاز الثالث');
   await settings(C.p);
   await link(C.p);
   await C.p.waitForSelector('[data-testid="sync-join"]', { timeout: 15000 });
   await C.p.click('button:has-text("استخدام بيانات الشركة")');
   await synced(C.p);
   let cNames = await names(C.p);
-  ok(cNames.includes('مختبر سوبابيس 1') && cNames.includes('مختبر سوبابيس 2') && !cNames.includes('مختبر الجهاز الثالث'), `replace: C shows the company's sales only (${cNames.join(' / ')})`);
-  ok(!(await remoteNames()).includes('مختبر الجهاز الثالث'), 'replace: C\'s own visit was not sent to the lab');
+  ok(cNames.includes('زبون سوبابيس 1') && cNames.includes('زبون سوبابيس 2') && !cNames.includes('زبون الجهاز الثالث'), `replace: C shows the company's sales only (${cNames.join(' / ')})`);
+  ok(!(await remoteNames()).includes('زبون الجهاز الثالث'), 'replace: C\'s own visit was not sent to the lab');
   await C.p.click('button:has-text("استرجاع بيانات الجهاز قبل الربط")');
   await C.p.waitForTimeout(1500);
   cNames = await names(C.p);
-  ok(cNames.length === 1 && cNames[0] === 'مختبر الجهاز الثالث', 'restore: C is back to its own data');
+  ok(cNames.length === 1 && cNames[0] === 'زبون الجهاز الثالث', 'restore: C is back to its own data');
   ok((await C.p.locator('[data-testid="sync-panel"]').innerText()).includes('غير مربوط'), 'restore: C is unlinked');
 
   // ── A deletes a lab → gone on B ──
   const remoteLabs = async () => (await db.query(`select data from lab_sync_records where coll = 'station.labs.v1' and not deleted`)).map((r) => r.data.name);
-  await A.p.goto(B + '/station/labs'); await A.p.waitForSelector('td:has-text("مختبر سوبابيس 2")', { timeout: 15000 });
-  await A.p.locator('tr:has-text("مختبر سوبابيس 2")').getByRole('button', { name: 'حذف' }).click(); await A.p.waitForTimeout(600);
+  await A.p.goto(B + '/station/labs'); await A.p.waitForSelector('td:has-text("زبون سوبابيس 2")', { timeout: 15000 });
+  await A.p.locator('tr:has-text("زبون سوبابيس 2")').getByRole('button', { name: 'حذف' }).click(); await A.p.waitForTimeout(600);
   await syncNow(A.p);
-  ok(!(await remoteLabs()).includes('مختبر سوبابيس 2'), 'deletion reached the company database');
+  ok(!(await remoteLabs()).includes('زبون سوبابيس 2'), 'deletion reached the company database');
   await syncNow(B2.p);
-  ok(!((await kv(B2.p, 'station.labs.v1')) || []).some((l) => l.name === 'مختبر سوبابيس 2'), 'B no longer has the deleted lab (its invoices keep the name)');
-  ok((await names(B2.p)).includes('مختبر سوبابيس 2'), 'the invoice made for it is still there');
+  ok(!((await kv(B2.p, 'station.labs.v1')) || []).some((l) => l.name === 'زبون سوبابيس 2'), 'B no longer has the deleted lab (its invoices keep the name)');
+  ok((await names(B2.p)).includes('زبون سوبابيس 2'), 'the invoice made for it is still there');
 
   // ── Both offline change the lab name; the later change wins everywhere ──
   const setName = async (p, name) => {
@@ -108,15 +108,15 @@ const { PG, freshDb, fakeSupabase, waitFor } = require('./pgfake.cjs');
     await p.fill('[data-testid="set-company"]', name); await p.locator('[data-testid="set-company"]').blur(); await p.waitForTimeout(400);
   };
   await A.ctx.setOffline(true); await B2.ctx.setOffline(true);
-  await setName(A.p, 'مختبر أ (قديم)');
+  await setName(A.p, 'زبون أ (قديم)');
   await A.p.waitForTimeout(300);
-  await setName(B2.p, 'مختبر ب (أحدث)');
+  await setName(B2.p, 'زبون ب (أحدث)');
   ok(/بانتظار الإرسال/.test(await B2.p.locator('[data-testid="sync-state"]').innerText()), 'offline: the change waits to be sent (the station keeps working)');
   ok(await B2.p.locator('[data-testid="sync-clock"]').count() === 1, 'B is told its clock is off (and that sync corrects it)');
   await A.ctx.setOffline(false); await B2.ctx.setOffline(false);
   await syncNow(A.p); await syncNow(B2.p); await syncNow(A.p);
   const la = (await kv(A.p, 'station.settings.v1'))?.companyName, lb = (await kv(B2.p, 'station.settings.v1'))?.companyName;
-  ok(la === 'مختبر ب (أحدث)' && lb === 'مختبر ب (أحدث)', `the later change wins on both — even from B, whose clock is 2 hours behind (${la} / ${lb})`);
+  ok(la === 'زبون ب (أحدث)' && lb === 'زبون ب (أحدث)', `the later change wins on both — even from B, whose clock is 2 hours behind (${la} / ${lb})`);
 
   // ── Records stay text only; the logo travels as its own picture record («مزامنة الصور») ──
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -127,23 +127,23 @@ const { PG, freshDb, fakeSupabase, waitFor } = require('./pgfake.cjs');
   const remoteSettings = (await db.query(`select data from lab_sync_records where coll = 'station.settings.v1'`))[0]?.data;
   ok(!!remoteSettings && !JSON.stringify(remoteSettings).includes('data:'), 'the settings record stays text only (no data URL)');
   ok((await db.query(`select count(*)::int as n from lab_sync_records where coll = 'station.media.v1' and id = 'setting.logo'`))[0].n === 1, 'the logo went as a picture record');
-  await setName(B2.p, 'مختبر ب (بعد الشعار)');
+  await setName(B2.p, 'زبون ب (بعد الشعار)');
   await syncNow(B2.p); await syncNow(A.p);
   const sa = await kv(A.p, 'station.settings.v1'), sbs = await kv(B2.p, 'station.settings.v1');
-  ok(sa?.companyName === 'مختبر ب (بعد الشعار)' && String(sa?.logo).startsWith('data:image'), 'A received B\'s text change and kept its own logo');
+  ok(sa?.companyName === 'زبون ب (بعد الشعار)' && String(sa?.logo).startsWith('data:image'), 'A received B\'s text change and kept its own logo');
   ok(String(sbs?.logo ?? '').startsWith('data:image'), 'B received A\'s logo (picture sync)');
 
   // ── Work done offline arrives later; the other device is told ──
   await B2.ctx.setOffline(true);
-  await addVisit(B2.p, 'مختبر بدون إنترنت');
-  ok((await names(B2.p)).includes('مختبر بدون إنترنت'), 'offline: sale saved on the device');
+  await addVisit(B2.p, 'زبون بدون إنترنت');
+  ok((await names(B2.p)).includes('زبون بدون إنترنت'), 'offline: sale saved on the device');
   await B2.ctx.setOffline(false);
   await syncNow(B2.p);
-  ok((await remoteNames()).includes('مختبر بدون إنترنت'), 'back online: the sale reached the company database');
+  ok((await remoteNames()).includes('زبون بدون إنترنت'), 'back online: the sale reached the company database');
   await settings(A.p); await A.p.click('button:has-text("مزامنة الآن")');
   ok(!!(await waitFor(() => A.p.locator('[data-testid="sync-arrived"]').count(), 15000)), 'A is told updates arrived from the other devices');
   await A.p.click('[data-testid="sync-arrived"] button:has-text("عرضها")');
-  ok((await names(A.p)).includes('مختبر بدون إنترنت'), 'A has the sale made offline on B');
+  ok((await names(A.p)).includes('زبون بدون إنترنت'), 'A has the sale made offline on B');
 
   ok(sb.calls.signIn <= 12, `devices keep their sign-in (${sb.calls.signIn} sign-ins)`);
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

@@ -15,14 +15,14 @@ const group = (xs: Need[]) => {
   return [...m.values()];
 };
 
-/** «توقّع حاجة المختبرات»: labs expected to need their reagents soon, from how often they buy them. */
+/** «توقّع حاجة الزبائن»: labs expected to need their reagents soon, from how often they buy them. */
 export default function StationForecastPage() {
   const prefs = getPrefs();
   const router = useRouter();
   const [span, setSpan] = useState(prefs.forecastDays);
   const f = useMemo(() => forecast(span, prefs.forecastMinOrders), [span, prefs.forecastMinOrders]);
   const [msg, setMsg] = useState("");
-  if (!prefs.forecast) return <p className="text-sm text-muted">توقّع حاجة المختبرات مطفأ من الإعدادات.</p>;
+  if (!prefs.forecast) return <p className="text-sm text-muted">توقّع حاجة الزبائن مطفأ من الإعدادات.</p>;
   const s = getSettings();
 
   async function quoteFor(needs: Need[]) {
@@ -39,17 +39,17 @@ export default function StationForecastPage() {
   return (
     <div>
       <div className="mb-5">
-        <h1 className="flex items-center gap-2 text-2xl font-bold"><CalendarSearch className="size-6" /> توقّع حاجة المختبرات</h1>
-        <p className="mt-1 text-sm text-muted">من فواتير كل مختبر: كم يوماً تمضي عادةً بين طلبين للمادة نفسها، وكم يأخذ منها. يظهر هنا من يُتوقّع أن يطلب قريباً — ذكّره أو جهّز له عرض سعر بكمياته المعتادة.</p>
+        <h1 className="flex items-center gap-2 text-2xl font-bold"><CalendarSearch className="size-6" /> توقّع حاجة الزبائن</h1>
+        <p className="mt-1 text-sm text-muted">من فواتير كل زبون: كم يوماً تمضي عادةً بين طلبين للمنتج نفسه، وكم يأخذ منها. يظهر هنا من يُتوقّع أن يطلب قريباً — ذكّره أو جهّز له عرض سعر بكمياته المعتادة.</p>
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">خلال</span>
         {[3, 7, 14, 30].map((d) => <button key={d} onClick={() => setSpan(d)} className={`rounded-lg border px-3 py-1 ${span === d ? "border-brand bg-brand text-white" : "border-line bg-surface"}`}>{d} يوم</button>)}
-        <span className="ms-auto text-xs text-muted">مادة طُلبت {prefs.forecastMinOrders} مرات على الأقل</span>
+        <span className="ms-auto text-xs text-muted">منتج طُلبت {prefs.forecastMinOrders} مرات على الأقل</span>
       </div>
       {msg && <p className="mb-3 text-sm text-red-600" role="status">{msg}</p>}
       <div className="flex flex-col gap-3" data-testid="forecast-list">
-        {f.soon.length === 0 && <div className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">لا مختبرات يُتوقّع أن تحتاج مواد خلال {span} يوم. تظهر التوقعات بعد أن يطلب المختبر المادة مرتين أو أكثر.</div>}
+        {f.soon.length === 0 && <div className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">لا زبائن يُتوقّع أن تحتاج منتجات خلال {span} يوم. تظهر التوقعات بعد أن يطلب الزبون المنتج مرتين أو أكثر.</div>}
         {group(f.soon).map((needs) => (
           <div key={needs[0].lab_id} data-lab={needs[0].lab_name} className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
             <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -60,7 +60,7 @@ export default function StationForecastPage() {
               </div>
             </div>
             <table className="w-full text-sm">
-              <thead className="text-right text-xs text-muted"><tr><th className="py-1 font-medium">المادة</th><th className="py-1 font-medium">آخر طلب</th><th className="py-1 font-medium">يطلبها كل</th><th className="py-1 font-medium">الكمية المعتادة</th><th className="py-1 font-medium">المتوقّع</th></tr></thead>
+              <thead className="text-right text-xs text-muted"><tr><th className="py-1 font-medium">المنتج</th><th className="py-1 font-medium">آخر طلب</th><th className="py-1 font-medium">يطلبها كل</th><th className="py-1 font-medium">الكمية المعتادة</th><th className="py-1 font-medium">المتوقّع</th></tr></thead>
               <tbody>
                 {needs.map((n) => (
                   <tr key={n.item_id} data-item={n.item_name} className="border-t border-line">

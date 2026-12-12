@@ -10,10 +10,10 @@ import { LICENSE_MODULES, type LicenseModule } from "@/lib/license/modules";
  *  many codes use it (the stations switched on per code, plus the ones every code or everyone has). */
 
 export const MODULE_META: Record<LicenseModule, { icon: LucideIcon; color: string; desc: string }> = {
-  station: { icon: ShoppingCart, color: "#0d9488", desc: "فواتير البيع للمختبرات، النقدي والآجل والدفعات، عروض الأسعار والمرتجعات، الأسعار الخاصة والعروض." },
-  accounts: { icon: Calculator, color: "#0f766e", desc: "اللوحة العامة، كشف الحسابات والأرباح، التقارير المتقدمة مع Excel، والإحصائيات لكل جهاز ومختبر." },
-  letters: { icon: FileSignature, color: "#7c3aed", desc: "كتب التخويل لنقل المواد: الطريق والسائق والمركبة والمواد، والإلغاء والإصدار الجديد ورمز QR." },
-  guide: { icon: BookOpen, color: "#4f46e5", desc: "دليل الأجهزة والمواد: مواد كل جهاز بأسعارها ورصيدها وصورها." },
+  station: { icon: ShoppingCart, color: "#0d9488", desc: "فواتير البيع للزبائن، النقدي والآجل والدفعات، عروض الأسعار والمرتجعات، الأسعار الخاصة والعروض." },
+  accounts: { icon: Calculator, color: "#0f766e", desc: "اللوحة العامة، كشف الحسابات والأرباح، التقارير المتقدمة مع Excel، والإحصائيات لكل جهاز وزبون." },
+  orders: { icon: FileSignature, color: "#e11d48", desc: "طلبات الزبائن أونلاين: من المخزن، أو من المورّدين (أمازون، شي إن، علي بابا…)، أو سلة برابط؛ مراحل الطلب والشحن والتوصيل وحاسبة السعر." },
+  guide: { icon: BookOpen, color: "#4f46e5", desc: "دليل المنتجات: منتجات كل قسم بأسعارها ورصيدها وصورها." },
   purchasing: { icon: Package, color: "#d97706", desc: "المشتريات من الموردين والمخزن والدفعات وتواريخ الانتهاء والجرد واقتراح الشراء." },
   roster: { icon: Users, color: "#0284c7", desc: "المناوبات والحضور والإجازات والسلف وكشف الرواتب." },
   admin: { icon: LayoutDashboard, color: "#5a2a82", desc: "النسخة الكاملة على الإنترنت بقاعدة بيانات الشركة الخاصة: البيع والديون والمخزن والصيانة والتقارير والمستخدمون." },
@@ -26,8 +26,8 @@ export const ALWAYS_STATIONS: { id: string; label: string; short: string; note: 
     desc: "نقل البيانات بين حواسيب الشركة نفسها: بملف، أو تلقائياً عبر الإنترنت أو الشبكة المحلية.",
   },
   {
-    id: "reps", label: "محطة المندوب", short: "مع كل رمز", note: "تعمل على كل حاسوب مفعّل برمز", path: "/reps", icon: Smartphone, color: "#059669", scope: "code",
-    desc: "المندوبون وعمولاتهم ومختبراتهم، وطلباتهم من نافذة «مندوب» على هواتفهم (للشركة المربوطة بالإنترنت).",
+    id: "reps", label: "محطة المندوبين والتوصيل", short: "مع كل رمز", note: "تعمل على كل حاسوب مفعّل برمز", path: "/reps", icon: Smartphone, color: "#059669", scope: "code",
+    desc: "المندوبون وعمولاتهم وزبائنهم، وطلباتهم من نافذة «مندوب» على هواتفهم (للشركة المربوطة بالإنترنت).",
   },
   {
     id: "about", label: "عن التطبيق", short: "للجميع", note: "مفتوحة بلا رمز — شرح فقط ولا تحفظ بيانات", path: "/about", icon: Info, color: "#9333ea", scope: "all",

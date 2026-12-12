@@ -38,16 +38,16 @@ const fs = require('node:fs');
   await ctx.setOffline(true);
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]', { timeout: 20000 });
   ok(true, 'station opens with the network off');
-  await sellTo(p, 'مختبر بدون إنترنت', { free: 1 });
-  ok((await saleLabs(p)).includes('مختبر بدون إنترنت'), 'offline: a sale saved (lab and item added offline too)');
-  ok((await p.locator('#doc-sheet').innerText()).includes('مختبر بدون إنترنت'), 'offline: the invoice opens');
+  await sellTo(p, 'زبون بدون إنترنت', { free: 1 });
+  ok((await saleLabs(p)).includes('زبون بدون إنترنت'), 'offline: a sale saved (lab and item added offline too)');
+  ok((await p.locator('#doc-sheet').innerText()).includes('زبون بدون إنترنت'), 'offline: the invoice opens');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /تنزيل PDF/ }).click()]);
   ok(fs.readFileSync(await dl.path()).subarray(0, 5).toString('latin1') === '%PDF-', 'offline: the invoice becomes a PDF');
-  for (const path of ['/accounts', '/accounts/stats', '/station/letters/new']) {
+  for (const path of ['/accounts', '/accounts/stats', '/orders/new']) {
     const opened = await p.goto(B + path).then(() => p.waitForSelector('main h1', { timeout: 20000 })).then(() => true, () => false);
     ok(opened, `offline: ${path} opens`);
   }
-  const font = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "IBM Plex Sans Arabic"', 'مختبر'); });
+  const font = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "IBM Plex Sans Arabic"', 'زبون'); });
   ok(font, 'offline: Arabic font loaded');
   await ctx.setOffline(false);
 

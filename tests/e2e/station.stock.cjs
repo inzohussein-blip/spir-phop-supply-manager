@@ -1,7 +1,6 @@
 // Stock features and the links between the stations: batches sold first-expiring-first, purchases
 // received into the sales stock (weighted cost; deleted → taken back), reorder → an order that is
-// received, stocktake, the trash emptying itself, the day's dashboard, the authorization letter
-// drawing on stock and suppliers, and one full backup restoring every station in a clean browser.
+// received, stocktake, the trash emptying itself, the day's dashboard, and one full backup restoring every station in a clean browser.
 const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = require('./lib.cjs');
 (async () => {
   const b = await launch();
@@ -14,7 +13,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
     return p;
   };
   const p = await fresh();
-  await sellTo(p, 'مختبر المخزن'); // Test Kit: 500 in stock (no batch), 1 sold → 499
+  await sellTo(p, 'زبون المخزن'); // Test Kit: 500 in stock (no batch), 1 sold → 499
   const itemId = (await kv(p, 'station.items.v1'))[0].id;
   const qty = async () => (await kv(p, 'station.items.v1')).find((i) => i.id === itemId).quantity;
 
@@ -37,7 +36,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await kvPut(p, 'station.items.v1', (await kv(p, 'station.items.v1')).map((i) => (i.id === itemId ? { ...i, quantity: 15 } : i)));
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), invoiceLots: true }); // the expiry/lot columns are off by default
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await boardSale(p, 'مختبر المخزن', [{ item: 'Test Kit', qty: 7 }]);
+  await boardSale(p, 'زبون المخزن', [{ item: 'Test Kit', qty: 7 }]);
   const sale = (await kv(p, 'station.sales.v1')).at(-1);
   const lots = sale.lines[0].lots || [];
   ok(lots.length === 2 && lots[0].lot === 'LOT-B' && lots[0].qty === 5 && lots[1].lot === 'LOT-A' && lots[1].qty === 2, 'first expiring first: 5 from LOT-B, then 2 from LOT-A');
@@ -52,7 +51,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   // material is matched in the shared stock by device and name).
   await p.goto(B + '/store'); await p.waitForSelector('[data-testid="purchase-form"]');
   await p.fill('input[aria-label="اسم المورّد"]', 'مورّد المخزن');
-  await p.fill('input[aria-label="جهاز السطر 1"]', 'Test Device'); await p.fill('input[aria-label="مادة السطر 1"]', 'Test Kit');
+  await p.fill('input[aria-label="قسم السطر 1"]', 'Test Device'); await p.fill('input[aria-label="منتج السطر 1"]', 'Test Kit');
   await p.fill('input[aria-label="عدد السطر 1"]', '10'); await p.fill('input[aria-label="سعر السطر 1"]', '80000');
   await p.fill('input[aria-label="لوت السطر 1"]', 'LOT-P'); await p.fill('input[aria-label="إكسباير السطر 1"]', '2029-01-01');
   const before = (await kv(p, 'station.items.v1')).find((i) => i.id === itemId);
@@ -106,10 +105,6 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   ok((await p.getByTestId('dash-today').innerText()).includes('الفواتير') && await p.getByTestId('dash-attention').count() === 1, 'the board shows the day and «يحتاج انتباهك»');
   ok(await p.getByTestId('dash-kpis').count() === 1 && await p.getByTestId('dash-shortcuts').count() === 1 && await p.getByTestId('dash-trend').count() === 0 && await p.getByTestId('dash-low').count() === 0, 'the lighter board: the month, shortcuts — the rest only when chosen');
   ok((await p.getByTestId('dash-kpis').innerText()).includes('صافي مبيعات الشهر'), 'the month\'s net sales on the board');
-  await p.goto(B + '/station/today'); await p.waitForURL((u) => u.pathname === '/accounts', { timeout: 15000 }).catch(() => {});
-  ok(new URL(p.url()).pathname === '/accounts', 'the old «لوحة اليوم» link opens the general board');
-  await p.goto(B + '/stats'); await p.waitForURL(/\/accounts\/stats$/, { timeout: 15000 }).catch(() => {});
-  ok(new URL(p.url()).pathname === '/accounts/stats', 'the old statistics link opens them in «الحسابات والإحصائيات»');
   await p.goto(B + '/accounts/settings#board'); await p.waitForSelector('[data-testid="board-prefs"]');
   await p.check('[data-testid="board-prefs"] input[aria-label="مبيعات آخر 14 يوماً"]'); await p.waitForTimeout(300);
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-today"]');
@@ -119,23 +114,15 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo, boardSale, nav } = r
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-today"]');
   ok(await p.getByTestId('dash-trend').count() === 0 && await p.getByTestId('dash-kpis').count() === 1, 'and off again');
 
-  // ── The letter draws on the stock, suppliers and staff ──
-  await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]');
-  await p.fill('input[aria-label="المادة 1"]', 'Test Kit');
-  ok(await p.locator('datalist#letter-picks option[value="Test Kit"]').count() === 1 && (await p.locator('#doc-sheet').innerText()).includes('Test Kit')
-    && await p.locator('datalist#letter-recipients option[value="مورّد المخزن"]').count() === 1, 'items from the stock, recipients from purchasing');
-
   // ── One full backup → a clean browser gets every station back ──
-  await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]');
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر النسخة'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل النسخة');
-  await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
+  await kvPut(p, 'orders.orders.v1', [{ id: 'o-backup', no: 1, ref: 'O-1', source: 'supplier', channel: 'manual', date: '2026-01-01', customer: { name: 'زبون النسخة' }, lines: [], itemsTotal: 0, deliveryFee: 0, discount: 0, total: 0, costTotal: 0, deposit: 0, status: 'new', history: [], created_at: Date.now() }]);
   await p.goto(B + '/sync/backup'); await p.waitForSelector('[data-testid="auto-backup"]');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-testid="full-export"]')]);
   const file = await dl.path();
   const q = await fresh();
   await q.goto(B + '/sync/backup'); await q.waitForSelector('[data-testid="auto-backup"]');
   await q.setInputFiles('input[aria-label="ملف النسخة الكاملة"]', file); await q.waitForTimeout(3000);
-  ok(((await kv(q, 'station.sales.v1')) || []).length === 1 && ((await kv(q, 'letters.letters.v1')) || []).length === 1 && ((await kv(q, 'purchasing.suppliers.v1')) || []).length === 1, 'the full backup restored sales, letters and purchasing');
+  ok(((await kv(q, 'station.sales.v1')) || []).length === 1 && ((await kv(q, 'orders.orders.v1')) || []).length === 1 && ((await kv(q, 'purchasing.suppliers.v1')) || []).length === 1, 'the full backup restored sales, online orders and purchasing');
   ok(((await kv(q, 'station.lots.v1')) || []).length === 3 && ((await kv(q, 'station.counts.v1')) || []).length === 1, 'with the batches and the stocktake');
 
   // ── Automatic backup: «تنزيل تلقائي» downloads at once when due ──

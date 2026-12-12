@@ -43,20 +43,20 @@ export function StationImport() {
       {data && (
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-4 text-sm" data-testid="station-summary">
-            <span>المختبرات: <b>{data.labs.length}</b></span><span>المواد: <b>{data.items.length}</b></span>
+            <span>الزبائن: <b>{data.labs.length}</b></span><span>المنتجات: <b>{data.items.length}</b></span>
             <span>الفواتير: <b data-testid="station-sales">{live.length}</b></span><span>سندات القبض: <b>{data.payments.length}</b></span>
           </div>
           <div className="flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={opts.labs} onChange={(e) => setOpts({ ...opts, labs: e.target.checked })} /> المختبرات الجديدة</label>
-            <label className="flex items-center gap-1.5"><input type="checkbox" checked={opts.items} onChange={(e) => setOpts({ ...opts, items: e.target.checked })} /> المواد الجديدة (بلا رصيد)</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={opts.labs} onChange={(e) => setOpts({ ...opts, labs: e.target.checked })} /> الزبائن الجديدة</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={opts.items} onChange={(e) => setOpts({ ...opts, items: e.target.checked })} /> المنتجات الجديدة (بلا رصيد)</label>
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={opts.sales} onChange={(e) => setOpts({ ...opts, sales: e.target.checked })} /> الفواتير وسندات القبض</label>
           </div>
-          <p className="text-xs text-muted">ما أُدخل من قبل لا يتكرر. الفواتير تدخل سجلاً وحسابات للمختبرات، ولا تُنقص مخزن اللوحة.</p>
+          <p className="text-xs text-muted">ما أُدخل من قبل لا يتكرر. الفواتير تدخل سجلاً وحسابات للزبائن، ولا تُنقص مخزن اللوحة.</p>
           <div><button type="button" disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" data-testid="station-import-save"
             onClick={() => start(async () => {
               const r = await importStation(data, opts);
               if (!r.ok) return void toast.error(r.error ?? "تعذّر");
-              const m = `أُضيف: ${r.labs} مختبر، ${r.items} مادة، ${r.sales} فاتورة، ${r.payments} سند قبض${r.skipped ? ` — ${r.skipped} موجود من قبل` : ""}`;
+              const m = `أُضيف: ${r.labs} زبون، ${r.items} منتج، ${r.sales} فاتورة، ${r.payments} سند قبض${r.skipped ? ` — ${r.skipped} موجود من قبل` : ""}`;
               setDone(m); toast.success(m); router.refresh();
             })}>إدخال إلى اللوحة</button></div>
           {done && <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-brand-dark" data-testid="station-import-done">{done}</p>}

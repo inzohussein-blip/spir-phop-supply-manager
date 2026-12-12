@@ -37,10 +37,10 @@ export default function ManualPage() {
     <div>
       <div className="no-print">
         <h1 className="mb-1 flex items-center gap-2 text-2xl font-bold"><BookOpen className="size-6 text-brand" /> طباعة الدليل الكامل</h1>
-        <p className="mb-5 text-sm text-muted">يطبع دليل كل الأجهزة (أو نوعاً واحداً) في ملف واحد: غلاف وفهرس ثم كل جهاز في صفحة جديدة — جاهز للتجليد أو للإرسال للعملاء.</p>
+        <p className="mb-5 text-sm text-muted">يطبع دليل كل الأقسام (أو نوعاً واحداً) في ملف واحد: غلاف وفهرس ثم كل قسم في صفحة جديدة — جاهز للتجليد أو للإرسال للعملاء.</p>
 
         <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
-          <label className="text-sm font-medium">نوع الجهاز
+          <label className="text-sm font-medium">نوع القسم
             <select value={cat} onChange={(e) => setCat(e.target.value)} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2 text-sm">
               <option value="">كل الأنواع ({tests.length})</option>
               {cats.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -49,7 +49,7 @@ export default function ManualPage() {
           <label className="inline-flex items-center gap-1.5 pb-2 text-sm"><input type="checkbox" checked={withCover} onChange={(e) => setWithCover(e.target.checked)} className="accent-[var(--color-brand)]" /> غلاف وفهرس</label>
           <label className="inline-flex items-center gap-1.5 pb-2 text-sm"><input type="checkbox" checked={withImages} onChange={(e) => setWithImages(e.target.checked)} className="accent-[var(--color-brand)]" /> تضمين الصور</label>
           <button onClick={() => window.print()} disabled={chosen.length === 0} className="ms-auto inline-flex items-center gap-1.5 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-            <Printer className="size-4" /> طباعة ({chosen.length} جهاز)
+            <Printer className="size-4" /> طباعة ({chosen.length} قسم)
           </button>
         </div>
 
@@ -80,10 +80,10 @@ export default function ManualPage() {
             <section className="flex min-h-[250mm] flex-col">
               <SopLetterhead settings={settings} />
               <div className="flex flex-1 flex-col items-center justify-center text-center">
-                <div className="text-3xl font-extrabold" style={{ color: SOP_INK }}>دليل الأجهزة والمواد</div>
+                <div className="text-3xl font-extrabold" style={{ color: SOP_INK }}>دليل الأقسام والمنتجات</div>
                 <div className="mt-1 text-sm tracking-wide text-gray-600" dir="ltr">Devices & Materials Guide</div>
                 <div className="mt-6 rounded-full px-5 py-1.5 text-sm font-bold text-white" style={{ background: SOP_ACCENT, ...exact }}>{cat || "جميع الأنواع"}</div>
-                <div className="mt-6 text-sm text-gray-600">عدد الأجهزة: <b>{chosen.length}</b> · تاريخ الطباعة: <span dir="ltr">{new Date().toLocaleDateString("en-CA")}</span></div>
+                <div className="mt-6 text-sm text-gray-600">عدد الأقسام: <b>{chosen.length}</b> · تاريخ الطباعة: <span dir="ltr">{new Date().toLocaleDateString("en-CA")}</span></div>
                 {settings.preparedBy && <div className="mt-1 text-sm text-gray-600">إعداد: <b>{settings.preparedBy}</b></div>}
               </div>
             </section>

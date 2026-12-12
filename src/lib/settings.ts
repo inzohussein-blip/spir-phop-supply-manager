@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, cleanSettings, type AppSettings, type ImageKind } fro
 
 /**
  * Company identity and the report customizer (Settings): everything that shapes
- * the printed invoice, the financial report and the authorization letter. Kept
+ * the printed invoice, and the financial report. Kept
  * as one JSON value plus the images (logo, signature, stamp) under their own keys, in the
  * request's own database (a company's database, or its section of the site's).
  */

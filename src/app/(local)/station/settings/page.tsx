@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Check, Download, HardDrive, Hash, Sparkles, Upload, ListCollapse, UsersRound, Table2, QrCode as QrCodeIcon, Printer, Smartphone, Plus, Pencil, Trash2, X, BellRing, type LucideIcon, Settings, FileText, ToggleRight, RefreshCw, ShieldCheck, FileSignature, History, Maximize2, Building2, Type, MessageCircle, PackageCheck,
+  Check, Download, HardDrive, Hash, Sparkles, Upload, ListCollapse, UsersRound, Table2, QrCode as QrCodeIcon, Printer, Smartphone, Plus, Pencil, Trash2, X, BellRing, type LucideIcon, Settings, FileText, ToggleRight, RefreshCw, ShieldCheck, History, Maximize2, Building2, Type, MessageCircle, PackageCheck,
   DatabaseBackup, HandCoins,
 } from "lucide-react";
 import { ColumnsEditor } from "@/components/docs/ColumnsEditor";
@@ -19,7 +19,6 @@ import { PinCard } from "@/components/local/PinGate";
 import { SyncPanel } from "@/components/local/SyncPanel";
 import { InstallApp } from "@/components/local/InstallApp";
 import { FeaturesSettings } from "@/components/station/FeaturesSettings";
-import { LetterSettingsCards } from "@/components/letters/LetterSettingsCards";
 import { AuditLog } from "@/components/station/AuditLog";
 import { readLS } from "@/lib/local/util";
 import { QrCode } from "@/components/station/QrCode";
@@ -146,15 +145,8 @@ export default function StationSettings() {
           content: (
             <>
               <LetterheadCards s={s} onChanged={reload} />
-              <p className="text-xs text-muted" data-testid="letters-moved">
-                نص كتاب التخويل وعنوانه وخاتمته ومدته في قسم <a href="/station/settings#letters" className="font-semibold text-brand-dark underline">كتب التخويل</a> — والترويسة والشعار والتوقيع والختم هنا تُستخدم فيه.
-              </p>
             </>
           ),
-        },
-        {
-          id: "letters", label: "كتب التخويل", hint: "نص الكتاب والمدة وQR ونسخة الكتب", icon: <FileSignature />,
-          content: <LetterSettingsCards />,
         },
         {
           id: "features", label: "الميزات", hint: "ما تحتاجه شركتك وتطفئ الباقي", icon: <ToggleRight />,
@@ -166,30 +158,30 @@ export default function StationSettings() {
           ),
         },
         {
-          id: "board", label: "شاشة البيع", hint: "المواد والأزرار والتسليم والملصق والمندوبون", icon: <ListCollapse />, badge: boardOn,
+          id: "board", label: "شاشة البيع", hint: "المنتجات والأزرار والتسليم والملصق والمندوبون", icon: <ListCollapse />, badge: boardOn,
           content: (
             <div className="grid max-w-3xl gap-4">
-              <CardBox icon={ListCollapse} title="شاشة البيع" hint="كيف تظهر المواد في لوحة البيع المباشر." testId="prefs-board">
-                <Toggle on={p.collapseGroups} onChange={(v) => set({ collapseGroups: v })} label="طيّ مجموعات الأجهزة" hint="تُفتح المجموعة عند الضغط عليها، والبحث يفتحها كلها" testId="pref-collapse" />
-                <Toggle on={p.showStock} onChange={(v) => set({ showStock: v })} label="إظهار الرصيد على كل مادة" />
-                <Toggle on={p.hideOutOfStock} onChange={(v) => set({ hideOutOfStock: v })} label="إخفاء المواد النافدة من المخزن" testId="pref-hide-out" />
-                <Toggle on={p.warnZeroPrice} onChange={(v) => set({ warnZeroPrice: v })} label="تنبيه قبل طباعة مادة سعرها صفر وليست مجانية" />
+              <CardBox icon={ListCollapse} title="شاشة البيع" hint="كيف تظهر المنتجات في لوحة البيع المباشر." testId="prefs-board">
+                <Toggle on={p.collapseGroups} onChange={(v) => set({ collapseGroups: v })} label="طيّ مجموعات الأقسام" hint="تُفتح المجموعة عند الضغط عليها، والبحث يفتحها كلها" testId="pref-collapse" />
+                <Toggle on={p.showStock} onChange={(v) => set({ showStock: v })} label="إظهار الرصيد على كل منتج" />
+                <Toggle on={p.hideOutOfStock} onChange={(v) => set({ hideOutOfStock: v })} label="إخفاء المنتجات النافدة من المخزن" testId="pref-hide-out" />
+                <Toggle on={p.warnZeroPrice} onChange={(v) => set({ warnZeroPrice: v })} label="تنبيه قبل طباعة منتج سعرها صفر وليست مجانية" />
                 <Toggle on={p.autoDate} onChange={(v) => set({ autoDate: v })} label="تاريخ الفاتورة تلقائي (اليوم)" hint="يختفي حقل التاريخ من شاشة البيع — أطفئه لكتابة تاريخ آخر" testId="pref-auto-date" />
                 <Toggle on={p.boardCost} onChange={(v) => set({ boardCost: v })} label="الكلفة والربح في شاشة البيع" hint="لكل سطر وللفاتورة كلها — على الشاشة فقط، لا تُطبع في الفاتورة" testId="pref-board-cost" />
                 <Seg label="إدخال الكمية المجانية في بنود الفاتورة" testId="pref-free-input" value={p.freeInput}
-                  options={[["column", "عمود صغير بجانب الكمية"], ["button", "زر 🎁 بجانب الكمية"], ["plus", "داخل الكمية (10+2)"], ["fold", "تحت المثلث مع التفاصيل"], ["row", "سطر ظاهر تحت كل مادة (القديم)"]]}
+                  options={[["column", "عمود صغير بجانب الكمية"], ["button", "زر 🎁 بجانب الكمية"], ["plus", "داخل الكمية (10+2)"], ["fold", "تحت المثلث مع التفاصيل"], ["row", "سطر ظاهر تحت كل منتج (القديم)"]]}
                   onChange={(v) => set({ freeInput: v })} />
-                <Toggle on={p.mergeRepeat} onChange={(v) => set({ mergeRepeat: v })} label="اختيار مادة موجودة في الفاتورة يزيد كميتها" hint="عند الإيقاف (الافتراضي) يزيلها الاختيار الثاني من الفاتورة كما كان" testId="pref-merge-repeat" />
+                <Toggle on={p.mergeRepeat} onChange={(v) => set({ mergeRepeat: v })} label="اختيار منتج موجود في الفاتورة يزيد كميتها" hint="عند الإيقاف (الافتراضي) يزيلها الاختيار الثاني من الفاتورة كما كان" testId="pref-merge-repeat" />
                 <div className="flex flex-wrap items-end gap-3 py-1 text-sm" data-testid="prefs-discount-cap">
-                  <label className="text-xs text-muted">الحد الأعلى للخصم على المادة (%)
+                  <label className="text-xs text-muted">الحد الأعلى للخصم على المنتج (%)
                     <input type="number" min={0} max={100} value={p.maxDiscountPct} onChange={(e) => set({ maxDiscountPct: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} aria-label="الحد الأعلى للخصم" data-testid="pref-max-discount" className={`mt-1 block w-24 ${inp}`} />
                   </label>
                   <Seg label="عند تجاوزه" value={p.discountCapPolicy} options={[["warn", "تنبيه قبل الحفظ"], ["block", "منع الحفظ (إلا لمن يملك صلاحية الأسعار)"]]} onChange={(v) => set({ discountCapPolicy: v })} />
                   <span className="basis-full text-[11px] text-muted">0 = بلا حد. «صلاحية الأسعار» من رموز الموظفين (الكادر).</span>
                 </div>
-                <Toggle on={p.lineSummary} onChange={(v) => set({ lineSummary: v })} label="شريط ملخص تحت بنود الفاتورة" hint="عدد المواد ومجموع الكميات والمجاني والخصومات (والربح إن كان ظاهراً)" testId="pref-line-summary" />
+                <Toggle on={p.lineSummary} onChange={(v) => set({ lineSummary: v })} label="شريط ملخص تحت بنود الفاتورة" hint="عدد المنتجات ومجموع الكميات والمجاني والخصومات (والربح إن كان ظاهراً)" testId="pref-line-summary" />
                 <Toggle on={p.printTime} onChange={(v) => set({ printTime: v })} label="طباعة وقت الفاتورة بجانب التاريخ" testId="pref-print-time" />
-                <Toggle on={p.lastPrice} onChange={(v) => set({ lastPrice: v })} label="آخر سعر بيع لهذا المختبر تحت كل مادة" hint="مع زر «اعتماده» إن اختلف عن سعر اليوم — لا يُطبع" testId="pref-last-price" />
+                <Toggle on={p.lastPrice} onChange={(v) => set({ lastPrice: v })} label="آخر سعر بيع لهذا الزبون تحت كل منتج" hint="مع زر «اعتماده» إن اختلف عن سعر اليوم — لا يُطبع" testId="pref-last-price" />
                 <div className="mt-2"><Seg label="الورق الافتراضي" testId="pref-paper" value={p.defaultPaper} options={[["A4", "A4"], ["A5", "A5"], ["80mm", "إيصال 80 ملم (طابعة حرارية)"]]} onChange={(v) => set({ defaultPaper: v })} /></div>
               </CardBox>
               <BoardPreview p={p} />
@@ -230,15 +222,15 @@ export default function StationSettings() {
 
               <CardBox icon={MessageCircle} title="الأزرار تحت بنود الفاتورة" hint="إضافةً لأزرار الحفظ والطباعة أعلى الشاشة." testId="prefs-board-buttons">
                 <Toggle on={p.boardPrintButton} onChange={(v) => set({ boardPrintButton: v })} label="زر «طباعة» عريض تحت الإجمالي" testId="pref-print-button" />
-                <Toggle on={p.boardWhatsApp} onChange={(v) => set({ boardWhatsApp: v })} label="زر «واتساب» بجانبه" hint="يحفظ الفاتورة ويرسلها ملف PDF إلى المختبر برسالة الفاتورة (نصها من «ترويسة الفاتورة»). على الهاتف تُرفق مباشرة، وعلى الحاسوب يُنزَّل الملف وتُفتح محادثة المختبر" testId="pref-whatsapp" />
+                <Toggle on={p.boardWhatsApp} onChange={(v) => set({ boardWhatsApp: v })} label="زر «واتساب» بجانبه" hint="يحفظ الفاتورة ويرسلها ملف PDF إلى الزبون برسالة الفاتورة (نصها من «ترويسة الفاتورة»). على الهاتف تُرفق مباشرة، وعلى الحاسوب يُنزَّل الملف وتُفتح محادثة الزبون" testId="pref-whatsapp" />
                 <Toggle on={p.boardPdf} onChange={(v) => set({ boardPdf: v })} label="زر «PDF» صغير بين الطباعة وواتساب" hint="يحفظ الفاتورة وينزّلها ملف PDF" testId="pref-board-pdf" />
               </CardBox>
 
               <ShareCard s={s} onChanged={reload} />
 
-              <CardBox icon={PackageCheck} title="التسليم والملصق" hint="لمتابعة خروج الطلبات من المخزن إلى المختبرات." testId="prefs-delivery">
+              <CardBox icon={PackageCheck} title="التسليم والملصق" hint="لمتابعة خروج الطلبات من المخزن إلى الزبائن." testId="prefs-delivery">
                 <Toggle on={p.deliveryStatus} onChange={(v) => set({ deliveryStatus: v })} label="حالة تسليم الفاتورة" hint="عمود «التسليم» في الفواتير المحفوظة (لم تُسلَّم / سُلِّمت مع التاريخ)، وفلتر، وتأشير عدة فواتير دفعة واحدة" testId="pref-delivery" />
-                <Toggle on={p.packLabel} onChange={(v) => set({ packLabel: v })} label="ملصق الطرد" hint="زر «ملصق الطرد» في صفحة الفاتورة: اسم المختبر وهاتفه، رقم الفاتورة باركود، والتاريخ — ملصق لكل كرتونة" testId="pref-pack-label" />
+                <Toggle on={p.packLabel} onChange={(v) => set({ packLabel: v })} label="ملصق الطرد" hint="زر «ملصق الطرد» في صفحة الفاتورة: اسم الزبون وهاتفه، رقم الفاتورة باركود، والتاريخ — ملصق لكل كرتونة" testId="pref-pack-label" />
                 {p.packLabel && (
                   <div className="mt-1 grid grid-cols-2 gap-2 ps-7">
                     <label className="text-xs text-muted">حجم الملصق
@@ -264,43 +256,43 @@ export default function StationSettings() {
           content: (
             <div className="grid max-w-3xl gap-4">
               <InvoiceColorsCard s={s} onChanged={reload} />
-              <CardBox icon={Table2} title="جدول الفاتورة المطبوعة" hint="شكل جدول المواد في الفاتورة (الألوان من «ترويسة الفاتورة»، والخط من «خط الفاتورة» أدناه)." testId="prefs-table">
+              <CardBox icon={Table2} title="جدول الفاتورة المطبوعة" hint="شكل جدول المنتجات في الفاتورة (الألوان من «ترويسة الفاتورة»، والخط من «خط الفاتورة» أدناه)." testId="prefs-table">
                 <div className="flex flex-col gap-3">
                   <Seg label="نمط الجدول" value={p.tableLayout} options={[["striped", "مخطّط"], ["lines", "خطوط"], ["grid", "شبكة كاملة"], ["plain", "بدون خطوط"]]} onChange={(v) => set({ tableLayout: v })} />
                   <Seg label="ارتفاع الصفوف" value={p.density} options={[["compact", "مضغوط"], ["normal", "عادي"], ["relaxed", "واسع"]]} onChange={(v) => set({ density: v })} />
                   <Seg label="صف العناوين" value={p.headerFilled ? "filled" : "light"} options={[["filled", "ملوّن"], ["light", "فاتح"]]} onChange={(v) => set({ headerFilled: v === "filled" })} />
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.invoiceLots} onChange={(e) => set({ invoiceLots: e.target.checked })} aria-label="الإكسباير واللوت في الفاتورة" data-testid="pref-invoice-lots" /> عمودا «الإكسباير» و«اللوت» في الفاتورة المطبوعة {!p.lots && <span className="text-xs text-muted">(يحتاج ميزة «الدفعات وتواريخ الانتهاء»)</span>}</label>
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.printPrevDebt} onChange={(e) => set({ printPrevDebt: e.target.checked })} aria-label="الديون السابقة تحت الإجمالي" data-testid="pref-prev-debt" /> الديون السابقة على المختبر مع الإجمالي (تُضاف إلى «المجموع»)</label>
-                  <Seg label="نوع الخصم الافتراضي على المادة (في بنود الفاتورة، ويبقى الاثنان متاحين)" value={p.discountKind} options={[["amount", "مبلغ"], ["pct", "نسبة %"]]} onChange={(v) => set({ discountKind: v })} />
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.printPrevDebt} onChange={(e) => set({ printPrevDebt: e.target.checked })} aria-label="الديون السابقة تحت الإجمالي" data-testid="pref-prev-debt" /> الديون السابقة على الزبون مع الإجمالي (تُضاف إلى «المجموع»)</label>
+                  <Seg label="نوع الخصم الافتراضي على المنتج (في بنود الفاتورة، ويبقى الاثنان متاحين)" value={p.discountKind} options={[["amount", "مبلغ"], ["pct", "نسبة %"]]} onChange={(v) => set({ discountKind: v })} />
                   <Seg label="المجاني في الفاتورة المطبوعة" testId="pref-free-show" value={p.freeShow} options={[["line", "سطر مستقل «مجاني»"], ["column", "عمود «المجاني»"], ["plus", "في العدد (10 + 2)"]]} onChange={(v) => set({ freeShow: v })} />
                   <Seg label="عمود الخصم في الفاتورة المطبوعة" testId="pref-disc-show" value={p.discShow} options={[["auto", "كما كُتب"], ["amount", "المبلغ"], ["pct", "النسبة %"], ["both", "المبلغ والنسبة"], ["net", "السعر بعد الخصم"]]} onChange={(v) => set({ discShow: v })} />
                   <ColumnsEditor cols={p.invoiceCols} onChange={(v) => set({ invoiceCols: v })} />
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.printWords} onChange={(e) => set({ printWords: e.target.checked })} aria-label="المبلغ كتابةً" data-testid="pref-words" /> المبلغ كتابةً تحت المجموع («فقط … دينار عراقي لا غير»)</label>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.pageNumbers} onChange={(e) => set({ pageNumbers: e.target.checked })} aria-label="ترقيم الصفحات" data-testid="pref-page-numbers" /> ترقيم الصفحات في الفواتير الطويلة («صفحة 1 من 2») مع تكرار رأس الجدول في كل صفحة</label>
                   <Seg label="تقريب مجموع الفاتورة (إلى الأقل، والفرق يُحسب ضمن الخصم ويظهر «التقريب»)" testId="pref-round" value={String(p.roundTo) as "0" | "250" | "500" | "1000"} options={[["0", "بلا تقريب"], ["250", "250"], ["500", "500"], ["1000", "1,000"]]} onChange={(v) => set({ roundTo: Number(v) as 0 | 250 | 500 | 1000 })} />
-                  <Seg label="هاتف المختبر في الفاتورة" value={p.invoicePhone} options={[["off", "مخفي"], ["auto", "تلقائي (إن وُجد)"], ["on", "ظاهر دائماً"]]} onChange={(v) => set({ invoicePhone: v })} />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.freeInTotals} onChange={(e) => set({ freeInTotals: e.target.checked })} aria-label="المجاني في مربع الإجمالي" data-testid="pref-free-totals" /> المواد المجانية في مربع الإجمالي (بسعرها ثم تُخصم) — عند الإيقاف تظهر «مجاني» في سطرها فقط ولا تضيف ولا تخصم</label>
+                  <Seg label="هاتف الزبون في الفاتورة" value={p.invoicePhone} options={[["off", "مخفي"], ["auto", "تلقائي (إن وُجد)"], ["on", "ظاهر دائماً"]]} onChange={(v) => set({ invoicePhone: v })} />
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.freeInTotals} onChange={(e) => set({ freeInTotals: e.target.checked })} aria-label="المجاني في مربع الإجمالي" data-testid="pref-free-totals" /> المنتجات المجانية في مربع الإجمالي (بسعرها ثم تُخصم) — عند الإيقاف تظهر «مجاني» في سطرها فقط ولا تضيف ولا تخصم</label>
                   <div className="grid gap-2 ps-6 sm:grid-cols-2">
                     <label className="text-sm">اسم سطر المجاني
                       <input defaultValue={p.freeDiscLabel} list="free-disc-labels" onBlur={(e) => set({ freeDiscLabel: e.target.value })} aria-label="اسم سطر المجاني" data-testid="pref-free-label" className={`mt-1 ${inp}`} />
-                      <datalist id="free-disc-labels"><option value="خصم المجاني" /><option value="كلفة المواد المجانية" /><option value="المبلغ المخصوم" /></datalist>
+                      <datalist id="free-disc-labels"><option value="خصم المجاني" /><option value="كلفة المنتجات المجانية" /><option value="المبلغ المخصوم" /></datalist>
                     </label>
                     <label className="text-sm">اسم سطر الخصم
                       <input defaultValue={p.discLabel} list="disc-labels" onBlur={(e) => set({ discLabel: e.target.value })} aria-label="اسم سطر الخصم" data-testid="pref-disc-label" className={`mt-1 ${inp}`} />
                       <datalist id="disc-labels"><option value="خصم المدفوع" /><option value="الخصم" /><option value="خصم إضافي" /></datalist>
                     </label>
-                    <span className="text-xs text-muted sm:col-span-2">في مربع الإجمالي (ولوحة البيع): سطر بقيمة المواد المجانية وحدها، ثم سطر الخصم بالنسبة أو المبلغ على المواد المدفوعة — لا يُجمعان.</span>
+                    <span className="text-xs text-muted sm:col-span-2">في مربع الإجمالي (ولوحة البيع): سطر بقيمة المنتجات المجانية وحدها، ثم سطر الخصم بالنسبة أو المبلغ على المنتجات المدفوعة — لا يُجمعان.</span>
                   </div>
                   <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="print-headers-hint">إن ظهر رابط الصفحة والتاريخ أعلى أو أسفل الورقة: في نافذة الطباعة افتح «إعدادات إضافية» وألغِ «الرؤوس والتذييلات» (Headers and footers) — يحفظها المتصفح للمرات القادمة.</p>
                   {/* Mini preview */}
                   <table className="w-full overflow-hidden rounded-lg border border-line text-xs" style={{ borderCollapse: "collapse" }}>
                     <thead>
                       <tr style={p.headerFilled ? { background: s.primaryColor, color: "#fff" } : { background: "#f3f4f6", color: s.primaryColor, borderBottom: `2px solid ${s.primaryColor}` }}>
-                        {["المادة", "الكمية", "المجموع"].map((h) => <th key={h} className="text-right" style={{ padding: "5px 8px" }}>{h}</th>)}
+                        {["المنتج", "الكمية", "المجموع"].map((h) => <th key={h} className="text-right" style={{ padding: "5px 8px" }}>{h}</th>)}
                       </tr>
                     </thead>
                     <tbody className="bg-white text-gray-800">
-                      {[["CBC Diluent", 2, "300,000"], ["Glucose Kit", 5, "202,500"], ["TSH Kit", 1, "237,500"]].map((r, i) => (
+                      {[["CBC Diluent", 2, "300,000"], ["Fit Me Foundation", 5, "202,500"], ["TSH Kit", 1, "237,500"]].map((r, i) => (
                         <tr key={i} style={{ background: p.tableLayout === "striped" && i % 2 ? "#f9fafb" : "#fff" }}>
                           {r.map((c, j) => (
                             <td key={j} style={{
@@ -316,7 +308,7 @@ export default function StationSettings() {
                 </div>
               </CardBox>
 
-              <CardBox icon={QrCodeIcon} title="رمز QR أسفل الفاتورة" hint="يمسحه المختبر بكاميرا الهاتف: بيانات التواصل، موقع الشركة على الخريطة، أو أي رابط." testId="prefs-qr">
+              <CardBox icon={QrCodeIcon} title="رمز QR أسفل الفاتورة" hint="يمسحه الزبون بكاميرا الهاتف: بيانات التواصل، موقع الشركة على الخريطة، أو أي رابط." testId="prefs-qr">
                 <Toggle on={p.qrOn} onChange={(v) => set({ qrOn: v })} label="طباعة رمز QR" testId="pref-qr" />
                 <div className={`mt-2 flex flex-col gap-3 ${p.qrOn ? "" : "pointer-events-none opacity-50"}`}>
                   <Seg label="محتوى الرمز" value={p.qrContent} options={[["contact", "بيانات التواصل"], ["maps", "رابط الموقع"], ["custom", "نص أو رابط آخر"]]} onChange={(v) => set({ qrContent: v })} />
@@ -378,12 +370,12 @@ export default function StationSettings() {
                 </div>
               </CardBox>
 
-              <CardBox icon={Maximize2} title="ملء الصفحة عند قلة المواد" hint="فاتورة فيها مواد قليلة: يكبر خط الجدول وتتسع أسطره فينزل إلى أسفل الورقة بدل أن يبقى صغيراً في أعلاها." testId="prefs-fill">
+              <CardBox icon={Maximize2} title="ملء الصفحة عند قلة المنتجات" hint="فاتورة فيها منتجات قليلة: يكبر خط الجدول وتتسع أسطره فينزل إلى أسفل الورقة بدل أن يبقى صغيراً في أعلاها." testId="prefs-fill">
                 <Toggle on={p.fillPage} onChange={(v) => set({ fillPage: v })} label="ملء الصفحة" testId="pref-fill" />
                 {p.fillPage && (
                   <div className="flex flex-col gap-2 ps-7">
                     <Seg label="درجة التكبير" value={p.fillLevel} options={[["light", "خفيف"], ["medium", "متوسط"], ["full", "كامل"]]} onChange={(v) => set({ fillLevel: v })} />
-                    <Toggle on={p.fillNotes} onChange={(v) => set({ fillNotes: v })} label="مربع «ملاحظات» بأسطر في الفراغ" hint="للكتابة باليد عند التسليم (حتى 10 مواد)" testId="pref-fill-notes" />
+                    <Toggle on={p.fillNotes} onChange={(v) => set({ fillNotes: v })} label="مربع «ملاحظات» بأسطر في الفراغ" hint="للكتابة باليد عند التسليم (حتى 10 منتجات)" testId="pref-fill-notes" />
                   </div>
                 )}
               </CardBox>
@@ -404,7 +396,7 @@ export default function StationSettings() {
                     <input defaultValue={p.receiptTitle} onBlur={(e) => set({ receiptTitle: e.target.value })} aria-label="عنوان السند" className={`mt-1 ${inp}`} />
                   </label>
                   <Toggle on={p.receiptWords} onChange={(v) => set({ receiptWords: v })} label="المبلغ كتابةً (فقط … لا غير)" testId="pref-receipt-words" />
-                  <Toggle on={p.receiptBalances} onChange={(v) => set({ receiptBalances: v })} label="«الطلب السابق» و«الطلب الحالي»" hint="رصيد المختبر قبل القبض وبعده، كما كان وقت كتابة السند" testId="pref-receipt-balances" />
+                  <Toggle on={p.receiptBalances} onChange={(v) => set({ receiptBalances: v })} label="«الطلب السابق» و«الطلب الحالي»" hint="رصيد الزبون قبل القبض وبعده، كما كان وقت كتابة السند" testId="pref-receipt-balances" />
                   <Toggle on={p.receiptTime} onChange={(v) => set({ receiptTime: v })} label="الوقت بجانب التاريخ" testId="pref-receipt-time" />
                   <Toggle on={p.receiptMethod} onChange={(v) => set({ receiptMethod: v })} label="طريقة الدفع (نقداً / حوالة / صك)" testId="pref-receipt-method" />
                   <div className="grid grid-cols-2 gap-2">
@@ -468,7 +460,7 @@ export default function StationSettings() {
                   {!hasData() && (
                     <button
                       data-testid="load-demo"
-                      onClick={async () => { if (await loadDemo()) { setMsg("أُضيفت بيانات تجريبية: 3 مختبرات و3 أجهزة و6 مواد."); setTick((n) => n + 1); } }}
+                      onClick={async () => { if (await loadDemo()) { setMsg("أُضيفت بيانات تجريبية: 3 زبائن و3 أقسام و6 منتجات."); setTick((n) => n + 1); } }}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 px-3 py-2 text-sm text-brand-dark hover:bg-brand-light"
                     >
                       <Sparkles className="size-4" /> بيانات تجريبية
@@ -478,11 +470,11 @@ export default function StationSettings() {
                 {msg && <p className="mt-2 text-xs text-brand-dark">{msg}</p>}
                 <div className="mt-4 border-t border-line pt-3" data-testid="price-list-import">
                   <div className="mb-1 text-sm font-semibold">قائمة أسعار من لوحة الإدارة</div>
-                  <p className="mb-2 text-xs text-muted">ملف «قائمة الأسعار للمحطات» من لوحة الإدارة (ربط المحطات): المادة بنفس الاسم والجهاز تأخذ سعرها وخصمها وكلفتها، ورصيدها يبقى كما هو.</p>
-                  <label className="mb-2 flex items-center gap-1.5 text-xs"><input type="checkbox" checked={priceAddNew} onChange={(e) => setPriceAddNew(e.target.checked)} aria-label="إضافة المواد الجديدة" /> إضافة المواد غير الموجودة (برصيد صفر)</label>
+                  <p className="mb-2 text-xs text-muted">ملف «قائمة الأسعار للمحطات» من لوحة الإدارة (ربط المحطات): المنتج بنفس الاسم والقسم تأخذ سعرها وخصمها وكلفتها، ورصيدها يبقى كما هو.</p>
+                  <label className="mb-2 flex items-center gap-1.5 text-xs"><input type="checkbox" checked={priceAddNew} onChange={(e) => setPriceAddNew(e.target.checked)} aria-label="إضافة المنتجات الجديدة" /> إضافة المنتجات غير الموجودة (برصيد صفر)</label>
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><Upload className="size-4" /> اختيار ملف الأسعار
                     <input type="file" accept="application/json,.json" className="hidden" aria-label="ملف قائمة الأسعار" data-testid="price-list-file"
-                      onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { const r = await importPriceList(JSON.parse(await f.text()), priceAddNew); setPriceMsg(r.ok ? `حُدّث سعر ${r.updated} مادة، وأُضيف ${r.added}.` : r.error ?? ""); } catch { setPriceMsg("تعذّرت قراءة الملف."); } }} />
+                      onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { const r = await importPriceList(JSON.parse(await f.text()), priceAddNew); setPriceMsg(r.ok ? `حُدّث سعر ${r.updated} منتج، وأُضيف ${r.added}.` : r.error ?? ""); } catch { setPriceMsg("تعذّرت قراءة الملف."); } }} />
                   </label>
                   {priceMsg && <p className="mt-2 text-xs text-brand-dark" data-testid="price-list-msg">{priceMsg}</p>}
                 </div>

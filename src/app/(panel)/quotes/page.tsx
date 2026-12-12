@@ -19,10 +19,10 @@ export default async function QuotesPage() {
   const day = today();
   return (
     <div>
-      <PageHeader title="عروض الأسعار" subtitle="عرض السعر لا يُخصم من المخزن؛ عند موافقة المختبر حوّله إلى فاتورة بضغطة" action={<Button href="/pos?new=quote"><Plus className="size-4" /> عرض سعر جديد</Button>} />
+      <PageHeader title="عروض الأسعار" subtitle="عرض السعر لا يُخصم من المخزن؛ عند موافقة الزبون حوّله إلى فاتورة بضغطة" action={<Button href="/pos?new=quote"><Plus className="size-4" /> عرض سعر جديد</Button>} />
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="quotes-list">
-          <thead><tr><th>الرقم</th><th>التاريخ</th><th>المختبر</th><th>الصافي</th><th>الحالة</th></tr></thead>
+          <thead><tr><th>الرقم</th><th>التاريخ</th><th>الزبون</th><th>الصافي</th><th>الحالة</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-muted">لا عروض بعد</td></tr>}
             {rows.map((r) => {

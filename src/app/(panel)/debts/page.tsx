@@ -16,11 +16,11 @@ export default async function DebtsPage() {
   const overdue = owing.reduce((s, a) => s + a.overdue, 0);
   return (
     <div>
-      <PageHeader title="الديون والتحصيل" subtitle="رصيد كل مختبر من فواتيره الآجلة وسندات القبض، والفواتير المتأخرة عن موعد سدادها" />
+      <PageHeader title="الديون والتحصيل" subtitle="رصيد كل زبون من فواتيره الآجلة وسندات القبض، والفواتير المتأخرة عن موعد سدادها" />
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <StatTile label="مجموع الديون" value={`${money(total)} ${CURRENCY}`} icon={<Wallet className="size-5" />} />
         <StatTile label="المتأخر" value={`${money(overdue)} ${CURRENCY}`} icon={<AlertTriangle className="size-5" />} tone="warn" />
-        <StatTile label="مختبرات مدينة" value={owing.filter((a) => a.balance > 0).length} icon={<Wallet className="size-5" />} tone="neutral" />
+        <StatTile label="زبائن مدينة" value={owing.filter((a) => a.balance > 0).length} icon={<Wallet className="size-5" />} tone="neutral" />
       </div>
       {late.length > 0 && (
         <Card className="mb-4">
@@ -39,7 +39,7 @@ export default async function DebtsPage() {
       )}
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="debts-list">
-          <thead><tr><th>المختبر</th><th>رصيد سابق / الحد الأعلى</th><th>الفواتير الآجلة</th><th>المدفوع</th><th>الرصيد</th><th /></tr></thead>
+          <thead><tr><th>الزبون</th><th>رصيد سابق / الحد الأعلى</th><th>الفواتير الآجلة</th><th>المدفوع</th><th>الرصيد</th><th /></tr></thead>
           <tbody>
             {owing.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-muted">لا ديون — الفواتير الآجلة تظهر هنا</td></tr>}
             {owing.map((a) => (

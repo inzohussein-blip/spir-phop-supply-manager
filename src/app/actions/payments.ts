@@ -19,7 +19,7 @@ export async function addPayment(v: { lab_id: string; amount: number; date?: str
   if (!u) return { ok: false, error: "لا تملك الصلاحية" };
   await ensurePanel();
   const lab = await queryOne<{ id: string; name: string }>(`select id, name from labs where id = $1`, [String(v?.lab_id ?? "")]);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const amount = Math.round(Number(v.amount) || 0);
   if (amount <= 0) return { ok: false, error: "أدخل مبلغاً صحيحاً" };
   const method = (METHODS as readonly string[]).includes(String(v.method)) ? String(v.method) : "cash";

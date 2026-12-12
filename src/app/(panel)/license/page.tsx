@@ -142,7 +142,7 @@ function status(r: Row, now: number, soonMs?: number) {
 const MOD_TONE: Record<LicenseModule, string> = {
   station: "border-teal-300 bg-teal-50 text-teal-800",
   accounts: "border-emerald-300 bg-emerald-50 text-emerald-800",
-  letters: "border-rose-300 bg-rose-50 text-rose-700",
+  orders: "border-rose-300 bg-rose-50 text-rose-700",
   guide: "border-cyan-300 bg-cyan-50 text-cyan-800",
   purchasing: "border-amber-300 bg-amber-50 text-amber-800",
   roster: "border-sky-300 bg-sky-50 text-sky-700",
@@ -168,7 +168,7 @@ const fmtShort = (ms: number | null) => {
 
 function activationMessage(r: Row, code: string, origin: string) {
   return [
-    "رمز تفعيل منظومة Spir لإدارة شركات التجهيزات المختبرية",
+    "رمز تفعيل منظومة Spir لإدارة شركات التجهيزات التجميلية",
     `الشركة: ${r.lab_name}`,
     `الرمز: ${code}`,
     `المدة: ${r.duration_days} يوم تبدأ من يوم التفعيل${r.is_trial ? " (تجريبي)" : ""}`,
@@ -185,7 +185,7 @@ function activationMessage(r: Row, code: string, origin: string) {
 function statusMessage(r: Row, now: number) {
   const left = r.expires_at ? Math.ceil((r.expires_at - now) / DAY) : null;
   return [
-    `اشتراك ${r.lab_name} — منظومة Spir لإدارة شركات التجهيزات المختبرية`,
+    `اشتراك ${r.lab_name} — منظومة Spir لإدارة شركات التجهيزات التجميلية`,
     r.activated_at ? `فعّال من ${fmt(r.activated_at)} حتى ${fmt(r.expires_at)}${left != null ? (left > 0 ? ` (باقٍ ${left} يوم)` : " (منتهٍ)") : ""}` : `لم يُفعّل بعد — المدة ${r.duration_days} يوم تبدأ من التفعيل`,
     `المحطات: ${r.modules.map(moduleLabel).join("، ")}`,
     `للتجديد والدعم: ${OWNER_PHONE}`,
@@ -1151,7 +1151,7 @@ function DbModal({ row, rows, onClose, onSaved }: { row: Row; rows: Row[]; onClo
         <h2 className="flex items-center gap-2 text-lg font-bold"><Database className="size-5 text-brand" /> قاعدة بيانات الشركة — {row.lab_name}</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           يبقى جهاز الشركة يعمل ويحفظ على نفسه حتى بدون إنترنت، ويزامن بياناته مع قاعدة بيانات خاصة بالشركة.
-          اربط كل رموز الشركة الواحدة (كل أجهزتها) بالقاعدة نفسها لتتشارك المبيعات والمختبرات والمخزن. يصل الربط للجهاز عند اتصاله بالإنترنت.
+          اربط كل رموز الشركة الواحدة (كل أجهزتها) بالقاعدة نفسها لتتشارك المبيعات والزبائن والمخزن. يصل الربط للجهاز عند اتصاله بالإنترنت.
           تُزامَن النصوص فقط (الصور تبقى على كل جهاز). تُحفظ بيانات الاتصال مشفّرة بـ AUTH_SECRET.
         </p>
         <div className="mt-3 inline-flex rounded-lg border border-line p-0.5 text-xs">
@@ -1548,7 +1548,7 @@ function AdminDbModal({ row, rows, provider: initial, needsOwn, onClose, onSaved
       <div role="dialog" aria-label="قاعدة لوحة الإدارة" data-testid="admin-db-modal" onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)]">
         <h2 className="flex items-center gap-2 text-lg font-bold"><HardDrive className="size-5 text-brand" /> قاعدة بيانات الشركة — {row.lab_name}</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          تعمل لوحة الإدارة الكاملة لهذه الشركة على قاعدة PostgreSQL خاصة بها: المختبرات والمخزن والمبيعات وكتب التخويل والمستخدمون.
+          تعمل لوحة الإدارة الكاملة لهذه الشركة على قاعدة PostgreSQL خاصة بها: الزبائن والمخزن والمبيعات والطلبات والمستخدمون.
           تُنشأ الجداول تلقائياً عند أول اتصال. يُحفظ الرابط مشفّراً بـ AUTH_SECRET ولا يُعرض مرة أخرى.
         </p>
         <div className="mt-3 rounded-lg bg-canvas px-3 py-2 text-xs">
@@ -1584,7 +1584,7 @@ function AdminDbModal({ row, rows, provider: initial, needsOwn, onClose, onSaved
         <label data-testid="copy-site" className="mt-2 flex items-start gap-2 rounded-lg border border-line p-3 text-xs">
           <input type="checkbox" checked={copy} onChange={(e) => setCopy(e.target.checked)} aria-label="نسخ بيانات قاعدة الموقع" className="mt-0.5" />
           <span>
-            <b className="text-sm">انسخ بيانات لوحتها الحالية إليها</b> — من {row.admin_db ? <>قاعدتها الحالية (<span dir="ltr">{row.admin_db.host}</span>)</> : "قسمها في قاعدة الموقع"}: المختبرات والمخزن والمبيعات وكتب التخويل والمستخدمون، لتكمل الشركة من حيث توقّف. السجلات الموجودة في القاعدة الجديدة لا تتغيّر.
+            <b className="text-sm">انسخ بيانات لوحتها الحالية إليها</b> — من {row.admin_db ? <>قاعدتها الحالية (<span dir="ltr">{row.admin_db.host}</span>)</> : "قسمها في قاعدة الموقع"}: الزبائن والمخزن والمبيعات والطلبات والمستخدمون، لتكمل الشركة من حيث توقّف. السجلات الموجودة في القاعدة الجديدة لا تتغيّر.
           </span>
         </label>
         <div className={`mt-2 rounded-lg border p-3 ${needsAdmin ? "border-amber-300 bg-amber-50/50" : "border-line"}`}>

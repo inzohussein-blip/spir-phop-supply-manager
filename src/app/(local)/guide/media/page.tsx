@@ -46,7 +46,7 @@ function MediaInner() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Images className="size-6 text-brand" /> مكتبة الصور</h1>
-          <p className="mt-1 text-sm text-muted">صور الأجهزة والمواد والشاشات — تُضغط تلقائياً وتُستعمل في أي جهاز. {items && <span className="tabular-nums">({items.length} صورة · {kb(total)})</span>}</p>
+          <p className="mt-1 text-sm text-muted">صور الأقسام والمنتجات والشاشات — تُضغط تلقائياً وتُستعمل في أي قسم. {items && <span className="tabular-nums">({items.length} صورة · {kb(total)})</span>}</p>
         </div>
         <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
           {busy > 0 ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} {busy > 0 ? `جارٍ الرفع (${busy})…` : "رفع صور"}
@@ -57,7 +57,7 @@ function MediaInner() {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالوصف…" className="mb-4 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-brand" />
 
       {items === null ? <p className="text-sm text-muted">جارٍ التحميل…</p> : shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">لا توجد صور بعد — ارفع صوراً أو أضفها من محرّر الجهاز.</div>
+        <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">لا توجد صور بعد — ارفع صوراً أو أضفها من محرّر القسم.</div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((m) => (
@@ -84,7 +84,7 @@ function MediaInner() {
       <div className="mt-8" data-testid="project-images">
         <h2 className="text-base font-bold">صور المشروع <span className="text-sm font-normal text-muted tabular-nums">({STATIC_IMAGES.length})</span></h2>
         <p className="mb-3 mt-0.5 text-xs text-muted">
-          الصور الموضوعة في المجلد <span dir="ltr" className="font-mono">public/guide-images</span> داخل المشروع: تظهر على كل الأجهزة وتعمل بدون إنترنت ولا تحتاج قاعدة بيانات. تُختار من «صور المشروع» عند إضافة صورة لجهاز.
+          الصور الموضوعة في المجلد <span dir="ltr" className="font-mono">public/guide-images</span> داخل المشروع: تظهر على كل الأقسام وتعمل بدون إنترنت ولا تحتاج قاعدة بيانات. تُختار من «صور المشروع» عند إضافة صورة لقسم.
         </p>
         {STATIC_IMAGES.length > 0 && (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">

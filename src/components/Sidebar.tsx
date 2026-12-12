@@ -37,7 +37,7 @@ export function Sidebar({ role, lab }: { role: string; lab: { name: string; logo
         <LabMark lab={lab} className="size-9 shrink-0 rounded-xl" />
         <div className="min-w-0 leading-tight">
           <span className="line-clamp-2" data-testid="lab-name">{lab.name}</span>
-          <div className="text-xs font-normal text-muted">Supply Manager</div>
+          <div className="text-xs font-normal text-muted">Shop Manager</div>
         </div>
       </div>
       <nav className="flex flex-col gap-4 px-3 py-2">

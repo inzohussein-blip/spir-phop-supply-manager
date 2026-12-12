@@ -10,7 +10,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   let lastDialog = '';
   p.on('dialog', (d) => { lastDialog = d.message(); d.accept(); });
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  const LAB = 'مختبر البنود';
+  const LAB = 'زبون البنود';
   await sellTo(p, LAB);
   const prefs = async (patch) => kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), ...patch });
   const board = async () => {
@@ -83,14 +83,14 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   const today = await p.evaluate(() => new Date().toLocaleDateString('en-CA'));
   const back = (n) => { const d = new Date(`${today}T00:00:00`); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
   const base = (await kv(p, 'station.sales.v1'))[0];
-  const old = [100, 90, 80].map((n, i) => ({ ...base, id: `old-${i}`, sale_no: 9000 + i, sale_ref: String(9000 + i), lab_id: 'quiet-lab', lab_name: 'مختبر هادئ', sale_date: back(n), created_at: Date.now() - n * 864e5 }));
+  const old = [100, 90, 80].map((n, i) => ({ ...base, id: `old-${i}`, sale_no: 9000 + i, sale_ref: String(9000 + i), lab_id: 'quiet-lab', lab_name: 'زبون هادئ', sale_date: back(n), created_at: Date.now() - n * 864e5 }));
   const cheap = [1, 2, 3].map((n, i) => ({ ...base, id: `cheap-${i}`, sale_no: 9100 + i, sale_ref: String(9100 + i), sale_date: back(n), created_at: Date.now() - n * 864e5,
     lines: [{ ...base.lines[0], qty: 1, unit_price: 50000, line_gross: 50000, line_discount: 0, line_total: 50000, unit_cost: 60000, is_free: false }] }));
   await kvPut(p, 'station.sales.v1', [...(await kv(p, 'station.sales.v1')), ...old, ...cheap]);
-  await kvPut(p, 'station.labs.v1', [...(await kv(p, 'station.labs.v1')), { id: 'quiet-lab', name: 'مختبر هادئ', is_active: true, created_at: Date.now() }]);
+  await kvPut(p, 'station.labs.v1', [...(await kv(p, 'station.labs.v1')), { id: 'quiet-lab', name: 'زبون هادئ', is_active: true, created_at: Date.now() }]);
   await p.goto(B + '/accounts'); await p.waitForSelector('[data-testid="dash-attention"]', { timeout: 20000 });
   const att = await p.getByTestId('dash-attention').innerText();
-  ok(att.includes('توقف عن الشراء: مختبر هادئ') && att.includes('تُباع تحت الكلفة كثيراً: Test Kit'), 'the board: «توقف عن الشراء» and «تُباع تحت الكلفة كثيراً»');
+  ok(att.includes('توقف عن الشراء: زبون هادئ') && att.includes('تُباع تحت الكلفة كثيراً: Test Kit'), 'the board: «توقف عن الشراء» and «تُباع تحت الكلفة كثيراً»');
 
   ok(errs.length === 0, `no page errors${errs.length ? `: ${errs.join(' | ')}` : ''}`);
   await b.close();

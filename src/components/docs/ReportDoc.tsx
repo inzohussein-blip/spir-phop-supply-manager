@@ -50,7 +50,7 @@ export function ReportDoc({ s, data, o = {} }: { s: AppSettings; data: ReportDat
   const tiles: [string, number, string?][] = [
     ["إجمالي المبيعات", t.gross],
     ["إجمالي الخصومات", t.discount, "#b45309"],
-    [data.freeOut ? `المجاني (${t.free_kits} كت — خارج الإجمالي)` : "قيمة المواد المجانية", t.free_value, "#15803d"],
+    [data.freeOut ? `المجاني (${t.free_kits} قطعة — خارج الإجمالي)` : "قيمة المنتجات المجانية", t.free_value, "#15803d"],
     ...(t.returns ? ([["المرتجعات", t.returns, "#b91c1c"]] as [string, number, string][]) : []),
     ["صافي المبيعات", t.net],
     ...(profit ? ([["الكلفة", t.cost, "#6b7280"], ["صافي الأرباح", t.profit, t.profit < 0 ? "#b91c1c" : s.primaryColor]] as [string, number, string][]) : []),
@@ -104,9 +104,9 @@ export function ReportDoc({ s, data, o = {} }: { s: AppSettings; data: ReportDat
       title={s.reportTitle}
       meta={[
         ["الفترة", `${data.from || "البداية"} ← ${data.to || "اليوم"}`],
-        ["المختبر", data.labLabel],
+        ["الزبون", data.labLabel],
         ["عدد الفواتير", String(t.sales_count)],
-        ["الكتات المبيوعة", `${t.kits} (منها ${t.free_kits} مجاني)`],
+        ["القطع المبيوعة", `${t.kits} (منها ${t.free_kits} مجاني)`],
       ]}
     >
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
@@ -119,7 +119,7 @@ export function ReportDoc({ s, data, o = {} }: { s: AppSettings; data: ReportDat
           </div>
         ))}
       </div>
-      {o.showByLab !== false && table("حسب المختبر", data.byLab, "المختبر", true)}
+      {o.showByLab !== false && table("حسب الزبون", data.byLab, "الزبون", true)}
       {o.showDetails !== false && table("تفاصيل الفواتير", data.sales, "الفاتورة", false)}
       <SignatureBlock s={s} />
     </DocSheet>

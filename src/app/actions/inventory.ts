@@ -39,11 +39,11 @@ export async function saveItem(formData: FormData): Promise<{ ok: boolean; error
   if (!u) return { ok: false, error: "لا تملك الصلاحية" };
   const id = t(formData, "id", 40);
   const name = t(formData, "name", 160);
-  if (!name) return { ok: false, error: "اسم المادة مطلوب" };
+  if (!name) return { ok: false, error: "اسم المنتج مطلوب" };
   const price = Math.max(0, n(formData, "price"));
   const discount = Math.min(100, Math.max(0, n(formData, "discount_pct")));
   const cost = Math.max(0, n(formData, "cost"));
-  const unit = t(formData, "unit", 20) || "كت";
+  const unit = t(formData, "unit", 20) || "قطعة";
   const notes = t(formData, "notes", 300) || null;
   // Selling below cost (after the discount) is refused when Settings say so.
   const net = Math.round(price - (price * discount) / 100);
@@ -52,7 +52,7 @@ export async function saveItem(formData: FormData): Promise<{ ok: boolean; error
   const dev = await deviceId(t(formData, "device", 120));
   // unique (name, device_id) lets the same name in twice with no device (nulls differ): checked here.
   if (!dev && (await queryOne(`select 1 from items where device_id is null and name = $1 and id::text <> $2`, [name, id || ""])))
-    return { ok: false, error: "هذه المادة موجودة لنفس الجهاز" };
+    return { ok: false, error: "هذا المنتج موجود لنفس القسم" };
   try {
     if (id) {
       const before = await snapshot("item", id).catch(() => null);
@@ -81,8 +81,8 @@ export async function saveItem(formData: FormData): Promise<{ ok: boolean; error
     }
   } catch (e) {
     // Only a unique clash means the item exists; anything else is reported as a save failure.
-    if ((e as { code?: string })?.code === "23505") return { ok: false, error: "هذه المادة موجودة لنفس الجهاز" };
-    return { ok: false, error: "تعذّر حفظ المادة" };
+    if ((e as { code?: string })?.code === "23505") return { ok: false, error: "هذا المنتج موجود لنفس القسم" };
+    return { ok: false, error: "تعذّر حفظ المنتج" };
   }
   refresh();
   return { ok: true };

@@ -7,7 +7,7 @@ import { AnalysisExcel } from "@/components/panel/AnalysisExcel";
 import { isoDate, today, money, cn } from "@/lib/utils";
 import { addDays } from "@/lib/panel/cash";
 
-const TABS = [["summary", "الملخص"], ["items", "المواد"], ["labs", "المختبرات"], ["devices", "الأجهزة"], ["debts", "الديون"], ["reps", "المندوبون"], ["all", "الكل"]] as const;
+const TABS = [["summary", "الملخص"], ["items", "المنتجات"], ["labs", "الزبائن"], ["devices", "الأقسام"], ["debts", "الديون"], ["reps", "المندوبون"], ["all", "الكل"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function AnalysisPage({ searchParams }: { searchParams: Pro
   const pct = (n: number, b: number) => (b ? `${n >= b ? "+" : ""}${Math.round(((n - b) / Math.abs(b)) * 100)}%` : "—");
   return (
     <div>
-      <PageHeader title="التقارير المتقدمة" subtitle="ربحية كل مادة ومختبر وجهاز، مقارنة بالفترة السابقة، الأكثر مبيعاً، أعمار الديون، والمندوبون وعمولاتهم — بعد طرح المرتجعات" action={<AnalysisExcel a={a} />} />
+      <PageHeader title="التقارير المتقدمة" subtitle="ربحية كل منتج وزبون وقسم، مقارنة بالفترة السابقة، الأكثر مبيعاً، أعمار الديون، والمندوبون وعمولاتهم — بعد طرح المرتجعات" action={<AnalysisExcel a={a} />} />
       <Card className="mb-4">
         <form className="flex flex-wrap items-end gap-2">
           <label className="text-xs text-muted">من<input type="date" name="from" defaultValue={from} className={`mt-1 ${field}`} /></label>
@@ -58,10 +58,10 @@ export default async function AnalysisPage({ searchParams }: { searchParams: Pro
         ))}
       </div>}
       <div className="grid gap-4 xl:grid-cols-2">
-        {show("items") && <Table title="ربحية كل مادة" rows={a.items} first="المادة" testId="analysis-items" />}
-        {show("labs") && <Table title="ربحية كل مختبر" rows={a.labs} first="المختبر" testId="analysis-labs" />}
-        {show("devices") && <Table title="حسب الجهاز" rows={a.devices} first="الجهاز" testId="analysis-devices" />}
-        {show("summary", "items") && <Table title="الأكثر مبيعاً" rows={a.top} first="المادة" testId="analysis-top" />}
+        {show("items") && <Table title="ربحية كل منتج" rows={a.items} first="المنتج" testId="analysis-items" />}
+        {show("labs") && <Table title="ربحية كل زبون" rows={a.labs} first="الزبون" testId="analysis-labs" />}
+        {show("devices") && <Table title="حسب القسم" rows={a.devices} first="القسم" testId="analysis-devices" />}
+        {show("summary", "items") && <Table title="الأكثر مبيعاً" rows={a.top} first="المنتج" testId="analysis-top" />}
         {show("summary", "debts") && <Card className="data-table p-0">
           <div className="px-4 pt-3 font-semibold">أعمار الديون</div>
           <table className="text-sm" data-testid="analysis-aging">

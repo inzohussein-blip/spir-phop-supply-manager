@@ -81,7 +81,7 @@ export function BackupWindow() {
     <div className="grid max-w-5xl gap-4 lg:grid-cols-2" data-testid="auto-backup">
       <div className={box}>
         <div className="mb-1 flex items-center gap-2 text-sm font-semibold"><DatabaseBackup className="size-4" /> نسخة كاملة الآن</div>
-        <p className="mb-3 text-xs leading-6 text-muted">ملف واحد فيه كل المحطات على هذا الجهاز: البيع، الحسابات، كتب التخويل، الدليل وصوره، المشتريات، الكادر، المندوبون. احفظه في فلاش أو بريدك أو حاسوب آخر.</p>
+        <p className="mb-3 text-xs leading-6 text-muted">ملف واحد فيه كل المحطات على هذا الجهاز: البيع، الحسابات، الطلبات أونلاين، الدليل وصوره، المشتريات، الكادر، المندوبون. احفظه في فلاش أو بريدك أو حاسوب آخر.</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={exportFile} data-testid="full-export" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"><Download className="size-4" /> تنزيل نسخة كاملة</button>
           <button onClick={() => file.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><Upload className="size-4" /> استعادة نسخة كاملة</button>
@@ -112,7 +112,7 @@ export function BackupWindow() {
               </label>
             )}
             {a.mode !== "db" && (
-              <label className="flex items-center gap-1.5 sm:col-span-2"><input type="checkbox" checked={a.images} onChange={(e) => set({ images: e.target.checked })} aria-label="مع صور الدليل" data-testid="auto-images" /> مع صور دليل الأجهزة (ملف أكبر)</label>
+              <label className="flex items-center gap-1.5 sm:col-span-2"><input type="checkbox" checked={a.images} onChange={(e) => set({ images: e.target.checked })} aria-label="مع صور الدليل" data-testid="auto-images" /> مع صور دليل المنتجات (ملف أكبر)</label>
             )}
             {a.mode === "folder" && (
               <button onClick={async () => { if (await chooseFolder()) { setA(getAuto()); setPerm(false); } }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 hover:bg-canvas sm:col-span-2"><FolderOpen className="size-3.5" /> {a.folderName ? `المجلد: ${a.folderName}` : "اختيار المجلد"}</button>

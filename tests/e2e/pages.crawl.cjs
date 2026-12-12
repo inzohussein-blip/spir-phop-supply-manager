@@ -1,7 +1,7 @@
 // Every public page opens without errors or sideways scrolling — desktop, phone and dark mode.
 const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cjs');
-const routes = ['/welcome', '/station', '/station/sales', '/station/labs', '/station/trash', '/station/items', '/store/inventory', '/station/devices', '/station/settings', '/station/invoice/FIRST', '/station/page/PAGE', '/station/quotes', '/station/debts', '/station/returns', '/station/pricing', '/store/stocktake', '/store/reorder', '/guide/service', '/accounts/forecast', '/station/statement/LAB', '/accounts/analysis',
-  '/accounts', '/accounts/reports', '/accounts/report', '/accounts/stats', '/accounts/labs', '/accounts/settings', '/station/letters', '/station/letters/new',
+const routes = ['/welcome', '/station', '/station/sales', '/station/labs', '/station/trash', '/station/items', '/store/inventory', '/station/devices', '/station/settings', '/station/invoice/FIRST', '/station/page/PAGE', '/station/quotes', '/station/debts', '/station/returns', '/station/pricing', '/store/stocktake', '/store/reorder', '/accounts/forecast', '/station/statement/LAB', '/accounts/analysis',
+  '/accounts', '/accounts/reports', '/accounts/report', '/accounts/stats', '/accounts/labs', '/accounts/settings', '/orders', '/orders/new', '/orders/buy', '/orders/delivery', '/orders/platforms', '/orders/calculator', '/orders/shop', '/orders/report', '/orders/settings', '/shop', '/about/orders',
   '/store', '/store/lots', '/store/report', '/store/settings', '/store/suppliers',
   '/roster', '/roster/attendance', '/roster/leaves', '/roster/payroll', '/roster/schedule', '/roster/settings', '/roster/staff', '/sync', '/sync/file', '/sync/auto', '/sync/log', '/sync/settings', '/about', '/about/station', '/about/reps', '/about/faq', '/about/settings', '/reps', '/reps/order', '/reps/list', '/reps/commissions', '/reps/settings', '/mandoob', '/license',
   '/guide', '/guide/edit', '/guide/manual', '/guide/media', '/guide/settings', '/guide/device/g-xn350'];
@@ -16,7 +16,7 @@ const routes = ['/welcome', '/station', '/station/sales', '/station/labs', '/sta
     await p.goto(B + '/welcome');
     await resetLocal(p, { theme, 'local.activation.v1': 'legacy' });
     // Some data, so the lists, charts and the invoice page have something to draw.
-    await sellTo(p, 'مختبر الفحص الشامل', { free: 1 });
+    await sellTo(p, 'زبون الفحص الشامل', { free: 1 });
     const first = ((await kv(p, 'station.sales.v1')) || [{ id: 'x' }])[0].id;
     // A custom side-menu page («واجهات مخصّصة»).
     await kvPut(p, 'station.pages.v1', [{ id: 'crawlpage', title: 'واجهة الفحص', content: 'نص' }]);

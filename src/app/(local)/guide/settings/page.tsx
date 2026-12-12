@@ -36,7 +36,7 @@ function SettingsInner() {
   if (!s) return null;
 
   function save() {
-    saveSettings({ ...s!, title: s!.title.trim() || "دليل الأجهزة والمواد" });
+    saveSettings({ ...s!, title: s!.title.trim() || "دليل الأقسام والمنتجات" });
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
   }
@@ -53,18 +53,18 @@ function SettingsInner() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000); // let the download start first
-      setMsg(`تم تصدير ${data.devices.length} جهاز و ${data.images.length} صورة.`);
+      setMsg(`تم تصدير ${data.devices.length} قسم و ${data.images.length} صورة.`);
     } finally { setBusy(false); }
   }
   async function doImport(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    if (!window.confirm("سيتم استبدال كل بيانات دليل الأجهزة (الأجهزة والإعدادات والصور) بمحتوى الملف. متابعة؟")) return;
+    if (!window.confirm("سيتم استبدال كل بيانات دليل الأقسام (الأقسام والإعدادات والصور) بمحتوى الملف. متابعة؟")) return;
     setBusy(true);
     try {
       const ok = await importBackup(JSON.parse(await f.text()));
-      setMsg(ok ? "تمت الاستعادة بنجاح." : "الملف ليس نسخة احتياطية لدليل الأجهزة.");
+      setMsg(ok ? "تمت الاستعادة بنجاح." : "الملف ليس نسخة احتياطية لدليل الأقسام.");
       if (ok) { setS(getSettings()); refreshUsage(); }
     } catch {
       setMsg("تعذّرت قراءة الملف.");
@@ -73,7 +73,7 @@ function SettingsInner() {
 
   return (
     <SettingsLayout reset="guide"
-      title="إعدادات دليل الأجهزة"
+      title="إعدادات دليل الأقسام"
       icon={<Settings className="size-6" />}
       sections={[
         {
@@ -95,7 +95,7 @@ function SettingsInner() {
             </div>
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
               <div className="mb-1 flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="size-4 text-green-600" /> تعليمات السلامة العامة</div>
-              <p className="mb-2 text-xs text-muted">تُطبع في دليل كل جهاز لا يحتوي على تعليمات خاصة به. كل سطر = بند.</p>
+              <p className="mb-2 text-xs text-muted">تُطبع في دليل كل قسم لا يحتوي على تعليمات خاصة به. كل سطر = بند.</p>
               <textarea rows={6} value={s.defaultSafety} onChange={(e) => setS({ ...s, defaultSafety: e.target.value })} className={inp} />
             </div>
             <div className="flex items-center gap-2">
@@ -121,7 +121,7 @@ function SettingsInner() {
                   </div>
                 )}
               </div>
-              <p className="mb-3 text-xs text-muted">ملف النسخة يتضمّن كل الأجهزة وموادها وفحوصها والإعدادات <b>والصور</b> — يمكن نقله إلى حاسوب آخر.</p>
+              <p className="mb-3 text-xs text-muted">ملف النسخة يتضمّن كل الأقسام ومنتجاتها وفحوصها والإعدادات <b>والصور</b> — يمكن نقله إلى حاسوب آخر.</p>
               <div className="flex flex-wrap gap-2">
                 <button disabled={busy} onClick={doExport} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas">
                   {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} تصدير نسخة احتياطية

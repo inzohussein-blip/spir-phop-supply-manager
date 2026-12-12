@@ -180,12 +180,12 @@ export function analysis(from: string, to: string, today = todayYmd()) {
   };
   for (const s of sales) for (const l of s.lines) {
     add(items, l.item_id, l.item_name, l.device_name, l.qty, l.line_total, l.qty * l.unit_cost);
-    add(devs, l.device_name ?? "—", l.device_name ?? "بدون جهاز", l.device_kind, l.qty, l.line_total, l.qty * l.unit_cost);
+    add(devs, l.device_name ?? "—", l.device_name ?? "بدون قسم", l.device_kind, l.qty, l.line_total, l.qty * l.unit_cost);
   }
   for (const r of rets) for (const l of r.lines) {
     const sl = byId.get(r.sale_id)?.lines[l.line];
     add(items, l.item_id, l.item_name, sl?.device_name ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
-    add(devs, sl?.device_name ?? "—", sl?.device_name ?? "بدون جهاز", sl?.device_kind ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
+    add(devs, sl?.device_name ?? "—", sl?.device_name ?? "بدون قسم", sl?.device_kind ?? null, -l.qty, -l.amount, -l.qty * l.unit_cost);
   }
   const labs = new Map<string, Omit<ProfitRow, "margin">>();
   for (const s of sales) {
@@ -239,7 +239,7 @@ export function analysis(from: string, to: string, today = todayYmd()) {
     const r = reps.get(k);
     if (r) { r.net -= x.total; r.cost -= x.cost_total; r.profit = r.net - r.cost; }
   }
-  // A rep of «محطة المندوب»: their commission as that station counts it (its rate, base, returns
+  // A rep of «محطة المندوبين والتوصيل»: their commission as that station counts it (its rate, base, returns
   // and — over one calendar month — the target); a name typed only on invoices: the station's rate.
   const repList = getReps();
   const oneMonth = !!from && !!to && from.slice(0, 7) === to.slice(0, 7) && from.endsWith("-01") && plusDays(to, 1).endsWith("-01");

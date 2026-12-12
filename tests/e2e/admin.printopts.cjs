@@ -18,8 +18,8 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   };
   await defaults();
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر الطباعة ${stamp}`, ITEM = `Print Kit ${stamp}`, DEV = `Print Device ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون الطباعة ${stamp}`, ITEM = `Print Kit ${stamp}`, DEV = `Print Device ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog'); await d.locator('input[name=name]').fill(LAB); await d.getByRole('button', { name: 'حفظ' }).click();
   await p.locator('tr', { hasText: LAB }).first().waitFor({ timeout: 15000 });
   await p.goto(B + '/inventory');
@@ -35,7 +35,7 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   await p.click('[data-testid="pos-save"]');
   await p.waitForURL(/\/sales\/[0-9a-f-]{36}$/, { timeout: 20000 });
   const sale = new URL(p.url()).pathname;
-  ok(await p.getByTestId('invoice-words').count() === 0 && (await p.locator('#doc-sheet thead').first().innerText()).includes('الجهاز'), 'as before by default: no words, the device column');
+  ok(await p.getByTestId('invoice-words').count() === 0 && (await p.locator('#doc-sheet thead').first().innerText()).includes('القسم'), 'as before by default: no words, the device column');
 
   await p.goto(B + '/settings'); await p.waitForSelector('[data-testid="panel-invoice-prefs"]', { timeout: 20000 });
   await p.check('[data-testid="panel-words"]');
@@ -45,7 +45,7 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   await p.goto(B + sale); await p.waitForSelector('#doc-sheet', { timeout: 20000 });
   const words = await p.getByTestId('invoice-words').innerText().catch(() => '');
   ok(words.includes('مئتا ألف'), `the amount in words under the total (${words})`);
-  ok(!(await p.locator('#doc-sheet thead').first().innerText()).includes('الجهاز'), 'the device column hidden from Settings');
+  ok(!(await p.locator('#doc-sheet thead').first().innerText()).includes('القسم'), 'the device column hidden from Settings');
 
   await p.goto(B + '/settings'); await p.waitForSelector('[data-testid="panel-invoice-prefs"]', { timeout: 20000 });
   await p.selectOption('[data-testid="panel-paper"]', '80mm');

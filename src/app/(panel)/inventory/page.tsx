@@ -18,7 +18,7 @@ export default async function InventoryPage(props: { searchParams: Promise<{ q?:
     <div>
       <PageHeader
         title="الإدخال المخزني والأسعار"
-        subtitle="كل مادة مربوطة بالجهاز التابع لها: اسم المادة، الجهاز، السعر الأصلي، الخصم، والملاحظات — مع الكلفة والرصيد"
+        subtitle="كل منتج مربوط بالقسم التابع لها: اسم المنتج، القسم، السعر الأصلي، الخصم، والملاحظات — مع الكلفة والرصيد"
       />
       <InventoryMatrix initialQ={q} items={items} devices={devices.map((d) => d.name)} api={{ save: saveItem, addStock, setActive: setItemActive, remove: deleteItem }} />
     </div>

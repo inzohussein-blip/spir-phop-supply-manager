@@ -44,8 +44,8 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         <TableDoc
           s={s}
           title="عرض سعر"
-          meta={[["رقم العرض", `Q${q.quote_no}`], ["التاريخ", q.quote_date], ["صالح حتى", q.valid_until], ["المختبر", q.lab_name]]}
-          cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المادة" }, { key: "qty", label: "الكمية", align: "center" }, { key: "price", label: "السعر", money: true }, { key: "pct", label: "الخصم %", align: "center" }, { key: "total", label: "المجموع", money: true }]}
+          meta={[["رقم العرض", `Q${q.quote_no}`], ["التاريخ", q.quote_date], ["صالح حتى", q.valid_until], ["الزبون", q.lab_name]]}
+          cols={[{ key: "n", label: "#", width: 28 }, { key: "item", label: "المنتج" }, { key: "qty", label: "الكمية", align: "center" }, { key: "price", label: "السعر", money: true }, { key: "pct", label: "الخصم %", align: "center" }, { key: "total", label: "المجموع", money: true }]}
           rows={lines.map((l, i) => ({ n: i + 1, item: <>{l.item_name}{l.device_name ? <div style={{ fontSize: "0.82em", color: "#6b7280" }}>{l.device_name}</div> : null}</>, qty: l.qty, price: l.unit_price, pct: l.is_free ? "مجاني" : l.discount_pct || "", total: l.line_total }))}
           totals={[["الإجمالي", q.gross_total], ...(q.discount_total ? [["الخصم", q.discount_total] as [string, number]] : []), ["الصافي", q.net_total, "strong"]]}
           notes={q.notes}

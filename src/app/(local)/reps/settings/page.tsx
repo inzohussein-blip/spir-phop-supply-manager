@@ -10,7 +10,7 @@ import { ThemeCard } from "@/components/local/LocalTheme";
 import { THEME_KEYS } from "@/lib/local/theme";
 import { getPrefs, savePrefs } from "@/lib/supply/prefs";
 
-/** «إعدادات محطة المندوب»: the commission base and how long an accepted order's quotation stays open. */
+/** «إعدادات محطة المندوبين والتوصيل»: the commission base and how long an accepted order's quotation stays open. */
 export default function RepsSettingsPage() {
   const [v, setV] = useState<RepsSettings>(getRepsSettings);
   const [msg, setMsg] = useState("");
@@ -18,7 +18,7 @@ export default function RepsSettingsPage() {
   const [orders, setOrders] = useState(() => getPrefs().repOrders);
   return (
     <SettingsLayout reset="reps"
-      title="إعدادات محطة المندوب"
+      title="إعدادات محطة المندوبين والتوصيل"
       icon={<Settings className="size-6" />}
       sections={[
         {
@@ -33,7 +33,7 @@ export default function RepsSettingsPage() {
                     </select>
                   </label>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.subtractReturns} onChange={(e) => { setV({ ...v, subtractReturns: e.target.checked }); setMsg(""); }} aria-label="طرح المرتجعات" className="size-4" /> تُطرح المرتجعات من مبيعات المندوب قبل العمولة</label>
-                  <label className="text-sm">المختبر يحتاج زيارة إن لم يشترِ منذ (يوم)
+                  <label className="text-sm">الزبون يحتاج زيارة إن لم يشترِ منذ (يوم)
                     <input value={v.dueDays} onChange={(e) => { setV({ ...v, dueDays: Number(e.target.value) || 30 }); setMsg(""); }} inputMode="numeric" aria-label="أيام الزيارة" className={`mt-1 ${field}`} />
                   </label>
                   <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={v.allowLocation} onChange={(e) => { setV({ ...v, allowLocation: e.target.checked }); setMsg(""); }} aria-label="موقع الزيارة" className="mt-0.5 size-4" />
@@ -60,7 +60,7 @@ export default function RepsSettingsPage() {
                 <input type="checkbox" checked={orders} onChange={(e) => { savePrefs({ repOrders: e.target.checked }); setOrders(getPrefs().repOrders); }} data-testid="feat-reporders" className="size-4" />
                 طلبات المندوبين من الهاتف
               </label>
-              <p className="mt-1 text-xs text-muted">صفحة «طلب مندوب»: يأخذ المندوب طلب المختبر ويرسله، فيصل إلى «عروض الأسعار» في محطة البيع لتحويله إلى فاتورة — على هذا الجهاز، أو على حواسيب الشركة الأخرى عبر المزامنة. لا يُخصم شيء من المخزن قبل التحويل.</p>
+              <p className="mt-1 text-xs text-muted">صفحة «طلب مندوب»: يأخذ المندوب طلب الزبون ويرسله، فيصل إلى «عروض الأسعار» في محطة البيع لتحويله إلى فاتورة — على هذا الجهاز، أو على حواسيب الشركة الأخرى عبر المزامنة. لا يُخصم شيء من المخزن قبل التحويل.</p>
             </div>
           ),
         },

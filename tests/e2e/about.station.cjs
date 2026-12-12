@@ -3,7 +3,7 @@
 // privacy policy and the disclaimer. Then «محطة المزامنة»'s pages and its «الحماية» switch, and a
 // station's own PIN.
 const { B, ok, launch, done, resetLocal } = require('./lib.cjs');
-const SLUGS = ['', 'start', 'station', 'report', 'accounts', 'letters', 'guide', 'store', 'roster', 'reps', 'sync', 'admin', 'data', 'tips', 'faq', 'support'];
+const SLUGS = ['', 'start', 'station', 'report', 'accounts', 'orders', 'guide', 'store', 'roster', 'reps', 'sync', 'admin', 'data', 'tips', 'faq', 'support'];
 (async () => {
   const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1440, height: 950 }, acceptDownloads: true });
@@ -14,13 +14,13 @@ const SLUGS = ['', 'start', 'station', 'report', 'accounts', 'letters', 'guide',
 
   // ── The welcome page: about SPIR, privacy, disclaimer ──
   await p.waitForSelector('[data-testid="welcome-footer"]', { timeout: 20000 });
-  ok((await p.getByTestId('about-spir').innerText()).includes('شركات تجهيز المختبرات'), 'welcome: who SPIR is');
+  ok((await p.getByTestId('about-spir').innerText()).includes('مستودعات البيع أونلاين'), 'welcome: who SPIR is');
   await p.locator('[data-testid="privacy"] summary').click();
   const privacy = await p.getByTestId('privacy').innerText();
   ok(privacy.includes('قاعدة بيانات الشركة الخاصة') && privacy.includes('منفصلة عن غيرها') && privacy.includes('بصمته'), 'the privacy policy: own database, companies kept apart, only hashes');
   await p.locator('[data-testid="disclaimer"] summary').click();
   const disc = await p.getByTestId('disclaimer').innerText();
-  ok(disc.includes('نحن لا نتحمل أي مسؤولية') && disc.includes('كتب التخويل') && disc.includes('دليل الأجهزة والمواد'), 'the disclaimer, for a supply company');
+  ok(disc.includes('نحن لا نتحمل أي مسؤولية') && disc.includes('أسعار المورّدين') && disc.includes('دليل المنتجات'), 'the disclaimer, for an online shop');
   ok(await p.getByTestId('site-theme').count() === 1, 'the look for the whole site');
 
   // ── The theme: classic by default; the new green look on choice, back to classic exactly ──
@@ -62,7 +62,7 @@ const SLUGS = ['', 'start', 'station', 'report', 'accounts', 'letters', 'guide',
   const nav = await p.locator('aside nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   ok(nav.length === SLUGS.length + 2 && nav[0] === '/about' && nav.includes('/about/reps') && nav.includes('/about/status') && nav[nav.length - 1] === '/about/settings', `a sidebar with every page, «حالة الخدمة» and the settings (${nav.length})`);
   const home = await p.locator('main').innerText();
-  ok(['محطة البيع', 'الحسابات والإحصائيات', 'كتب التخويل', 'الأجهزة والصيانة', 'المشتريات والمخزن', 'الكادر والدوام', 'المندوبون', 'المزامنة'].every((s) => home.includes(s)), 'the overview lists every station');
+  ok(['محطة البيع', 'الحسابات والإحصائيات', 'الطلبات أونلاين', 'دليل المنتجات', 'المشتريات والمخزن', 'الكادر والدوام', 'المندوبون', 'المزامنة'].every((s) => home.includes(s)), 'the overview lists every station');
   ok(await p.locator('main [data-art="hub"] svg').count() === 1, 'with a picture of the stations');
 
   let arts = 0; const empty = [];

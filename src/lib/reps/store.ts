@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «محطة المندوب»: the company's reps — each one's details, commission rate, labs and sign-in code
+ * «محطة المندوبين والتوصيل»: the company's reps — each one's details, commission rate, labs and sign-in code
  * for the «مندوب» phone window — and, when the company is online (its code and its own database),
  * the orders they send. Kept under "reps.*" on this device (and synced with the company's other
  * computers like every station). The names and rates also go to the sales station's settings, so
@@ -13,7 +13,6 @@ import { getPrefs, savePrefs } from "@/lib/supply/prefs";
 import { getLabs, getSales, getSettings, itemRows, getLabPrices, getReturns, getPayments, getItems, lowStock, promoFor, addPayment, saleRef } from "@/lib/supply/store";
 import { labAccounts, saleDues } from "@/lib/supply/finance";
 import { forecastAll } from "@/lib/supply/forecast";
-import { getUnits, openTicket, getTickets } from "@/lib/supply/service";
 import { getQuotes, saveQuote } from "@/lib/supply/quotes";
 
 export interface Rep {
@@ -244,14 +243,13 @@ export async function publish(): Promise<{ ok: boolean; error?: string }> {
 }
 /**
  * What a rep's phone shows of each of their labs: the account (balance, overdue, open invoices), why
- * it needs a visit (not bought for a while, or expected to order soon), and its installed devices.
+ * it needs a visit (not bought for a while, or expected to order soon).
  */
 export function labInfo(labIds: Set<string>, today = todayYmd()) {
   const dues = saleDues(today);
   const acc = new Map(labAccounts(today).map((a) => [a.lab.id, a]));
   const sales = getSales().filter((x) => x.status === "done");
   const soon = forecastAll(2, today).filter((n) => n.days <= 7);
-  const units = getUnits().filter((u) => u.active);
   const dueDays = getRepsSettings().dueDays;
   const days = (d: string) => Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
   return Object.fromEntries([...labIds].map((id) => {
@@ -267,15 +265,14 @@ export function labInfo(labIds: Set<string>, today = todayYmd()) {
     const a = acc.get(id);
     return [id, {
       balance: Math.round(a?.balance ?? 0), overdue: Math.round(a?.overdue ?? 0), last_sale: last, invoices: open, due: why,
-      units: units.filter((u) => u.lab_id === id).map((u) => ({ id: u.id, model: u.model, serial: u.serial })),
     }];
   }));
 }
 
-// ── What the reps send besides orders: visits, payments taken, fault tickets ──
+// ── What the reps send besides orders: visits and payments taken ──
 export interface RepEvent {
-  id: string; rep_id: string; rep_name: string; kind: "visit" | "payment" | "ticket"; lab_id: string | null; lab_name: string;
-  data: { done?: boolean; note?: string; loc?: { lat: number; lng: number }; amount?: number; method?: "cash" | "transfer" | "cheque"; unitId?: string; model?: string; problem?: string; urgent?: boolean };
+  id: string; rep_id: string; rep_name: string; kind: "visit" | "payment"; lab_id: string | null; lab_name: string;
+  data: { done?: boolean; note?: string; loc?: { lat: number; lng: number }; amount?: number; method?: "cash" | "transfer" | "cheque" };
   status: "new" | "confirmed" | "rejected" | "seen"; reason: string | null; ref: string | null; created_at: string;
 }
 export const cachedEvents = () => readLS<RepEvent[]>(K.events, []);
@@ -292,15 +289,6 @@ export async function confirmPayment(e: RepEvent): Promise<{ ok: boolean; error?
   const r = await addPayment({ lab_id: e.lab_id, amount: Number(e.data.amount) || 0, method: e.data.method, note: [`عن طريق المندوب ${e.rep_name}`, e.data.note].filter(Boolean).join(" — "), rep: e.rep_name });
   if (!r.ok) return { ok: false, error: r.error };
   const ref = getPayments().find((p) => p.id === r.id)?.receipt_ref ?? "";
-  const s = await call("event", { id: e.id, status: "confirmed", ref });
-  return s.ok ? { ok: true, ref } : { ok: false, error: String(s.error ?? "db") };
-}
-/** A fault the rep reported: confirmed, it opens a ticket at «الأجهزة والصيانة». */
-export async function confirmTicket(e: RepEvent): Promise<{ ok: boolean; error?: string; ref?: string }> {
-  if (e.kind !== "ticket" || !e.data.unitId) return { ok: false, error: "bad_request" };
-  const r = await openTicket({ unit_id: e.data.unitId, problem: `${e.data.problem ?? ""} (بلاغ المندوب ${e.rep_name})`, urgent: e.data.urgent === true });
-  if (!r.ok) return { ok: false, error: r.error };
-  const ref = getTickets().find((t) => t.id === r.id)?.ticket_ref ?? "";
   const s = await call("event", { id: e.id, status: "confirmed", ref });
   return s.ok ? { ok: true, ref } : { ok: false, error: String(s.error ?? "db") };
 }

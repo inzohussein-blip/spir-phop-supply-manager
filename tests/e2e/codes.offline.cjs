@@ -3,7 +3,7 @@
 const { B, OWNER, ok, launch, done, sellTo, saleLabs } = require('./lib.cjs');
 const fs = require('node:fs');
 const HDR = { 'x-forwarded-for': '10.20.30.41' };
-const LAB = 'مختبر بدون إنترنت ' + Date.now().toString(36); // own address: codes.manager trips the attempt limit
+const LAB = 'زبون بدون إنترنت ' + Date.now().toString(36); // own address: codes.manager trips the attempt limit
 (async () => {
   const b = await launch();
   const errs = [];
@@ -60,8 +60,8 @@ const LAB = 'مختبر بدون إنترنت ' + Date.now().toString(36); // ow
   await d.goto(B + '/station'); await d.waitForSelector('[data-testid="board-lab"]', { timeout: 20000 }); await d.waitForTimeout(1500);
   ok(await d.locator('div[role=dialog]').count() === 0, 'offline: station open (license verified without internet)');
   ok(await d.locator('text=يعمل بالتفعيل السابق').count() === 0, 'offline: no «previous activation» notice');
-  await sellTo(d, 'مختبر الرمز بدون إنترنت');
-  ok((await saleLabs(d)).includes('مختبر الرمز بدون إنترنت'), 'offline: a sale saved on the activated device');
+  await sellTo(d, 'زبون الرمز بدون إنترنت');
+  ok((await saleLabs(d)).includes('زبون الرمز بدون إنترنت'), 'offline: a sale saved on the activated device');
   const [dl] = await Promise.all([d.waitForEvent('download'), d.getByRole('button', { name: /تنزيل PDF/ }).click()]);
   ok(fs.readFileSync(await dl.path()).subarray(0, 5).toString('latin1') === '%PDF-', 'offline: the invoice as PDF');
   // No contact with the site for 20 days (no daily check got through): it keeps working as normal

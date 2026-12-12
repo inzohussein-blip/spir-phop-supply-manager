@@ -4,7 +4,7 @@
 const { B, OWNER, ok, launch, done, kv, sellTo, saleLabs } = require('./lib.cjs');
 const { PG, freshDb, waitFor } = require('./pgfake.cjs');
 const HDR = { 'x-forwarded-for': '10.20.30.42' }; // own address: codes.manager trips the attempt limit
-const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
+const LAB = 'زبون المزامنة ' + Date.now().toString(36);
 
 (async () => {
   if (process.env.E2E_STATION_SYNC !== '1') { console.log('SKIP codes.sync.cjs — station sync is off (build with NEXT_PUBLIC_STATION_SYNC=1, run with E2E_STATION_SYNC=1)'); return done(); }
@@ -19,12 +19,12 @@ const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
   const api = (body) => o.evaluate(async (body) => (await fetch('/api/license/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json(), body);
   ok((await api({ op: 'login', password: OWNER })).ok === true, 'owner signs in');
   const c1 = await api({ op: 'create', lab: `${LAB} — الاستقبال`, days: 30 });
-  const c2 = await api({ op: 'create', lab: `${LAB} — المختبر`, days: 30 });
+  const c2 = await api({ op: 'create', lab: `${LAB} — الزبون`, days: 30 });
   ok(!!c1.code && !!c2.code, 'two codes for the lab\'s two devices');
 
   // ── Owner links the first code (wrong details are explained), then the second to the same database ──
   await o.goto(B + '/license'); await o.waitForSelector(`div[data-lab="${LAB} — الاستقبال"]`, { timeout: 15000 });
-  const card1 = o.locator(`div[data-lab="${LAB} — الاستقبال"]`), card2 = o.locator(`div[data-lab="${LAB} — المختبر"]`);
+  const card1 = o.locator(`div[data-lab="${LAB} — الاستقبال"]`), card2 = o.locator(`div[data-lab="${LAB} — الزبون"]`);
   ok((await card1.locator('[data-testid="lab-db"]').innerText()).includes('على الجهاز فقط'), 'a new code: data on the device only');
   await card1.locator('button[aria-label="قاعدة بيانات الشركة"]').click();
   const modal = o.locator('[data-testid="db-modal"]');
@@ -69,12 +69,12 @@ const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
   const remoteNames = async () => (await db.query(`select data from lab_sync_records where coll = 'station.sales.v1' and not deleted`)).map((r) => r.data.lab_name);
 
   const d1 = await device(c1.code, 'D1');
-  await addVisit(d1.p, 'مختبر الاستقبال');
+  await addVisit(d1.p, 'زبون الاستقبال');
   await settings(d1.p);
   const link1 = await d1.p.locator('[data-testid="sync-link"]').innerText();
   ok(link1.includes('PostgreSQL') && link1.includes('من صفحة الرموز'), `device 1 got the link with its code (${link1.replace(/\s+/g, ' ')})`);
   ok(await synced(d1.p), 'device 1 synced');
-  ok((await remoteNames()).includes('مختبر الاستقبال'), 'device 1\'s sale is in the company\'s PostgreSQL');
+  ok((await remoteNames()).includes('زبون الاستقبال'), 'device 1\'s sale is in the company\'s PostgreSQL');
   ok(!(await d1.p.evaluate(() => localStorage.getItem('local.license.v1') || '')).includes(pgPass), 'the device never holds the connection string');
   const health = async (card) => { await o.reload(); await o.waitForSelector(`div[data-lab="${LAB} — الاستقبال"]`, { timeout: 15000 }); return card.locator('[data-testid="sync-health"]').innerText().catch(() => ''); };
   const h1 = await waitFor(async () => { const t = await health(card1); return t.includes('آخر مزامنة') && t; }, 20000, 1500);
@@ -88,15 +88,15 @@ const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
   ok(!!h2, `code manager shows device 2 waiting for its choice (${h2})`);
   await d2.p.click('button:has-text("استخدام بيانات الشركة")');
   await synced(d2.p);
-  ok((await names(d2.p)).includes('مختبر الاستقبال'), 'device 2 has device 1\'s sale');
+  ok((await names(d2.p)).includes('زبون الاستقبال'), 'device 2 has device 1\'s sale');
   // Device 2 gets its own letter in sample numbers.
   await section(d2.p, 'data', '[data-testid="device-tag"]');
   await d2.p.fill('input[aria-label="حرف الجهاز"]', 'b');
   await d2.p.locator('[data-testid="device-tag"] button:has-text("حفظ")').click(); await d2.p.waitForTimeout(300);
-  await addVisit(d2.p, 'مختبر الفرع الثاني');
+  await addVisit(d2.p, 'زبون الفرع الثاني');
   await syncNow(d2.p);
   await syncNow(d1.p);
-  ok((await names(d1.p)).includes('مختبر الفرع الثاني'), 'device 1 received device 2\'s sale');
+  ok((await names(d1.p)).includes('زبون الفرع الثاني'), 'device 1 received device 2\'s sale');
   const acc = [...(await kv(d1.p, 'station.sales.v1'))].map((v) => v.sale_ref).filter(Boolean);
   ok(acc.length === 2 && new Set(acc).size === 2, `invoice numbers stay unique across the devices (${acc.join(', ')})`);
   ok(acc.includes('B-1001'), 'device 2\'s numbers carry its letter (B-1001)');
@@ -137,7 +137,7 @@ const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
   await settings(d1.p);
   await d1.p.click('button:has-text("إلغاء الربط")');
   ok(((await waitFor(() => d1.p.locator('[data-testid="sync-msg"]').innerText(), 10000)) || '').includes('صفحة الرموز'), 'device: the owner\'s link cannot be removed here');
-  await o.goto(B + '/license'); await o.waitForSelector(`div[data-lab="${LAB} — المختبر"]`, { timeout: 15000 });
+  await o.goto(B + '/license'); await o.waitForSelector(`div[data-lab="${LAB} — الزبون"]`, { timeout: 15000 });
   await card2.locator('button[aria-label="قاعدة بيانات الشركة"]').click();
   await modal.locator('button:has-text("بدون")').click();
   await modal.locator('button:has-text("إلغاء الربط")').click();
@@ -154,7 +154,7 @@ const LAB = 'مختبر المزامنة ' + Date.now().toString(36);
   await d2.p.click('[data-testid="sync-link-btn"]');
   const m2 = (await waitFor(() => d2.p.locator('[data-testid="sync-msg"]').innerText(), 15000)) || '';
   ok(m2.includes('تم الربط'), `device 2 linked its PostgreSQL from its settings (${m2})`);
-  await o.reload(); await o.waitForSelector(`div[data-lab="${LAB} — المختبر"]`, { timeout: 15000 });
+  await o.reload(); await o.waitForSelector(`div[data-lab="${LAB} — الزبون"]`, { timeout: 15000 });
   ok((await card2.locator('[data-testid="lab-db"]').innerText()).includes('من الجهاز'), 'owner page shows it was linked from the device');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

@@ -36,7 +36,7 @@ export function DeliveryActions({ saleId, status, driver, planned, today }: { sa
   if (status === "shipped")
     return (
       <div className="flex flex-wrap items-center gap-1.5">
-        <input value={who} onChange={(e) => setWho(e.target.value)} placeholder="المستلم في المختبر" aria-label="المستلم" className={`${field} w-36`} />
+        <input value={who} onChange={(e) => setWho(e.target.value)} placeholder="المستلم في الزبون" aria-label="المستلم" className={`${field} w-36`} />
         <button type="button" disabled={pending} className={btn} data-testid="delivery-deliver" onClick={() => run(() => setDelivery(saleId, { status: "delivered", receiver: who }), "سُجّل التسليم")}><Check className="size-4" /> تم التسليم</button>
         <button type="button" disabled={pending} className={`${ghost} text-red-600`} data-testid="delivery-fail" onClick={() => { const n = window.prompt("سبب تعذّر التسليم؟") ?? ""; run(() => setDelivery(saleId, { status: "failed", note: n })); }}><X className="size-3.5" /> تعذّر</button>
       </div>
@@ -54,8 +54,8 @@ export function CalendarEventForm({ labs, day }: { labs: { id: string; name: str
     <form data-testid="cal-form" className="flex flex-wrap items-center gap-2"
       onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await addCalendarEvent(v); if (r.ok) setV({ ...blank, day: v.day }); return r; }, "أُضيف إلى التقويم"); }}>
       <select value={v.kind} onChange={set("kind")} aria-label="نوع الموعد" className={field}><option value="visit">زيارة مندوب</option><option value="note">تذكير</option></select>
-      <input value={v.title} onChange={set("title")} required placeholder="العنوان (عرض جهاز، تحصيل، متابعة…)" aria-label="عنوان الموعد" className={`${field} min-w-56 flex-1`} />
-      <select value={v.lab_id} onChange={set("lab_id")} aria-label="المختبر" className={`${field} max-w-48`}><option value="">— مختبر —</option>{labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+      <input value={v.title} onChange={set("title")} required placeholder="العنوان (عرض قسم، تحصيل، متابعة…)" aria-label="عنوان الموعد" className={`${field} min-w-56 flex-1`} />
+      <select value={v.lab_id} onChange={set("lab_id")} aria-label="الزبون" className={`${field} max-w-48`}><option value="">— زبون —</option>{labs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
       <input value={v.who} onChange={set("who")} placeholder="المندوب / المسؤول" aria-label="المسؤول" className={`${field} w-36`} />
       <input type="date" value={v.day} onChange={set("day")} aria-label="يوم الموعد" className={field} />
       <input type="time" value={v.time} onChange={set("time")} aria-label="الوقت" className={field} />

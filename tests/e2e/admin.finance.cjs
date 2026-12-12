@@ -18,8 +18,8 @@ const num = (t) => Number(String(t).replace(/[^\d-]/g, '')) || 0;
     && await p.locator('aside a[href="/profit"]').count() === 1 && await p.locator('aside a[href="/stock-value"]').count() === 1, 'side menu: the cash box, expenses, profit and loss, stock valuation');
 
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر الصندوق ${stamp}`, ITEM = `Cash Kit ${stamp}`, CAT = `اختبار ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون الصندوق ${stamp}`, ITEM = `Cash Kit ${stamp}`, CAT = `اختبار ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();

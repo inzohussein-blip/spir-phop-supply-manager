@@ -16,8 +16,8 @@ async function read(lid: string, sql: string, params: unknown[]): Promise<Row[]>
   return labTx(t, async (c) => (await c.query(sql, params)).rows);
 }
 
-/** «التحقق من مستند»: what a phone opens from an invoice's or a letter's QR code — public, and
- *  showing only what the paper itself shows (number, date, to whom, amount or validity, state). */
+/** «التحقق من مستند»: what a phone opens from an invoice's QR code — public, and
+ *  showing only what the paper itself shows (number, date, to whom, amount, state). */
 export default async function VerifyPage(props: { params: Promise<{ token: string }> }) {
   const tok = readToken((await props.params).token);
   let company = "";
@@ -34,17 +34,6 @@ export default async function VerifyPage(props: { params: Promise<{ token: strin
           stateLabel: s.status === "done" ? "فاتورة صحيحة وسارية" : s.status === "cancelled" ? "فاتورة ملغاة" : "فاتورة محذوفة",
           rows: [["التاريخ", String(s.d)], ["إلى", String(s.lab_name)], ["الصافي", `${money(Number(s.net))} ${CURRENCY}`]],
         };
-      } else {
-        const [l] = await read(tok.lid, `select letter_no, letter_date::text as d, authorized_name, recipient, valid_to::text as vt, status from authorization_letters where id = $1`, [tok.id]);
-        if (l) {
-          const st = l.status === "cancelled" ? "cancelled" : l.vt && String(l.vt) < today() ? "expired" : "valid";
-          doc = {
-            title: `كتاب تخويل رقم ${l.letter_no}`,
-            state: st === "valid" ? "ok" : st === "expired" ? "warn" : "bad",
-            stateLabel: st === "valid" ? "كتاب صحيح وساري" : st === "expired" ? "كتاب صحيح لكنه منتهي الصلاحية" : "كتاب ملغى",
-            rows: [["التاريخ", String(l.d)], ["المخوَّل", String(l.authorized_name)], ["الجهة", String(l.recipient)], ...(l.vt ? [["يسري لغاية", String(l.vt)] as [string, string]] : [])],
-          };
-        }
       }
     } catch { /* treated as not found */ }
   }

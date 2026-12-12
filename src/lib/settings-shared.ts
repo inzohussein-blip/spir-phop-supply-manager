@@ -27,11 +27,6 @@ export interface AppSettings {
   reportTitle: string;
   terms: string;
 
-  // ── Authorization letter ──
-  letterTitle: string;
-  letterBody: string;
-  letterClosing: string;
-
   // ── Look ──
   primaryColor: string;
   accentColor: string;
@@ -60,13 +55,10 @@ export interface AppSettings {
   shareMessage: string;
 }
 
-export const DEFAULT_LETTER_BODY =
-  "نخوّل بموجب هذا الكتاب السيد/ة {name} {title_line}{id_line} بمراجعة {recipient} لاستلام المواد المذكورة أدناه نيابةً عنّا، ويكون توقيعه على الاستلام ملزماً لنا.";
-
 export const DEFAULT_SETTINGS: AppSettings = {
-  companyName: "شركة سبير للتجهيزات المختبرية",
-  companyNameEn: "Spir Laboratory Supplies",
-  tagline: "تجهيز المختبرات بالأجهزة والكواشف",
+  companyName: "متجر سبير أونلاين",
+  companyNameEn: "Spir Online Shop",
+  tagline: "عناية بالبشرة، مكياج، ملابس — توصيل لكل المحافظات",
   address: "",
   phone: "",
   email: "",
@@ -77,10 +69,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   footerText: "",
   invoiceTitle: "فاتورة مبيعات",
   reportTitle: "كشف الحسابات والأرباح",
-  terms: "البضاعة المباعة لا تُرد ولا تُستبدل إلا بعيب مصنعي.\nيرجى فحص المواد عند الاستلام.",
-  letterTitle: "كتاب تخويل",
-  letterBody: DEFAULT_LETTER_BODY,
-  letterClosing: "مع التقدير والاحترام",
+  terms: "البضاعة المباعة لا تُرد ولا تُستبدل إلا بعيب مصنعي.\nيرجى فحص المنتجات عند الاستلام.",
   primaryColor: "#0f766e",
   accentColor: "#c9a227",
   fontScale: 100,
@@ -127,9 +116,6 @@ export function cleanSettings(v: Record<string, unknown>, base: AppSettings = DE
     invoiceTitle: str("invoiceTitle", 80),
     reportTitle: str("reportTitle", 80),
     terms: str("terms", 1500),
-    letterTitle: str("letterTitle", 80),
-    letterBody: str("letterBody", 2000),
-    letterClosing: str("letterClosing", 200),
     primaryColor: color("primaryColor"),
     accentColor: color("accentColor"),
     fontScale: has("fontScale") && Number.isFinite(scale) ? Math.max(90, Math.min(120, Math.round(scale))) : base.fontScale,

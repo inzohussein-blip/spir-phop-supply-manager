@@ -16,18 +16,18 @@ const path = require('node:path');
   // ── What an older version saved: no ledger / minimum / expiry on items, no rep on sales ──
   const now = Date.now();
   const old = {
-    'station.labs.v1': [{ id: 'lab1', name: 'مختبر قديم', phone: '07701112233', is_active: true, created_at: now }],
+    'station.labs.v1': [{ id: 'lab1', name: 'زبون قديم', phone: '07701112233', is_active: true, created_at: now }],
     'station.devices.v1': [{ id: 'dev1', name: 'Old Device' }],
     'station.items.v1': [
-      { id: 'it1', name: 'Kit With History', deviceId: 'dev1', price: 100000, discount_pct: 0, cost: 60000, quantity: 38, unit: 'كت', is_active: true },
-      { id: 'it2', name: 'Kit Without History', deviceId: 'dev1', price: 50000, discount_pct: 0, cost: 30000, quantity: 25, unit: 'كت', is_active: true },
+      { id: 'it1', name: 'Kit With History', deviceId: 'dev1', price: 100000, discount_pct: 0, cost: 60000, quantity: 38, unit: 'قطعة', is_active: true },
+      { id: 'it2', name: 'Kit Without History', deviceId: 'dev1', price: 50000, discount_pct: 0, cost: 30000, quantity: 25, unit: 'قطعة', is_active: true },
     ],
     'station.moves.v1': [
       { id: 'm1', itemId: 'it1', qty: 40, kind: 'in', note: 'رصيد افتتاحي', at: now - 5000 },
       { id: 'm2', itemId: 'it1', qty: -2, kind: 'sale', saleId: 's1', at: now - 4000 },
     ],
     'station.sales.v1': [{
-      id: 's1', sale_no: 1001, sale_ref: '1001', sale_date: '2026-09-01', lab_id: 'lab1', lab_name: 'مختبر قديم',
+      id: 's1', sale_no: 1001, sale_ref: '1001', sale_date: '2026-09-01', lab_id: 'lab1', lab_name: 'زبون قديم',
       gross_total: 200000, discount_total: 0, free_value: 0, net_total: 200000, cost_total: 120000, status: 'done', notes: null, created_at: now - 4000,
       lines: [{ item_id: 'it1', item_name: 'Kit With History', device_name: 'Old Device', device_kind: null, qty: 2, unit_price: 100000, discount_pct: 0, is_free: false, line_gross: 200000, line_discount: 0, line_total: 200000, unit_cost: 60000, note: null }],
     }],
@@ -42,7 +42,7 @@ const path = require('node:path');
     if (errs.length > before) { bad++; console.log('  ', r, errs.slice(before).join(' | ')); }
   }
   ok(bad === 0, `older data opens on ${pages.length} pages without errors`);
-  await p.goto(B + '/station/sales'); await p.waitForSelector('[data-testid="sales-list"] td:has-text("مختبر قديم")');
+  await p.goto(B + '/station/sales'); await p.waitForSelector('[data-testid="sales-list"] td:has-text("زبون قديم")');
   ok(true, 'the older invoice is listed');
   const items = await kv(p, 'station.items.v1');
   ok(items[0].ledger === true && items[0].quantity === 38, 'an item whose history adds up is adopted (balance unchanged)');
@@ -59,7 +59,7 @@ const path = require('node:path');
   ok((await snapshot()) === before, 'after an update every record is still there, unchanged');
 
   // ── A new sale after the update continues the numbering ──
-  await p.fill('[data-testid="board-lab"]', 'مختبر قديم');
+  await p.fill('[data-testid="board-lab"]', 'زبون قديم');
   await p.fill('[data-testid="board-search"]', 'Kit With History');
   await p.locator('[data-testid="board-item"][data-name="Kit With History"]').click();
   await p.click('[data-testid="board-save"]'); await p.waitForURL(/\/station\?edit=/);

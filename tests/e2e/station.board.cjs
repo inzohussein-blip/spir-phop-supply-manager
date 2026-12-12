@@ -13,7 +13,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
 
   // ── Free: in the total at its price, off again as a discount ──
-  await sellTo(p, 'مختبر اللوحة', { free: 1 });
+  await sellTo(p, 'زبون اللوحة', { free: 1 });
   let s = (await kv(p, 'station.sales.v1')).at(-1);
   ok(s.gross_total === 200000 && s.discount_total === 100000 && s.free_value === 100000 && s.net_total === 100000, `free counted in the total and the discount (${s.gross_total} − ${s.discount_total} = ${s.net_total})`);
   // Off by default: the free item is «مجاني» on its line and stays out of the totals box.
@@ -28,10 +28,10 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   ok(freeRow.includes('خصم المجاني') && freeRow.includes('100,000') && await p.locator('#doc-sheet [data-total="الخصم"]').count() === 0, 'with the setting on: the free items\' value on its own row («خصم المجاني»), no discount row when there is none');
   // The row's name is the company's choice; a percentage discount stays on its own row, never added to it.
   const sid = s.id;
-  await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), freeInTotals: true, freeDiscLabel: 'كلفة المواد المجانية' });
+  await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), freeInTotals: true, freeDiscLabel: 'كلفة المنتجات المجانية' });
   await kvPut(p, 'station.sales.v1', (await kv(p, 'station.sales.v1')).map((x) => (x.id === sid ? { ...x, discount_total: x.discount_total + 10000, net_total: x.net_total - 10000 } : x)));
   await p.reload(); await p.waitForSelector('#doc-sheet');
-  ok((await p.locator('[data-total="free-disc"]').innerText()).includes('كلفة المواد المجانية') && (await p.locator('[data-total="free-disc"]').innerText()).includes('100,000') && (await p.locator('#doc-sheet [data-total="الخصم"]').innerText()).includes('خصم المدفوع') && (await p.locator('#doc-sheet [data-total="الخصم"]').innerText()).includes('10,000'), 'a renamed free row (100,000), and the discount on its own row (10,000) — not added together');
+  ok((await p.locator('[data-total="free-disc"]').innerText()).includes('كلفة المنتجات المجانية') && (await p.locator('[data-total="free-disc"]').innerText()).includes('100,000') && (await p.locator('#doc-sheet [data-total="الخصم"]').innerText()).includes('خصم المدفوع') && (await p.locator('#doc-sheet [data-total="الخصم"]').innerText()).includes('10,000'), 'a renamed free row (100,000), and the discount on its own row (10,000) — not added together');
   await kvPut(p, 'station.sales.v1', (await kv(p, 'station.sales.v1')).map((x) => (x.id === sid ? { ...x, discount_total: x.discount_total - 10000, net_total: x.net_total + 10000 } : x)));
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), freeInTotals: false });
   // The accounts report follows the same setting: the free kit out of the sales and the discounts.
@@ -41,7 +41,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
 
   // ── The board: the lab's last invoice, its usual items, Enter, the whole-invoice discount ──
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر اللوحة'); await p.locator('[data-testid="board-lab"]').blur();
+  await p.fill('[data-testid="board-lab"]', 'زبون اللوحة'); await p.locator('[data-testid="board-lab"]').blur();
   await p.waitForSelector('[data-testid="board-repeat"]', { timeout: 10000 });
   ok(await p.locator('[data-testid="board-fav"][data-name="Test Kit"]').count() === 1, 'the lab\'s usual items show as quick buttons');
   await p.click('[data-testid="board-repeat"]');
@@ -67,7 +67,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   // Cost and profit on the screen (never printed): per line and for the invoice.
   await line.getByTestId('line-price').fill('120000');
   ok((await line.getByTestId('line-margin').innerText()).includes('60,000') && await p.getByTestId('board-profit').count() === 1 && !(await p.getByTestId('board-preview').innerText()).includes('ربح الفاتورة'), 'each line shows its cost and profit, the invoice its profit — not on the printed invoice');
-  // «اعتماده كسعر بيع للمادة»: asked first, then the item's sale price.
+  // «اعتماده كسعر بيع للمنتج»: asked first, then the item's sale price.
   await line.getByTestId('line-adopt-price').click(); await p.waitForTimeout(300);
   ok((await kv(p, 'station.items.v1')).find((i) => i.name === 'Test Kit').price === 120000 && await line.getByTestId('line-price-change').count() === 0, 'adopted: the item\'s sale price is now 120,000');
   await line.getByTestId('line-price').fill('100000');
@@ -97,7 +97,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   const todayYmd = await p.evaluate(() => new Date().toLocaleDateString('en-CA'));
   ok((await p.getByTestId('board-when').innerText()).includes(todayYmd) && !(await p.getByTestId('board-preview').innerText()).includes('2020-01-01'), 'an invoice resumed from an earlier day takes today\'s date (preview and header)');
   line = p.locator('[data-testid="board-line"][data-name="Test Kit"]');
-  ok((await p.inputValue('[data-testid="board-lab"]')) === 'مختبر اللوحة' && (await line.getByTestId('line-qty').inputValue()) === '3' && await p.getByTestId('board-drafts').count() === 0, 'resumed as it was');
+  ok((await p.inputValue('[data-testid="board-lab"]')) === 'زبون اللوحة' && (await line.getByTestId('line-qty').inputValue()) === '3' && await p.getByTestId('board-drafts').count() === 0, 'resumed as it was');
   await p.click('[data-testid="board-save"]'); await p.waitForURL(/\/station\?edit=/, { timeout: 15000 });
   const sales = await kv(p, 'station.sales.v1');
   ok(sales.length === 2, 'saved');
@@ -107,27 +107,27 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   await p.goto(B + '/station/invoice/' + first.id); await p.click('button:has-text("مرتجع")');
   const dlg = p.getByTestId('return-dialog');
   await dlg.locator('[data-return-line="Test Kit"]').first().getByTestId('return-pick').click();
-  ok((await dlg.getByTestId('return-total').innerText()).includes('1 مادة'), 'one item picked by its box (all of it)');
+  ok((await dlg.getByTestId('return-total').innerText()).includes('1 منتج'), 'one item picked by its box (all of it)');
   await dlg.getByRole('button', { name: 'حفظ المرتجع' }).click(); await p.waitForTimeout(600);
   let rets = await kv(p, 'station.returns.v1');
   ok(rets.length === 1 && rets[0].lines.length === 1, 'a return of one item');
 
   // ── Return: the whole invoice, started from the returns tab ──
-  await p.goto(B + '/station/returns'); await p.fill('[data-testid="return-find"]', 'مختبر اللوحة');
+  await p.goto(B + '/station/returns'); await p.fill('[data-testid="return-find"]', 'زبون اللوحة');
   await p.waitForSelector('[data-testid="return-found"] button');
   ok(await p.locator('[data-testid="return-found"] li').count() === 2, 'the returns tab finds the lab\'s invoices that still have items');
   await p.locator('[data-testid="return-found"] button').first().click();
   await p.getByTestId('return-all').click();
-  ok((await p.getByTestId('return-total').innerText()).includes('2 مادة'), '«إرجاع الفاتورة كاملة» picks every item');
+  ok((await p.getByTestId('return-total').innerText()).includes('2 منتج'), '«إرجاع الفاتورة كاملة» picks every item');
   await p.getByTestId('return-dialog').getByRole('button', { name: 'حفظ المرتجع' }).click(); await p.waitForTimeout(600);
   rets = await kv(p, 'station.returns.v1');
-  ok(rets.length === 2 && (await p.getByTestId('returns-list').innerText()).includes('مختبر اللوحة'), 'the whole invoice returned, listed in the tab');
+  ok(rets.length === 2 && (await p.getByTestId('returns-list').innerText()).includes('زبون اللوحة'), 'the whole invoice returned, listed in the tab');
 
   // ── Under cost with «منع الحفظ» (Settings): the invoice is not saved ──
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), belowCostPolicy: 'block' });
   const nSales = (await kv(p, 'station.sales.v1')).length;
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر اللوحة');
+  await p.fill('[data-testid="board-lab"]', 'زبون اللوحة');
   await p.fill('[data-testid="board-search"]', 'Test Kit'); await p.locator('[data-testid="board-item"][data-name="Test Kit"]').first().click();
   await p.locator('[data-testid="board-line"][data-name="Test Kit"]').getByTestId('line-price').fill('50000');
   await p.click('[data-testid="board-save"]'); await p.waitForTimeout(600);

@@ -47,7 +47,7 @@ export default function ReceiptsPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><HandCoins className="size-6" /> سندات القبض</h1>
-          <p className="mt-1 text-sm text-muted">قبض جزء من المبلغ أو كله من مختبر: يُخصم من ديونه وحسابه، ويُطبع على استمارة القبض (الإعدادات ← «سند القبض»).</p>
+          <p className="mt-1 text-sm text-muted">قبض جزء من المبلغ أو كله من زبون: يُخصم من ديونه وحسابه، ويُطبع على استمارة القبض (الإعدادات ← «سند القبض»).</p>
         </div>
         {!open && (
           <button onClick={() => setOpen(true)} data-testid="receipt-new" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
@@ -69,7 +69,7 @@ export default function ReceiptsPage() {
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <div className="relative min-w-48 flex-1">
             <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث باسم المختبر أو رقم السند" aria-label="بحث في السندات" className={`${field} ps-8`} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث باسم الزبون أو رقم السند" aria-label="بحث في السندات" className={`${field} ps-8`} />
           </div>
           <label className="flex items-center gap-1 text-xs text-muted">من<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="من تاريخ" className={`${field} w-auto`} /></label>
           <label className="flex items-center gap-1 text-xs text-muted">إلى<input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="إلى تاريخ" className={`${field} w-auto`} /></label>
@@ -81,7 +81,7 @@ export default function ReceiptsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="receipts-list">
               <thead className="bg-canvas text-xs text-muted"><tr>
-                <th className="p-2.5 text-start">رقم السند</th><th className="p-2.5 text-start">التاريخ</th><th className="p-2.5 text-start">المختبر</th>
+                <th className="p-2.5 text-start">رقم السند</th><th className="p-2.5 text-start">التاريخ</th><th className="p-2.5 text-start">الزبون</th>
                 <th className="p-2.5 text-start">المبلغ</th><th className="p-2.5 text-start">الطريقة</th><th className="p-2.5 text-start">الطلب الحالي</th><th className="p-2.5" />
               </tr></thead>
               <tbody>
@@ -158,10 +158,10 @@ function ReceiptForm({ labId, saleId, onClose, onSaved }: { labId: string; saleI
         <div className="flex items-center gap-2 font-semibold"><HandCoins className="size-5 text-brand-dark" /> استمارة قبض</div>
         <button onClick={onClose} aria-label="إغلاق" className="grid size-8 place-items-center rounded-lg hover:bg-canvas"><X className="size-4" /></button>
       </div>
-      {!credit && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">البيع الآجل مطفأ من الإعدادات: السند يُسجَّل ويُخصم من رصيد المختبر.</p>}
+      {!credit && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">البيع الآجل مطفأ من الإعدادات: السند يُسجَّل ويُخصم من رصيد الزبون.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label className="text-sm font-medium lg:col-span-2">استلمنا من (المختبر) *
-          <input value={labName} list="receipt-labs" autoComplete="off" aria-label="المختبر" placeholder="اكتب اسم المختبر"
+        <label className="text-sm font-medium lg:col-span-2">استلمنا من (الزبون) *
+          <input value={labName} list="receipt-labs" autoComplete="off" aria-label="الزبون" placeholder="اكتب اسم الزبون"
             onChange={(e) => { const t = e.target.value; setLabName(t); const m = labs.find((l) => l.name.trim() === t.trim()); if ((m?.id ?? "") !== lab) pick(m?.id ?? ""); }}
             className={`mt-1 ${field}`} />
           <datalist id="receipt-labs">{labs.map((l) => <option key={l.id} value={l.name} />)}</datalist>
@@ -198,9 +198,9 @@ function ReceiptForm({ labId, saleId, onClose, onSaved }: { labId: string; saleI
           <div className="rounded-xl bg-brand-light px-3 py-2 text-center"><div className="text-xs text-muted">الطلب الحالي</div><div className="font-bold tabular-nums text-brand-dark" data-testid="receipt-next">{money(prev - amt)} {CURRENCY}</div></div>
         </div>
       )}
-      {lab && prev <= 0 && <p className="mt-2 text-xs text-muted" data-testid="receipt-no-debt">لا يوجد دين على هذا المختبر الآن (فواتيره نقدية أو مسدّدة) — يمكنك تسجيل مبلغ مقدّم يبقى رصيداً له.</p>}
-      {labName.trim() && !lab && <p className="mt-2 text-xs text-amber-700">اختر المختبر من القائمة كما هو مسجّل في «المختبرات والديون».</p>}
-      {lab && amt > prev && prev > 0 && <p className="mt-2 text-xs text-amber-700">المبلغ أكبر من الطلب السابق: يبقى الفرق رصيداً للمختبر (دائن).</p>}
+      {lab && prev <= 0 && <p className="mt-2 text-xs text-muted" data-testid="receipt-no-debt">لا يوجد دين على هذا الزبون الآن (فواتيره نقدية أو مسدّدة) — يمكنك تسجيل مبلغ مقدّم يبقى رصيداً له.</p>}
+      {labName.trim() && !lab && <p className="mt-2 text-xs text-amber-700">اختر الزبون من القائمة كما هو مسجّل في «الزبائن والديون».</p>}
+      {lab && amt > prev && prev > 0 && <p className="mt-2 text-xs text-amber-700">المبلغ أكبر من الطلب السابق: يبقى الفرق رصيداً للزبون (دائن).</p>}
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
       <div className="mt-4 flex justify-end gap-2">
         <button onClick={onClose} className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-canvas">إلغاء</button>

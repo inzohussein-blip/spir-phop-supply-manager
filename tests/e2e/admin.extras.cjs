@@ -23,8 +23,8 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   ok(await p.locator('aside a[href="/quotes"]').first().waitFor({ timeout: 20000 }).then(() => true, () => false) && await p.locator('[data-testid="panel-home"]').count() >= 1,
     'from the welcome page, the admin card goes back into the panel — with its menu and «خروج» (signed in)');
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر العروض ${stamp}`, ITEM = `Promo Kit ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون العروض ${stamp}`, ITEM = `Promo Kit ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -35,11 +35,11 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   await f.locator('input[name=price]').fill('100000'); await f.locator('input[name=cost]').fill('60000'); await f.locator('input[name=quantity]').fill('50');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]); };
+  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]); };
 
   // ── A special price for the lab, and a promotion 10 + 1 ──
   await p.goto(B + '/pricing');
-  await p.selectOption('select[aria-label="المختبر"]', { label: LAB }); // a plain GET form: wait for the whole page (it streams in) before touching the table
+  await p.selectOption('select[aria-label="الزبون"]', { label: LAB }); // a plain GET form: wait for the whole page (it streams in) before touching the table
   await Promise.all([p.waitForURL(/[?&]lab=/, { waitUntil: 'load', timeout: 30000 }), p.getByRole('button', { name: 'عرض', exact: true }).click()]);
   await p.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector('[data-testid="lab-prices"]');
@@ -128,9 +128,9 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   // ── Return: the whole invoice in one press, then one item from the returns page's search ──
   await p.goto(B + salePath); await p.click('[data-testid="return-open"]');
   await p.getByTestId('return-all').click();
-  ok((await p.getByTestId('return-total').innerText()).includes('2 مادة'), '«إرجاع الفاتورة كاملة» picks every line');
+  ok((await p.getByTestId('return-total').innerText()).includes('2 منتج'), '«إرجاع الفاتورة كاملة» picks every line');
   await p.getByTestId('return-clear').click();
-  ok((await p.getByTestId('return-total').innerText()).includes('0 مادة'), 'and «مسح» clears them');
+  ok((await p.getByTestId('return-total').innerText()).includes('0 منتج'), 'and «مسح» clears them');
   await p.goto(B + '/returns'); await p.fill('[data-testid="return-find"]', LAB); await p.press('[data-testid="return-find"]', 'Enter');
   await p.waitForSelector('[data-testid="return-found"] li', { timeout: 15000 });
   await p.locator('[data-testid="return-found"] [data-testid="return-open"]').first().click();

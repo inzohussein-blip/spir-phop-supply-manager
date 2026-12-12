@@ -26,7 +26,7 @@ export async function savePromo(v: { name: string; target: string; buy: number; 
   await ensurePanel();
   const [kind, id] = String(v.target ?? "").split(":");
   const buy = Math.round(Number(v.buy) || 0), free = Math.round(Number(v.free) || 0);
-  if (!id || (kind !== "item" && kind !== "device")) return { ok: false, error: "اختر المادة أو الجهاز" };
+  if (!id || (kind !== "item" && kind !== "device")) return { ok: false, error: "اختر المنتج أو القسم" };
   if (buy < 1 || free < 1) return { ok: false, error: "أدخل الكميتين" };
   await query(`insert into promos (name, item_id, device_id, buy, free, date_from, date_to) values ($1,$2,$3,$4,$5,$6,$7)`,
     [String(v.name ?? "").trim().slice(0, 80) || `${buy} + ${free}`, kind === "item" ? id : null, kind === "device" ? id : null, buy, free, isoDate(v.from) || null, isoDate(v.to) || null]);

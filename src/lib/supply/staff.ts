@@ -13,14 +13,13 @@ import { kvGet, kvSet, kvFlush, onKvChange } from "@/lib/local/kv";
 import { getPrefs } from "./prefs";
 import { money } from "@/lib/utils";
 
-export type Perm = "sell" | "invoices" | "money" | "prices" | "stock" | "service" | "reports" | "settings";
+export type Perm = "sell" | "invoices" | "money" | "prices" | "stock" | "reports" | "settings";
 export const PERMS: [Perm, string, string][] = [
   ["sell", "البيع", "لوحة البيع وعروض الأسعار وطلبات المندوب"],
   ["invoices", "تعديل وحذف الفواتير", "تعديل فاتورة محفوظة، إلغاؤها، حذفها، سلة المحذوفات"],
   ["money", "الديون والتحصيل", "سندات القبض والمرتجعات وكشوف الحساب"],
-  ["prices", "المواد والأسعار", "تعديل الأسعار والخصومات والأسعار الخاصة والعروض"],
+  ["prices", "المنتجات والأسعار", "تعديل الأسعار والخصومات والأسعار الخاصة والعروض"],
   ["stock", "المخزن", "الاستلام والجرد واقتراح الشراء"],
-  ["service", "الصيانة", "أجهزة المختبرات والصيانة والأعطال"],
   ["reports", "التقارير والأرباح", "اللوحة العامة والتقارير والكلفة والأرباح وتوقّع الحاجة"],
   ["settings", "الإعدادات والموظفون", "الإعدادات، الموظفون، سجل النشاط"],
 ];
@@ -139,7 +138,6 @@ export function permForPath(path: string): Perm | undefined {
     [/^\/station\/(debts|statement|receipts?|returns)/, "money"],
     [/^\/station\/(items|pricing|devices)/, "prices"],
     [/^\/(station|store)\/(inventory|stocktake|reorder|receive|lots)/, "stock"],
-    [/^\/(station|guide)\/service/, "service"],
     [/^\/(station\/(today|forecast)|accounts\/forecast)/, "reports"],
     [/^\/station(\/(sales|quotes|quote|invoice|labs|rep|page)|$|\?)/, "sell"],
   ];
@@ -210,8 +208,8 @@ export function describeChange(k: string, prev: string | null, next: string | nu
     }
     case "station.items.v1": {
       const d = diff();
-      d.added.forEach((r) => out.push(["مادة جديدة", `${str(r, "name")} — ${money(Number(r.price) || 0)}`]));
-      d.removed.forEach((r) => out.push(["حذف مادة", str(r, "name")]));
+      d.added.forEach((r) => out.push(["منتج جديد", `${str(r, "name")} — ${money(Number(r.price) || 0)}`]));
+      d.removed.forEach((r) => out.push(["حذف منتج", str(r, "name")]));
       for (const [o, r] of d.changed) {
         const parts = (["price", "discount_pct", "cost"] as const).filter((f) => o[f] !== r[f]).map((f) => `${{ price: "السعر", discount_pct: "الخصم", cost: "الكلفة" }[f]} ${o[f] ?? 0} ← ${r[f] ?? 0}`);
         if (parts.length) out.push(["تغيير سعر", `${str(r, "name")}: ${parts.join("، ")}`]);
@@ -226,27 +224,12 @@ export function describeChange(k: string, prev: string | null, next: string | nu
       diff().added.filter((r) => r.kind === "in" && !r.purchaseId).forEach((r) => out.push(["استلام مخزن", `+${r.qty}`]));
       break;
     case "station.counts.v1":
-      diff().added.forEach((r) => out.push(["جرد", `${str(r, "date")} — ${(r.lines as unknown[] | undefined)?.length ?? 0} مادة`]));
+      diff().added.forEach((r) => out.push(["جرد", `${str(r, "date")} — ${(r.lines as unknown[] | undefined)?.length ?? 0} منتج`]));
       break;
     case "station.labs.v1": {
       const d = diff();
-      d.added.forEach((r) => out.push(["مختبر جديد", str(r, "name")]));
-      d.removed.forEach((r) => out.push(["حذف مختبر", str(r, "name")]));
-      break;
-    }
-    case "station.units.v1": {
-      const d = diff();
-      d.added.forEach((r) => out.push(["تسجيل جهاز مختبر", `${str(r, "model")} — ${str(r, "lab_name")}`]));
-      d.removed.forEach((r) => out.push(["حذف جهاز مختبر", `${str(r, "model")} — ${str(r, "lab_name")}`]));
-      break;
-    }
-    case "station.visits.v1":
-      diff().added.filter((r) => r.kind !== "install" && !r.ticket_id).forEach((r) => out.push(["زيارة صيانة", `${str(r, "date")} ${str(r, "note")}`]));
-      break;
-    case "station.tickets.v1": {
-      const d = diff();
-      d.added.forEach((r) => out.push(["بلاغ عطل", `${str(r, "ticket_ref")} — ${str(r, "lab_name")}: ${str(r, "problem")}`]));
-      d.changed.filter(([o, r]) => o.status !== r.status).forEach(([, r]) => out.push([r.status === "done" ? "إغلاق بلاغ" : "إعادة فتح بلاغ", `${str(r, "ticket_ref")} ${str(r, "fix")}`]));
+      d.added.forEach((r) => out.push(["زبون جديد", str(r, "name")]));
+      d.removed.forEach((r) => out.push(["حذف زبون", str(r, "name")]));
       break;
     }
     case "station.prefs.v1": out.push(["تغيير إعدادات المحطة", ""]); break;

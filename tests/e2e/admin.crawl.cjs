@@ -2,8 +2,8 @@
 // without a server error or a page error; a lab, an item and a sale are saved through the server
 // actions; the company's name and logo (Settings) show on the panel, the invoice and the sign-in page.
 const { B, ok, launch, done, settled } = require('./lib.cjs');
-const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports', '/authorizations', '/authorizations/new',
-  '/users', '/audit', '/settings', '/debts', '/trash', '/quotes', '/returns', '/pricing', '/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/service', '/forecast', '/rep', '/cashbox', '/expenses', '/profit', '/stock-value', '/suppliers', '/purchase-orders', '/purchase-orders/new', '/purchase-orders/new?from=reorder', '/deliveries', '/calendar', '/calendar?v=day', '/staff', '/approvals', '/approvals?s=', '/insights', '/tools', '/import', '/history', '/stations-link'];
+const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports',
+  '/users', '/audit', '/settings', '/debts', '/trash', '/quotes', '/returns', '/pricing', '/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/forecast', '/rep', '/cashbox', '/expenses', '/profit', '/stock-value', '/suppliers', '/purchase-orders', '/purchase-orders/new', '/purchase-orders/new?from=reorder', '/deliveries', '/calendar', '/calendar?v=day', '/staff', '/approvals', '/approvals?s=', '/insights', '/tools', '/import', '/history', '/stations-link'];
 (async () => {
   const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
@@ -25,8 +25,8 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
 
   // Saving works (server actions): a lab, an item with a new device, a sale with a free item.
   const stamp = Date.now().toString(36);
-  const LABNAME = `مختبر فحص اللوحة ${stamp}`, ITEM = `Panel Kit ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LABNAME = `زبون فحص اللوحة ${stamp}`, ITEM = `Panel Kit ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LABNAME); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -50,22 +50,16 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   const inv = await p.locator('#doc-sheet').first().innerText();
   ok(inv.includes(LABNAME) && inv.includes('مجاني FREE') && inv.includes('180,000'), 'sale saved: the invoice with the free item and the net');
   await p.goto(B + '/inventory');
-  ok(/\b7 كت/.test(await p.locator('tr', { hasText: ITEM }).first().innerText()), 'stock went down by 3 (free included)');
+  ok(/\b7 قطعة/.test(await p.locator('tr', { hasText: ITEM }).first().innerText()), 'stock went down by 3 (free included)');
   await p.goto(B + '/reports?from=&to=');
   ok((await p.locator('#doc-sheet').first().innerText()).includes(LABNAME), 'the report counts the sale');
   await p.goto(B + '/?range=all');
   ok((await p.locator('main').innerText()).includes(`Device ${stamp}`), 'the dashboard shows the device');
 
-  // An authorization letter, then the record pages behind the lists.
-  await p.goto(B + '/authorizations/new');
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر اللوحة');
-  await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل اللوحة');
-  await p.click('[data-testid="letter-form"] button:has-text("حفظ")');
-  await p.waitForURL(/\/authorizations\/[0-9a-f-]{36}$/, { timeout: 20000 });
-  const letterPath = new URL(p.url()).pathname;
+  // The record pages behind the lists.
   bad.length = 0;
-  for (const r of [salePath, letterPath]) await visit(r);
-  ok(bad.length === 0, 'record pages open (invoice, letter)' + (bad.length ? ': ' + bad.join(', ') : ''));
+  for (const r of [salePath]) await visit(r);
+  ok(bad.length === 0, 'record pages open (invoice)' + (bad.length ? ': ' + bad.join(', ') : ''));
 
   // The company's own name and logo (Settings): on the panel, the invoice and the sign-in page.
   const NAME = 'شركة النور للتجهيزات';
@@ -90,7 +84,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   await p.click('[data-testid="settings-save"]'); await p.waitForSelector('text=حُفظت الإعدادات', { timeout: 15000 });
   await p.click('button:has-text("إزالة")'); await p.waitForSelector('text=أُزيلت الصورة', { timeout: 15000 });
   await p.reload(); await p.waitForSelector('[data-testid="lab-name"]', { timeout: 15000 });
-  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('شركة سبير للتجهيزات المختبرية') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
+  ok((await p.locator('[data-testid="lab-name"]').innerText()).includes('متجر سبير أونلاين') && await p.locator('[data-testid="lab-mark"]').count() === 0, 'back to the default name and mark');
 
   // Cancelling an invoice returns its items.
   await p.goto(B + salePath); await p.getByRole('button', { name: /إلغاء الفاتورة/ }).click();
@@ -98,7 +92,7 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   for (let i = 0; i < 10 && !back; i++) {
     await p.waitForTimeout(1000);
     await p.goto(B + '/inventory');
-    back = /\b10 كت/.test(await p.locator('tr', { hasText: ITEM }).first().innerText());
+    back = /\b10 قطعة/.test(await p.locator('tr', { hasText: ITEM }).first().innerText());
   }
   ok(back, 'a cancelled invoice returns its items');
 

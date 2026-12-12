@@ -116,7 +116,7 @@ export interface Sale {
 export interface Payment {
   id: string; receipt_no: number; receipt_ref: string; lab_id: string; lab_name: string; date: string; amount: number;
   method: "cash" | "transfer" | "cheque"; note: string | null; sale_id?: string; created_at: number;
-  /** Collected by this rep (from «مندوب», confirmed at «محطة المندوب»). */
+  /** Collected by this rep (from «مندوب», confirmed at «محطة المندوبين والتوصيل»). */
   rep?: string;
   /** The receipt voucher: the time it was written, who received the money, what it was for
    *  («وذلك عن»), and the lab's balance just before and after it (kept as printed then). */

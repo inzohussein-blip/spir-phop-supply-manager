@@ -14,7 +14,7 @@ const KEY = process.env.E2E_HUB_KEY || '';
     await p.goto(base + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
     return p;
   };
-  const LAB = `مختبر الموبايل ${Date.now().toString(36)}`;
+  const LAB = `زبون الموبايل ${Date.now().toString(36)}`;
   const pc = await open(B);
   await sellTo(pc, LAB);
   // The start window opens the computer's browser with the key: kept, sync on, the address cleaned.

@@ -69,7 +69,7 @@ export async function deleteReturn(id: string): Promise<{ ok: boolean; error?: s
     await c.query(`delete from sale_returns where id = $1`, [id]);
     return true;
   }).catch(() => false);
-  if (!ok) return { ok: false, error: "مواد المرتجع لم تعد في المخزن" };
+  if (!ok) return { ok: false, error: "منتجات المرتجع لم تعد في المخزن" };
   await logAudit("return.deleted", "return", id);
   for (const p of ["/returns", "/debts", "/inventory", "/", `/sales/${r.sale_id}`]) revalidatePath(p);
   return { ok: true };

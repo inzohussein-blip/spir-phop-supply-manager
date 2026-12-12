@@ -2,6 +2,7 @@
  *  Each station keeps its own choice under its own key; nothing is shared. */
 export const THEME_KEYS = {
   station: "station.theme.v1",
+  orders: "orders.theme.v1",
   accounts: "accounts.theme.v1",
   guide: "guide.theme.v1",
   store: "purchasing.theme.v1",

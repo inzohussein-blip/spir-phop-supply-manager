@@ -35,7 +35,7 @@ const A = 'شركة أ ' + TAG, BB = 'شركة ب ' + TAG;
     return p;
   };
   const a1 = await computer(ca.code, 'a1'), a2 = await computer(ca.code, 'a2'), b1 = await computer(cb.code, 'b1');
-  const LA1 = `مختبر أ1 ${TAG}`, LA2 = `مختبر أ2 ${TAG}`, LB = `مختبر ب ${TAG}`;
+  const LA1 = `زبون أ1 ${TAG}`, LA2 = `زبون أ2 ${TAG}`, LB = `زبون ب ${TAG}`;
   await sellTo(a1, LA1); await sellTo(a2, LA2); await sellTo(b1, LB);
 
   const labs = async (p) => ((await kv(p, 'station.labs.v1')) || []).map((l) => l.name);

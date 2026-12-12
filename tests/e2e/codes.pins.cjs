@@ -22,7 +22,7 @@ const LAB = `شركة الرموز ${TAG}`;
   // «المحطات»
   await o.click('[data-section="stations"]'); await o.waitForSelector('[data-testid="stations-overview"]', { timeout: 15000 });
   const sts = await o.locator('[data-testid="stations-overview"] [data-station]').evaluateAll((els) => els.map((e) => e.getAttribute('data-station')));
-  ok(['station', 'accounts', 'letters', 'guide', 'purchasing', 'roster', 'admin', 'sync', 'reps', 'about'].every((x) => sts.includes(x)), `«المحطات» lists every station (${sts.join(', ')})`);
+  ok(['station', 'accounts', 'orders', 'guide', 'purchasing', 'roster', 'admin', 'sync', 'reps', 'about'].every((x) => sts.includes(x)), `«المحطات» lists every station (${sts.join(', ')})`);
   ok((await o.locator('[data-station="about"]').innerText()).includes('للجميع') && (await o.locator('[data-station="sync"]').innerText()).includes('مع كل رمز'), 'sync comes with every code, «عن التطبيق» is for everyone');
 
   // The company's device

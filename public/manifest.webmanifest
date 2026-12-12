@@ -1,8 +1,8 @@
 {
   "id": "/station",
-  "name": "Spir Supply Manager — إدارة المبيعات والتجهيز",
-  "short_name": "Spir Supply",
-  "description": "محطات البيع والحسابات والمخزن — تعمل من الجهاز نفسه بدون إنترنت",
+  "name": "Spir Shop Manager — مستودع البيع أونلاين",
+  "short_name": "Spir Shop",
+  "description": "مستودع البيع أونلاين: المخزن والطلبات من المورّدين والتوصيل — يعمل من الجهاز نفسه بدون إنترنت",
   "start_url": "/welcome",
   "scope": "/",
   "display": "standalone",

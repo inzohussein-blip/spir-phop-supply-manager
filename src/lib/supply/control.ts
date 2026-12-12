@@ -3,7 +3,7 @@
 /**
  * The new green look's own pages (accounts station): «لوحة التحكم», «التحليلات» and «لوحة المهام».
  * Everything is read from this device's station data (sales, returns, labs, items, quotes, the reps'
- * orders, the installed devices); the boards' stages are kept under "station.board.v1".
+ * orders); the boards' stages are kept under "station.board.v1".
  */
 import { addDays, readLS, todayYmd, writeLS } from "@/lib/local/util";
 import { getItems, getSales, getLabs, lowStock } from "@/lib/supply/store";
@@ -11,7 +11,6 @@ import { periodTotals } from "@/lib/supply/analytics";
 import { dailyNet, monthCompare } from "@/lib/supply/board";
 import { labAccounts, overdueInvoices, saleDues } from "@/lib/supply/finance";
 import { getQuotes, quoteState, type Quote } from "@/lib/supply/quotes";
-import { getTickets, getUnits, serviceAlerts, closeTicket, reopenTicket, type Ticket } from "@/lib/supply/service";
 import { cachedOrders, getReps } from "@/lib/reps/store";
 
 const WEEK = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
@@ -41,17 +40,13 @@ export function controlData(today = todayYmd()) {
     note: d.net && d.net === best && weekTotal ? `${Math.round((d.net / weekTotal) * 100)}%` : undefined,
   }));
 
-  // The nearest thing to do: a maintenance visit due, else the oldest overdue invoice.
-  const svc = serviceAlerts(14, today);
-  const reminder = svc.due[0]
-    ? { kind: "service" as const, title: `صيانة ${svc.due[0].unit.model}`, sub: svc.due[0].unit.lab_name, date: svc.due[0].next, href: "/guide/service" }
-    : overdue[0]
-      ? { kind: "debt" as const, title: `تحصيل ${overdue[0].sale.lab_name}`, sub: `متأخرة ${overdue[0].days} يوم`, date: overdue[0].sale.due_date ?? overdue[0].sale.sale_date, href: `/station/statement/${overdue[0].sale.lab_id}` }
-      : null;
+  // The nearest thing to do: the oldest overdue invoice.
+  const reminder = overdue[0]
+    ? { kind: "debt" as const, title: `تحصيل ${overdue[0].sale.lab_name}`, sub: `متأخرة ${overdue[0].days} يوم`, date: overdue[0].sale.due_date ?? overdue[0].sale.sale_date, href: `/station/statement/${overdue[0].sale.lab_id}` }
+    : null;
 
-  // What comes next: maintenance due and invoices to collect, by date.
+  // What comes next: invoices to collect, by date.
   const next = [
-    ...svc.due.map((d) => ({ key: `u${d.unit.id}`, title: `${d.unit.model} — صيانة`, sub: d.unit.lab_name, date: d.next, href: "/guide/service" })),
     ...overdue.map((o) => ({ key: `s${o.sale.id}`, title: `تحصيل ${o.sale.lab_name}`, sub: `متبقٍ ${Math.round(o.due.remaining).toLocaleString("en-US")}`, date: o.sale.due_date ?? o.sale.sale_date, href: `/station/statement/${o.sale.lab_id}` })),
   ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
 
@@ -115,7 +110,7 @@ export function analyticsData(days: 7 | 30 | 90, today = todayYmd()) {
     kpis: [
       { key: "net", label: "صافي المبيعات", value: now.net, change: pct(now.net, before.net), spark: cur.map((d) => d.net), money: true },
       { key: "invoices", label: "الفواتير", value: now.invoices, change: pct(now.invoices, before.invoices), spark: cur.map((d) => d.invoices) },
-      { key: "kits", label: "الكتات المبيوعة", value: kitsOf(inRange), change: pct(kitsOf(inRange), prevKits), spark: kitsSeries },
+      { key: "kits", label: "القطع المبيوعة", value: kitsOf(inRange), change: pct(kitsOf(inRange), prevKits), spark: kitsSeries },
       { key: "profit", label: "صافي الربح", value: now.profit, change: pct(now.profit, before.profit), spark: cur.map((d) => d.profit), money: true },
     ],
     trend: { now: cur.map((_, i) => Math.round(avg(cur.map((d) => d.net), i))), before: prev.map((_, i) => Math.round(avg(prev.map((d) => d.net), i))), labels: cur.map((d, i) => (i % step === 0 || i === cur.length - 1 ? d.date.slice(5) : "")) },
@@ -125,7 +120,7 @@ export function analyticsData(days: 7 | 30 | 90, today = todayYmd()) {
 }
 export type AnalyticsData = ReturnType<typeof analyticsData>;
 
-// ── «لوحة المهام»: quotes / reps' orders, and fault tickets ─────────────────
+// ── «لوحة المهام»: quotes and the reps' orders ─────────────────────────────
 const BK = "station.board.v1";
 type Stages = Record<string, string>;
 const stages = () => readLS<Stages>(BK, {});
@@ -133,7 +128,7 @@ const setStage = (key: string, stage: string | null) => { const s = { ...stages(
 
 export const QUOTE_STAGES = [
   { id: "new", label: "جديد", tone: "bg-slate-400" },
-  { id: "sent", label: "مُرسل للمختبر", tone: "bg-amber-400" },
+  { id: "sent", label: "مُرسل للزبون", tone: "bg-amber-400" },
   { id: "accepted", label: "مقبول", tone: "bg-indigo-500" },
   { id: "done", label: "تحوّل إلى فاتورة", tone: "bg-emerald-500" },
 ] as const;
@@ -158,43 +153,6 @@ export function quoteBoard(today = todayYmd()): QuoteCard[] {
 export function moveQuote(id: string, stage: QuoteStage): void {
   if (stage === "done") return;
   setStage(`q:${id}`, stage === "new" ? null : stage);
-}
-
-export const TICKET_STAGES = [
-  { id: "open", label: "مفتوح", tone: "bg-slate-400" },
-  { id: "working", label: "قيد العمل", tone: "bg-amber-400" },
-  { id: "part", label: "بانتظار قطعة", tone: "bg-indigo-500" },
-  { id: "done", label: "مُغلق", tone: "bg-emerald-500" },
-] as const;
-export type TicketStage = (typeof TICKET_STAGES)[number]["id"];
-export interface TicketCard { id: string; ref: string; lab: string; model: string; problem: string; urgent: boolean; opened: string; age: number; stage: TicketStage; tech: string | null; progress: number }
-
-/** Fault tickets by stage: open ones by their stage here, closed ones (the last 30 days) as «done». */
-export function ticketBoard(today = todayYmd()): TicketCard[] {
-  const st = stages();
-  const units = new Map(getUnits().map((u) => [u.id, u]));
-  return getTickets().filter((t: Ticket) => t.status === "open" || (t.closed ?? "") >= addDays(today, -30))
-    .map((t) => {
-      const stage: TicketStage = t.status === "done" ? "done" : (["working", "part"].includes(st[`t:${t.id}`]) ? st[`t:${t.id}`] : "open") as TicketStage;
-      return {
-        id: t.id, ref: t.ticket_ref, lab: t.lab_name, model: units.get(t.unit_id)?.model ?? "جهاز", problem: t.problem, urgent: t.urgent, opened: t.opened,
-        age: Math.round((Date.parse(today) - Date.parse(t.opened)) / 86400000), stage, tech: t.tech ?? null, progress: { open: 10, working: 50, part: 70, done: 100 }[stage],
-      };
-    }).sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.opened.localeCompare(b.opened));
-}
-/** Moves a ticket; into «مُغلق» it is closed with what was done, out of it it is opened again. */
-export async function moveTicket(id: string, stage: TicketStage, fix?: string): Promise<{ ok: boolean; error?: string }> {
-  const t = getTickets().find((x) => x.id === id);
-  if (!t) return { ok: false, error: "البلاغ غير موجود" };
-  if (stage === "done") {
-    if (t.status === "done") return { ok: true };
-    const r = await closeTicket(id, { fix: fix?.trim() || "أُغلق من لوحة المهام" });
-    if (r.ok) setStage(`t:${id}`, null);
-    return r;
-  }
-  if (t.status === "done") await reopenTicket(id);
-  setStage(`t:${id}`, stage === "open" ? null : stage);
-  return { ok: true };
 }
 
 /** The labs, for the avatars of the lists. */

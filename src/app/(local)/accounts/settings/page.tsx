@@ -32,7 +32,7 @@ function BoardPrefs({ kind }: { kind: "board" | "analysis" }) {
         {board ? "اللوحة العامة" : "التقارير المتقدمة"}
       </label>
       <p className="mt-1 text-xs text-muted">
-        {board ? "تفتح عليها المحطة: أرقام اليوم والشهر، والتنبيهات من محطة البيع والمشتريات والكادر وكتب التخويل على هذا الجهاز." : "الربحية والمقارنة والأكثر مبيعاً وأعمار الديون والعمولات، مع التصدير إلى Excel."}
+        {board ? "تفتح عليها المحطة: أرقام اليوم والشهر، والتنبيهات من محطة البيع والمشتريات والكادر والطلبات أونلاين على هذا الجهاز." : "الربحية والمقارنة والأكثر مبيعاً وأعمار الديون والعمولات، مع التصدير إلى Excel."}
       </p>
       {on && (
         <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -67,8 +67,8 @@ function ReportPrefs() {
         <label className="text-sm">عنوان التقرير (فارغ: عنوان محطة البيع)
           <input value={v.title} onChange={(e) => set("title", e.target.value)} aria-label="عنوان التقرير" className={`mt-1 ${field}`} />
         </label>
-        {check("showProfit", "الكلفة وصافي الأرباح في التقرير (أطفئها لنسخة تُرسل إلى مختبر)")}
-        {check("showByLab", "جدول «حسب المختبر»")}
+        {check("showProfit", "الكلفة وصافي الأرباح في التقرير (أطفئها لنسخة تُرسل إلى زبون)")}
+        {check("showByLab", "جدول «حسب الزبون»")}
         {check("showDetails", "جدول «تفاصيل الفواتير»")}
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { saveAccountsPrefs(v); setDefaultPeriod(v.period); setV(getAccountsPrefs()); setMsg("حُفظت الإعدادات."); }} className={saveBtn} data-testid="accounts-prefs-save">حفظ</button>
@@ -92,10 +92,10 @@ function StatsPrefsCard() {
             {RANGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
         </label>
-        <label className="text-sm">المختبر «منقطع» إذا مضى على آخر شراء له أكثر من (يوم، 0 بلا تنبيه)
+        <label className="text-sm">الزبون «منقطع» إذا مضى على آخر شراء له أكثر من (يوم، 0 بلا تنبيه)
           <input value={v.lapseDays} onChange={(e) => set("lapseDays", Number(e.target.value) || 0)} inputMode="numeric" aria-label="أيام الانقطاع" className={`mt-1 ${field}`} />
         </label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.hideInactive} onChange={(e) => set("hideInactive", e.target.checked)} aria-label="إخفاء المختبرات غير النشطة" /> إخفاء المختبرات غير النشطة من صفحة المختبرات</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.hideInactive} onChange={(e) => set("hideInactive", e.target.checked)} aria-label="إخفاء الزبائن غير النشطة" /> إخفاء الزبائن غير النشطة من صفحة الزبائن</label>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => { saveStatsPrefs(v); setDefaultPeriod(v.period); setV(getStatsPrefs()); setMsg("حُفظت الإعدادات."); }} className={saveBtn} data-testid="stats-prefs-save">حفظ</button>
           {msg && <span className="text-xs text-brand-dark">{msg}</span>}
@@ -115,7 +115,7 @@ export default function AccountsSettings() {
         { id: "board", label: "اللوحة العامة", hint: "تشغيلها وما يظهر فيها", icon: <LayoutDashboard />, content: <BoardPrefs kind="board" /> },
         { id: "report", label: "كشف الحسابات", hint: "الفترة والعنوان والجداول", icon: <FileBarChart />, content: <ReportPrefs /> },
         { id: "analysis", label: "التقارير المتقدمة", hint: "تشغيلها وأقسامها", icon: <LineChart />, content: <BoardPrefs kind="analysis" /> },
-        { id: "stats", label: "الإحصائيات", hint: "الفترة والمختبرات المنقطعة", icon: <BarChart3 />, content: <StatsPrefsCard /> },
+        { id: "stats", label: "الإحصائيات", hint: "الفترة والزبائن المنقطعة", icon: <BarChart3 />, content: <StatsPrefsCard /> },
         {
           id: "look", label: "الأمان والمظهر", hint: "رمز الدخول والألوان", icon: <ShieldCheck />,
           content: (
@@ -129,7 +129,7 @@ export default function AccountsSettings() {
           id: "about", label: "عن المحطة", hint: "من أين تأتي بياناتها", icon: <Info />,
           content: (
             <div className={`${card} text-sm text-muted`}>
-              هذه المحطة تجمع «تقرير الحسابات والأرباح» و«محطة الإحصائيات» و«لوحة اليوم» في مكان واحد. تقرأ فواتير «محطة البيع» ومختبراتها وأجهزتها، والمشتريات والكادر وكتب التخويل المحفوظة على هذا الجهاز، ولا تغيّر شيئاً منها. شعار الشركة والترويسة ونوع كل جهاز ونسب العمولة تُضبط من إعدادات محطة البيع.
+              هذه المحطة تجمع «تقرير الحسابات والأرباح» و«محطة الإحصائيات» و«لوحة اليوم» في مكان واحد. تقرأ فواتير «محطة البيع» وزبائنها وأقسامها، والمشتريات والكادر والطلبات المحفوظة على هذا الجهاز، ولا تغيّر شيئاً منها. شعار الشركة والترويسة ونوع كل قسم ونسب العمولة تُضبط من إعدادات محطة البيع.
             </div>
           ),
         },

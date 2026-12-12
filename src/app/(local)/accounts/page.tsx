@@ -3,14 +3,13 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
-  LayoutDashboard, Wallet, Coins, AlertTriangle, Boxes, CalendarClock, FileSignature, ClipboardCheck, TrendingUp, ReceiptText, Wrench, CalendarSearch, Smartphone,
+  LayoutDashboard, Wallet, Coins, AlertTriangle, Boxes, CalendarClock, FileSignature, ClipboardCheck, TrendingUp, ReceiptText, CalendarSearch, Smartphone,
   RefreshCw, Settings, Package, Users, Store, FileBarChart, BarChart3, ShoppingCart, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
-import { serviceAlerts } from "@/lib/supply/service";
 import { forecast } from "@/lib/supply/forecast";
 import { getQuotes, quoteState } from "@/lib/supply/quotes";
 import { dashData, smartAlerts } from "@/lib/supply/analytics";
-import { monthCompare, dailyNet, purchasesGlance, rosterToday, lettersGlance } from "@/lib/supply/board";
+import { monthCompare, dailyNet, purchasesGlance, rosterToday } from "@/lib/supply/board";
 import { getPrefs, type DashPart } from "@/lib/supply/prefs";
 import { saleRef } from "@/lib/supply/store";
 import { STATUS_LABEL } from "@/lib/roster/store";
@@ -68,7 +67,7 @@ function Attention({ alerts }: { alerts: Alert[] }) {
         <span className="flex-1">يحتاج انتباهك</span>
         {list.length > 0 && <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold tabular-nums">{list.length}</span>}
       </div>
-      {list.length === 0 ? <p className="text-sm text-muted">لا شيء يحتاج انتباهك الآن — لا نواقص ولا متأخرات ولا مواد منتهية.</p> : (
+      {list.length === 0 ? <p className="text-sm text-muted">لا شيء يحتاج انتباهك الآن — لا نواقص ولا متأخرات ولا منتجات منتهية.</p> : (
         <ul className="grid gap-1.5 text-sm md:grid-cols-2">
           {shown.map((a, i) => (
             <li key={`${a.kind}-${i}`} data-kind={a.kind}>
@@ -89,13 +88,12 @@ const SHORTCUTS = [
   { href: "/accounts/reports?tab=sales", label: "التقارير", icon: FileBarChart },
   { href: "/accounts/reports?tab=debts", label: "الديون", icon: BarChart3 },
   { href: "/store", label: "المشتريات", icon: ShoppingCart },
-  { href: "/station/letters/new", label: "كتاب تخويل", icon: FileSignature },
   { href: "/roster/attendance", label: "الحضور", icon: Users },
   { href: "/sync", label: "المزامنة", icon: RefreshCw },
 ];
 
 /** «اللوحة العامة»: the day and the month at a glance, with what needs attention in every station on
- *  this device — sales, money in, debts, shortages, expiry, quotations, service, purchases, staff, letters. */
+ *  this device — sales, money in, debts, shortages, expiry, quotations, purchases, staff. */
 export default function GeneralBoard() {
   const read = useCallback(() => {
     const p = getPrefs();
@@ -104,13 +102,11 @@ export default function GeneralBoard() {
       d: dashData(),
       month: monthCompare(),
       days: dailyNet(14),
-      service: p.service ? serviceAlerts(p.serviceWarnDays) : null,
       needs: p.forecast ? forecast(p.forecastDays, p.forecastMinOrders).soon : [],
       rep: p.repOrders ? getQuotes().filter((q) => q.origin === "rep" && quoteState(q) === "open").sort((a, b) => b.created_at - a.created_at) : [],
       purchases: purchasesGlance(),
       smart: smartAlerts(),
       roster: rosterToday(),
-      letters: lettersGlance(),
     };
   }, []);
   const [v, reload] = useLocal(read);
@@ -125,10 +121,6 @@ export default function GeneralBoard() {
     ...d.lowStock.map((i) => ({ kind: "low", tone: i.quantity <= 0 ? ("danger" as const) : ("warn" as const), text: `${i.quantity <= 0 ? "نفد" : "نقص"}: ${i.name}`, meta: `${i.quantity} / ${i.min_qty ?? 3}`, href: "/store/inventory" })),
     ...d.expiry.map((e) => ({ kind: "expiry", tone: e.days < 0 ? ("danger" as const) : ("warn" as const), text: `${e.days < 0 ? "منتهية" : "قرب الانتهاء"}: ${e.item}${e.lot ? ` · ${e.lot}` : ""}`, meta: `${e.qty} · ${e.days < 0 ? "انتهت" : `${e.days} يوم`}`, href: e.lot ? `/store/lots?q=${encodeURIComponent(e.lot)}` : "/store/inventory" })),
     ...(prefs.stocktake && d.stocktake.due ? [{ kind: "stocktake", tone: "warn" as const, text: "حان موعد الجرد", meta: d.stocktake.last ? `آخر جرد ${d.stocktake.last}` : "لم يُجرَ بعد", href: "/store/stocktake" }] : []),
-    ...(extra.service ? [
-      ...extra.service.open.map((x) => ({ kind: "ticket", tone: "danger" as const, text: `بلاغ عطل ${x.ticket_ref} — ${x.lab_name}`, meta: x.urgent ? "عاجل" : undefined, href: "/guide/service" })),
-      ...extra.service.late.map(({ unit, next }) => ({ kind: "service", tone: "warn" as const, text: `صيانة متأخرة: ${unit.lab_name} · ${unit.model}`, meta: next, href: "/guide/service" })),
-    ] : []),
     ...(prefs.quotes ? d.quotes.map((q) => ({ kind: "quote", tone: "info" as const, text: `عرض سعر مفتوح — ${q.lab_name}`, meta: `حتى ${q.valid_until}`, href: `/station?quote=${q.id}` })) : []),
     // «تنبيهات ذكية»: read from the sales themselves.
     ...extra.smart.stopped.map((x) => ({ kind: "stopped", tone: "warn" as const, text: `توقف عن الشراء: ${x.lab_name}`, meta: `آخر شراء قبل ${x.days} يوماً · عادةً كل ${x.every}`, href: `/station/statement/${x.lab_id}` })),
@@ -162,7 +154,7 @@ export default function GeneralBoard() {
           <Kpi label="صافي مبيعات الشهر" value={money(m.now.net)} change={m.change.net} hint={`مقابل ${money(m.before.net)} للفترة نفسها من الشهر السابق`} explain={HINTS.net} href="/accounts/reports?tab=sales" />
           <Kpi label="صافي أرباح الشهر" value={money(m.now.profit)} change={m.change.profit} hint={CURRENCY} explain={HINTS.profit} href="/accounts/reports?tab=sales" />
           <Kpi label="فواتير الشهر" value={String(m.now.invoices)} change={m.change.invoices} hint={`${m.from} ← ${m.to}`} explain={HINTS.invoices} href="/accounts/reports?tab=sales" />
-          <Kpi label="الكتات المبيوعة" value={String(m.now.kits)} change={m.change.kits} hint="بعد المرتجعات" explain={HINTS.kits} href="/accounts/reports?tab=devices" />
+          <Kpi label="القطع المبيوعة" value={String(m.now.kits)} change={m.change.kits} hint="بعد المرتجعات" explain={HINTS.kits} href="/accounts/reports?tab=devices" />
         </div>
       )}
       {on("trend") && (
@@ -193,7 +185,7 @@ export default function GeneralBoard() {
           <Box icon={TrendingUp} title="مبيعات اليوم" href="/station/sales" testId="dash-today">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Num label="الفواتير" value={String(d.today.count)} />
-              <Num label="الكتات" value={String(d.today.kits)} />
+              <Num label="القطع" value={String(d.today.kits)} />
               <Num label="الصافي" value={money(d.today.net)} hint={HINTS.net} />
               <Num label="الربح" value={money(d.today.profit)} tone={d.today.profit < 0 ? "text-red-600" : "text-brand-dark"} hint={HINTS.profit} />
             </div>
@@ -215,7 +207,7 @@ export default function GeneralBoard() {
             <div className="mb-2 grid grid-cols-3 gap-2">
               <Num label="مجموع الديون" value={money(d.debts.total)} hint={HINTS.debts} href="/accounts/reports?tab=debts" />
               <Num label="المتأخر" value={money(d.debts.overdue)} tone={d.debts.overdue ? "text-red-600" : ""} hint={HINTS.overdue} href="/accounts/reports?tab=debts" />
-              <Num label="مختبرات مدينة" value={String(d.debts.labs)} href="/accounts/reports?tab=debts" />
+              <Num label="زبائن مدينة" value={String(d.debts.labs)} href="/accounts/reports?tab=debts" />
             </div>
             {d.debts.late.length === 0 ? <p className="text-xs text-muted">لا فواتير متأخرة.</p> : (
               <ul className="flex flex-col gap-1 text-sm">
@@ -242,7 +234,7 @@ export default function GeneralBoard() {
         )}
         {on("expiry") && (
           <Box icon={CalendarClock} title={`قرب انتهاء الصلاحية (${prefs.expiryWarnDays} يوماً)`} href="/store/inventory" testId="dash-expiry">
-            {d.expiry.length === 0 ? <p className="text-xs text-muted">لا مواد قريبة الانتهاء.</p> : (
+            {d.expiry.length === 0 ? <p className="text-xs text-muted">لا منتجات قريبة الانتهاء.</p> : (
               <ul className="flex flex-col gap-1 text-sm">
                 {d.expiry.map((e) => <li key={`${e.item_id}-${e.lot}`} className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1 ${e.days < 0 ? "bg-red-50" : "bg-amber-50/60"}`}><span className="truncate">{e.item}{e.lot ? ` · ${e.lot}` : ""}</span><span className="text-xs">{e.qty} · {e.days < 0 ? "منتهية" : `${e.days} يوم`}</span></li>)}
               </ul>
@@ -265,21 +257,8 @@ export default function GeneralBoard() {
             </p>
           </Box>
         )}
-        {on("service") && prefs.service && extra.service && (
-          <Box icon={Wrench} title="الصيانة والأعطال" href="/guide/service" testId="dash-service">
-            <div className="mb-2 grid grid-cols-3 gap-2">
-              <Num label="صيانة مستحقة" value={String(extra.service.due.length)} tone={extra.service.due.length ? "text-amber-700" : ""} />
-              <Num label="متأخرة" value={String(extra.service.late.length)} tone={extra.service.late.length ? "text-red-600" : ""} />
-              <Num label="بلاغات مفتوحة" value={String(extra.service.open.length)} tone={extra.service.open.length ? "text-red-600" : ""} />
-            </div>
-            <ul className="flex flex-col gap-1 text-sm">
-              {extra.service.open.slice(0, 4).map((t) => <li key={t.id} className="flex gap-2 rounded-lg bg-red-50/60 px-2 py-1"><span className="font-mono text-xs" dir="ltr">{t.ticket_ref}</span><span className="flex-1 truncate">{t.lab_name}: {t.problem}</span>{t.urgent && <span className="text-[10px] text-red-700">عاجل</span>}</li>)}
-              {extra.service.due.slice(0, 4).map(({ unit, next }) => <li key={unit.id} className="flex gap-2 rounded-lg bg-canvas px-2 py-1"><span className="flex-1 truncate">{unit.lab_name} · {unit.model}</span><span className="text-xs tabular-nums">{next}</span></li>)}
-            </ul>
-          </Box>
-        )}
         {on("forecast") && prefs.forecast && (
-          <Box icon={CalendarSearch} title={`مختبرات ستحتاج مواد (${prefs.forecastDays} يوم)`} href="/accounts/forecast" testId="dash-forecast">
+          <Box icon={CalendarSearch} title={`زبائن ستحتاج منتجات (${prefs.forecastDays} يوم)`} href="/accounts/forecast" testId="dash-forecast">
             {extra.needs.length === 0 ? <p className="text-xs text-muted">لا توقعات قريبة.</p> : (
               <ul className="flex flex-col gap-1 text-sm">{extra.needs.slice(0, 6).map((n) => <li key={`${n.lab_id}-${n.item_id}`} className="flex gap-2 rounded-lg bg-canvas px-2 py-1"><span className="truncate font-medium">{n.lab_name}</span><span className="flex-1 truncate text-muted">{n.item_name} ({n.usual})</span><span className="text-xs tabular-nums">{n.next}</span></li>)}</ul>
             )}
@@ -313,12 +292,6 @@ export default function GeneralBoard() {
               <Num label="لم يحضر" value={String((extra.roster.count.absent ?? 0) + (extra.roster.count.pending ?? 0))} tone={extra.roster.count.absent ? "text-red-600" : ""} />
             </div>
             {extra.roster.absent.length > 0 ? <p className="text-xs text-muted">{STATUS_LABEL.pending}: {extra.roster.absent.join("، ")}</p> : <p className="text-xs text-muted">من {extra.roster.total} موظف.</p>}
-          </Box>
-        )}
-        {on("letters") && extra.letters.used && (
-          <Box icon={FileSignature} title="كتب التخويل" href="/station/letters" testId="dash-letters">
-            <p className="mb-2 text-xs text-muted">هذا الشهر: <b className="tabular-nums">{extra.letters.month}</b> كتاب{extra.letters.cancelled ? ` (منها ${extra.letters.cancelled} ملغى)` : ""}</p>
-            <ul className="flex flex-col gap-1 text-sm">{extra.letters.latest.map((l) => <li key={l.id} className={`flex items-center gap-2 rounded-lg bg-canvas px-2 py-1 ${l.cancelled ? "opacity-60" : ""}`}><Link href={`/station/letters/view/${l.id}`} className="font-mono text-xs underline" dir="ltr">{l.no}</Link><span className="flex-1 truncate">{l.to}</span><span className="text-xs text-muted tabular-nums">{l.date}</span></li>)}</ul>
           </Box>
         )}
         {on("topItems") && (

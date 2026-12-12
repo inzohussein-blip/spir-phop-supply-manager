@@ -22,10 +22,10 @@ function jpegOf(pdf) {
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 140)));
     await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-    await sellTo(p, 'مختبر الحافة');
+    await sellTo(p, 'زبون الحافة');
     await p.goto(B + '/station/receipts'); await p.waitForSelector('[data-testid="receipts-page"]', { timeout: 20000 });
     await p.click('[data-testid="receipt-new"]');
-    await p.fill('input[aria-label="المختبر"]', 'مختبر الحافة'); await p.fill('input[aria-label="المبلغ"]', '500,000');
+    await p.fill('input[aria-label="الزبون"]', 'زبون الحافة'); await p.fill('input[aria-label="المبلغ"]', '500,000');
     await p.click('[data-testid="receipt-save"]'); await p.waitForURL(/\/station\/receipt\//, { timeout: 15000 });
     await p.waitForSelector('[data-testid="voucher"]'); await p.waitForTimeout(800);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.getByRole('button', { name: /تنزيل PDF/ }).click()]);

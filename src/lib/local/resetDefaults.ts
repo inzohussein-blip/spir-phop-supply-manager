@@ -13,7 +13,7 @@ import { THEME_KEYS } from "@/lib/local/theme";
 import { DEFAULT_PREFS, getPrefs, savePrefs, type StationPrefs } from "@/lib/supply/prefs";
 import { DEFAULT_SETTINGS, type AppSettings } from "@/lib/settings-shared";
 
-export type ResettableStation = "station" | "accounts" | "store" | "roster" | "reps" | "guide" | "sync" | "mandoob" | "about";
+export type ResettableStation = "station" | "orders" | "accounts" | "store" | "roster" | "reps" | "guide" | "sync" | "mandoob" | "about";
 
 const theme = (k: string) => { try { localStorage.removeItem(k); } catch { /* ignore */ } };
 const prefsDefaults = (keys: (keyof StationPrefs)[]) => savePrefs(Object.fromEntries(keys.map((k) => [k, DEFAULT_PREFS[k]])) as Partial<StationPrefs>);
@@ -28,9 +28,10 @@ const IDENTITY: (keyof AppSettings)[] = ["companyName", "companyNameEn", "taglin
 /** What each station's reset puts back (shown on the card before confirming). */
 export const RESET_SCOPE: Record<ResettableStation, { resets: string; keeps: string }> = {
   station: {
-    resets: "خيارات شاشة البيع والفاتورة المطبوعة (الجدول والخط وQR والعلامة المائية وملء الصفحة)، الميزات ومدّدها، شكل الترويسة (الأسطر والعناوين والأعمدة والألوان وحجم الخط ورسالة واتساب)، نصوص كتاب التخويل، ومظهر المحطة.",
-    keeps: "الفواتير والمختبرات والمواد وكل البيانات، اسم الشركة وشعارها ومعلومات التواصل والتوقيع والختم، المندوبون ونسب عمولاتهم، الموظفون ورمز الدخول.",
+    resets: "خيارات شاشة البيع والفاتورة المطبوعة (الجدول والخط وQR والعلامة المائية وملء الصفحة)، الميزات ومدّدها، شكل الترويسة (الأسطر والعناوين والأعمدة والألوان وحجم الخط ورسالة واتساب)، ومظهر المحطة.",
+    keeps: "الفواتير والزبائن والمنتجات وكل البيانات، اسم الشركة وشعارها ومعلومات التواصل والتوقيع والختم، المندوبون ونسب عمولاتهم، الموظفون ورمز الدخول.",
   },
+  orders: { resets: "هامش الربح الافتراضي، التقريب، نسبة العربون، أجور التوصيل الافتراضية، القنوات، ومظهر المحطة.", keeps: "الطلبات والمورّدون الأونلاين وأسعار الصرف وشركات التوصيل ورابط المتجر ورمز الدخول." },
   accounts: { resets: "ما تُظهره اللوحة العامة والتقارير المتقدمة، فترة كشف الحسابات وعنوانه وجداوله، إعدادات الإحصائيات، ومظهر المحطة.", keeps: "كل البيانات (تأتي من محطة البيع) ورمز الدخول." },
   store: { resets: "مظهر المحطة.", keeps: "المورّدون والمشتريات والمخزن ورمز الدخول." },
   roster: { resets: "السماحية بالدقائق، أيام الإجازة السنوية، أول أيام الأسبوع، ومظهر المحطة.", keeps: "اسم الجهة وعنوانها، الموظفون والدوام والحضور والإجازات والرواتب، ورمز الدخول." },
@@ -50,10 +51,13 @@ export async function resetStationDefaults(station: ResettableStation): Promise<
       const s = readLS<Partial<AppSettings>>("station.settings.v1", {});
       const id = Object.fromEntries(IDENTITY.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
       writeLS("station.settings.v1", { ...DEFAULT_SETTINGS, ...id });
-      kvRemove("letters.settings.v1");
       theme(THEME_KEYS.station);
       break;
     }
+    case "orders":
+      kvRemove("orders.settings.v1");
+      theme(THEME_KEYS.orders);
+      break;
     case "accounts":
       kvRemove("accounts.prefs.v1"); kvRemove("stats.prefs.v1");
       prefsDefaults(["dashboard", "dashParts", "analysis", "analysisParts"]);

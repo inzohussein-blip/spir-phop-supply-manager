@@ -30,7 +30,7 @@ export default async function ReceivingPage() {
       <Card className="data-table mb-4 p-0">
         <div className="px-4 pt-3 font-semibold">الدفعات في المخزن</div>
         <table className="text-sm" data-testid="lots-list">
-          <thead><tr><th>المادة</th><th>الدفعة</th><th>الانتهاء</th><th>الرصيد</th><th /></tr></thead>
+          <thead><tr><th>المنتج</th><th>الدفعة</th><th>الانتهاء</th><th>الرصيد</th><th /></tr></thead>
           <tbody>
             {lots.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted">لا دفعات بعد</td></tr>}
             {lots.map((l) => (
@@ -47,7 +47,7 @@ export default async function ReceivingPage() {
       <Card className="data-table p-0">
         <div className="px-4 pt-3 font-semibold">سجل الاستلام</div>
         <table className="text-sm" data-testid="receipts-list">
-          <thead><tr><th>الرقم</th><th>التاريخ</th><th>المورّد</th><th>المادة</th><th>الكمية</th><th>الكلفة</th><th>الدفعة</th><th /></tr></thead>
+          <thead><tr><th>الرقم</th><th>التاريخ</th><th>المورّد</th><th>المنتج</th><th>الكمية</th><th>الكلفة</th><th>الدفعة</th><th /></tr></thead>
           <tbody>
             {receipts.length === 0 && <tr><td colSpan={8} className="py-6 text-center text-muted">لا استلام بعد</td></tr>}
             {receipts.map((r) => (

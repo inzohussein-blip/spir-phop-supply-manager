@@ -12,10 +12,10 @@ export function AccountsSidebar() {
     { title: "المحطة", items: [
       // The new green look's own pages (hidden in the classic look, which stays as it was).
       { href: "/accounts/dashboard", label: "لوحة التحكم", hint: "الشهر والأسبوع والتذكير والتحصيل", icon: Gauge, ui: "new" },
-      { href: "/accounts/analytics", label: "التحليلات", hint: "الاتجاه والأجهزة والنشاط والأعلى", icon: BarChart3, ui: "new" },
-      { href: "/accounts/tasks", label: "لوحة المهام", hint: "الطلبات والعروض وبلاغات الصيانة", icon: KanbanSquare, ui: "new" },
+      { href: "/accounts/analytics", label: "التحليلات", hint: "الاتجاه والأقسام والنشاط والأعلى", icon: BarChart3, ui: "new" },
+      { href: "/accounts/tasks", label: "لوحة المهام", hint: "الطلبات والعروض", icon: KanbanSquare, ui: "new" },
       { href: "/accounts", label: "اللوحة", hint: "اليوم والشهر وما يحتاج انتباهك", icon: LayoutDashboard, exact: true },
-      { href: "/accounts/reports", label: "التقارير", hint: "المبيعات، المختبرات، الأجهزة، الديون، المندوبون، المخزون", icon: FileBarChart, also: ["/accounts/report", "/accounts/analysis", "/accounts/stats", "/accounts/labs", "/accounts/stock"] },
+      { href: "/accounts/reports", label: "التقارير", hint: "المبيعات، الزبائن، الأقسام، الديون، المندوبون، المخزون", icon: FileBarChart, also: ["/accounts/report", "/accounts/analysis", "/accounts/stats", "/accounts/labs", "/accounts/stock"] },
       { href: "/accounts/forecast", label: "التوقّع", hint: "من سيطلب قريباً وماذا", icon: CalendarSearch, show: () => getPrefs().forecast },
     ] },
     { title: "الإدارة", items: [{ href: "/accounts/settings", label: "الإعدادات", hint: "اللوحة والتقرير والإحصائيات والمظهر", icon: Settings }] },

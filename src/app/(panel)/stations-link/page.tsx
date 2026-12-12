@@ -16,7 +16,7 @@ export default function StationsLinkPage() {
         </Card>
         <Card>
           <div className="mb-1 font-semibold">من اللوحة إلى المحطات</div>
-          <p className="mb-3 text-xs text-muted">نزّل قائمة الأسعار، ثم في كل محطة بيع: الإعدادات ← «قائمة أسعار من لوحة الإدارة». المادة بنفس الاسم والجهاز تأخذ السعر والخصم والكلفة، ورصيدها لا يتغيّر.</p>
+          <p className="mb-3 text-xs text-muted">نزّل قائمة الأسعار، ثم في كل محطة بيع: الإعدادات ← «قائمة أسعار من لوحة الإدارة». المنتج بنفس الاسم والقسم تأخذ السعر والخصم والكلفة، ورصيدها لا يتغيّر.</p>
           <a href="/api/price-list" download className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white" data-testid="price-list-download"><Download className="size-4" /> قائمة الأسعار للمحطات</a>
         </Card>
       </div>

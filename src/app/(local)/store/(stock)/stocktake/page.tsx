@@ -74,7 +74,7 @@ export default function StationStocktakePage() {
     for (const i of getItems().filter((x) => x.is_active)) {
       const mine = lots.filter((l) => l.item_id === i.id && (bal.get(l.id) ?? 0) !== 0);
       const inLots = mine.reduce((a, l) => a + Math.max(0, bal.get(l.id) ?? 0), 0);
-      const base = { item_id: i.id, name: i.name, device: devices.get(i.deviceId ?? "") ?? "بدون جهاز", unit: i.unit, cost: i.cost, price: i.price };
+      const base = { item_id: i.id, name: i.name, device: devices.get(i.deviceId ?? "") ?? "بدون قسم", unit: i.unit, cost: i.cost, price: i.price };
       if (byLot) {
         for (const l of mine) out.push({ ...base, key: `${i.id}:${l.id}`, lot_id: l.id, lot: l.lot, expiry: l.expiry, system: bal.get(l.id) ?? 0, ...figures(i.id, { lot: l.id }) });
         const rest = i.quantity - inLots;
@@ -125,7 +125,7 @@ export default function StationStocktakePage() {
       <div className="no-print mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><ClipboardCheck className="size-6" /> الجرد</h1>
-          <p className="mt-1 text-sm text-muted">لكل جهاز موادّه: ما بيع، وما أُعطي مجاناً، والمتبقي في النظام. اكتب العدد الفعلي بالمخزن (اختياري — اترك الفارغ لما لم يُعدّ)، والفرق يُسجَّل تسويةً في حركة المخزن.</p>
+          <p className="mt-1 text-sm text-muted">لكل قسم منتجاته: ما بيع، وما أُعطي مجاناً، والمتبقي في النظام. اكتب العدد الفعلي بالمخزن (اختياري — اترك الفارغ لما لم يُعدّ)، والفرق يُسجَّل تسويةً في حركة المخزن.</p>
           <p className="mt-1 text-xs text-muted">آخر جرد: <b>{last ?? "لم يُجرَ بعد"}</b>{last && ` (قبل ${daysBetween(last, todayYmd())} يوم)`}{prefs.stocktakeEveryDays > 0 && ` · التذكير كل ${prefs.stocktakeEveryDays} يوم`}</p>
         </div>
         <button onClick={() => { setSel(null); setSheet(true); }} data-testid="count-sheet" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><FileText className="size-4" /> طباعة ورقة الجرد</button>
@@ -134,7 +134,7 @@ export default function StationStocktakePage() {
       <div className="no-print mb-3 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالجهاز أو المادة أو اللوت…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالقسم أو المنتج أو اللوت…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         <label className="flex items-center gap-1.5 text-sm">الفترة
           <select value={period} onChange={(e) => setPeriod(e.target.value as typeof period)} aria-label="فترة البيع" data-testid="count-period" className="rounded-lg border border-line bg-surface px-2 py-2 text-sm">
@@ -164,8 +164,8 @@ export default function StationStocktakePage() {
         <table className="w-full min-w-[900px] text-sm" data-testid="count-list">
           <thead className="border-b border-line text-right text-muted">
             <tr>
-              <th className="px-3 py-3 font-medium">الجهاز</th>
-              <th className="px-3 py-3 font-medium">المادة</th>
+              <th className="px-3 py-3 font-medium">القسم</th>
+              <th className="px-3 py-3 font-medium">المنتج</th>
               {lotCol && <th className="px-3 py-3 font-medium">اللوت</th>}
               {prefs.countExpiry && <th className="px-3 py-3 font-medium">الإكسباير</th>}
               {prefs.countReceived && <th className="px-3 py-3 font-medium">الوارد</th>}
@@ -181,7 +181,7 @@ export default function StationStocktakePage() {
             </tr>
           </thead>
           <tbody>
-            {shown.length === 0 && <tr><td colSpan={cols} className="px-4 py-8 text-center text-muted">لا مواد</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={cols} className="px-4 py-8 text-center text-muted">لا منتجات</td></tr>}
             {groups.map(([device, list]) => (
               <Fragment key={device}>
                 {list.map((r, idx) => {
@@ -189,7 +189,7 @@ export default function StationStocktakePage() {
                   const diff = c?.trim() ? toNumber(c) - r.system : null;
                   return (
                     <tr key={r.key} data-item={r.name} data-lot={r.lot ?? ""} className={`border-line hover:bg-canvas ${idx === list.length - 1 ? "border-b-2" : "border-b"} last:border-0`}>
-                      {idx === 0 && <td rowSpan={list.length} className="border-e border-line bg-canvas/60 px-3 py-2 align-top font-semibold" data-testid="count-device">{device}<div className="text-[11px] font-normal text-muted">{list.length} مادة</div></td>}
+                      {idx === 0 && <td rowSpan={list.length} className="border-e border-line bg-canvas/60 px-3 py-2 align-top font-semibold" data-testid="count-device">{device}<div className="text-[11px] font-normal text-muted">{list.length} منتج</div></td>}
                       <td className="px-3 py-2 font-medium">{r.name}</td>
                       {lotCol && <td className="px-3 py-2 text-xs" dir="ltr" style={{ textAlign: "right" }}>{r.lot ?? "—"}</td>}
                       {prefs.countExpiry && <td className="px-3 py-2 text-xs tabular-nums">{r.expiry ?? "—"}</td>}
@@ -267,7 +267,7 @@ export default function StationStocktakePage() {
               title="ورقة جرد المخزن"
               meta={[["التاريخ", date], ["الفترة", periodLabel], ["عدد الأسطر", String(shown.length)]]}
               cols={[
-                { key: "device", label: "الجهاز" }, { key: "item", label: "المادة" },
+                { key: "device", label: "القسم" }, { key: "item", label: "المنتج" },
                 ...(lotCol ? [{ key: "lot", label: "اللوت" }] : []), ...(prefs.countExpiry ? [{ key: "expiry", label: "الإكسباير", align: "center" as const }] : []),
                 { key: "sold", label: "ما تم بيعه", align: "center" }, { key: "free", label: "مجاناً", align: "center" },
                 { key: "system", label: "المتبقي", align: "center" }, { key: "counted", label: "العدد الفعلي", align: "center", width: 90 },
@@ -289,7 +289,7 @@ export default function StationStocktakePage() {
               x={printExtras(prefs, s)}
               title="محضر جرد المخزن"
               meta={[["تاريخ الجرد", sel.date], ["عدد الأسطر", String(sel.lines.length)], ["الفروقات", String(sel.lines.filter((l) => l.diff).length)]]}
-              cols={[{ key: "item", label: "المادة" }, { key: "lot", label: "الدفعة" }, { key: "system", label: "في النظام", align: "center" }, { key: "counted", label: "المعدود", align: "center" }, { key: "diff", label: "الفرق", align: "center" }, { key: "value", label: "قيمة الفرق", money: true }]}
+              cols={[{ key: "item", label: "المنتج" }, { key: "lot", label: "الدفعة" }, { key: "system", label: "في النظام", align: "center" }, { key: "counted", label: "المعدود", align: "center" }, { key: "diff", label: "الفرق", align: "center" }, { key: "value", label: "قيمة الفرق", money: true }]}
               rows={sel.lines.map((l) => ({ item: l.item_name, lot: l.lot ?? "", system: l.system, counted: l.counted, diff: l.diff > 0 ? `+${l.diff}` : String(l.diff), value: l.value, _tone: l.diff < 0 ? "red" : l.diff > 0 ? "green" : undefined }))}
               totals={[["صافي قيمة الفروقات", sel.lines.reduce((a, l) => a + l.value, 0), "strong"]]}
               notes={sel.note}

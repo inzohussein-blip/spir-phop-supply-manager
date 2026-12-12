@@ -24,7 +24,7 @@ export async function saveQuote(input: SaleInput & { id?: string; validDays?: nu
   if (asRep && input.id) return { ok: false, error: "لا تملك الصلاحية" };
   await ensurePanel();
   const lab = await queryOne<{ id: string; name: string }>(`select id, name from labs where id = $1 and (not $2 or coalesce(is_active, true))`, [String(input?.labId ?? ""), asRep]);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   let lines = (Array.isArray(input.lines) ? input.lines : [])
     .map((l) => ({ itemId: String(l.itemId ?? ""), qty: Math.round(Number(l.qty)), price: Math.max(0, Number(l.unitPrice) || 0), pct: Math.min(100, Math.max(0, Number(l.discountPct) || 0)), free: l.isFree === true, note: String(l.note ?? "").trim().slice(0, 200) }))
     .filter((l) => l.itemId && l.qty > 0 && l.qty <= 100000);
@@ -36,13 +36,13 @@ export async function saveQuote(input: SaleInput & { id?: string; validDays?: nu
         where i.id = any($1) and i.is_active`, [[...new Set(lines.map((l) => l.itemId))], lab.id]);
     const p = new Map(priced.map((x) => [x.id, x]));
     lines = lines.map((l) => ({ ...l, price: p.get(l.itemId)?.price ?? -1, pct: p.get(l.itemId)?.pct ?? 0, free: false }));
-    if (lines.some((l) => l.price < 0)) return { ok: false, error: "مادة غير موجودة — حدّث الصفحة" };
+    if (lines.some((l) => l.price < 0)) return { ok: false, error: "منتج غير موجودة — حدّث الصفحة" };
   }
-  if (!lines.length) return { ok: false, error: "أضف مادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false, error: "أضف منتج واحد على الأقل" };
   const items = await query<{ id: string; name: string; device_name: string | null }>(
     `select i.id, i.name, d.name as device_name from items i left join devices d on d.id = i.device_id where i.id = any($1)`, [[...new Set(lines.map((l) => l.itemId))]]);
   const byId = new Map(items.map((i) => [i.id, i]));
-  if (lines.some((l) => !byId.has(l.itemId))) return { ok: false, error: "مادة غير موجودة — حدّث الصفحة" };
+  if (lines.some((l) => !byId.has(l.itemId))) return { ok: false, error: "منتج غير موجودة — حدّث الصفحة" };
   let gross = 0, discount = 0, free = 0;
   const rows = lines.map((l) => {
     const g = round(l.qty * l.price), d = l.free ? g : round((g * l.pct) / 100); // free: in the total, off as a discount

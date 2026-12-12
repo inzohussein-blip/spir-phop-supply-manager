@@ -18,9 +18,9 @@ import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Spir Supply Manager — إدارة المبيعات والتجهيز",
+  title: "Spir Shop Manager — مستودع البيع أونلاين",
   description:
-    "إدارة مبيعات وتجهيز المختبرات: محطة البيع، المختبرات، المخزن والأسعار، الحسابات والأرباح، الإحصائيات، وكتب التخويل.",
+    "مستودع البيع أونلاين: المخزن والبيع، الطلبات من أمازون وشي إن وعلي بابا، سلة الزبون برابط، التوصيل والتحصيل، والحسابات والأرباح.",
 };
 
 /** The local stations' frame. It reads nothing from the request (no session, no database), so the

@@ -142,7 +142,7 @@ export default async function CashboxPage(props: { searchParams: Promise<{ d?: s
         )}
       </Card>
       <p className="no-print mt-3 text-xs text-muted">
-        الداخل = الفواتير النقدية + دفعات المختبرات (سندات القبض). المصروف = <Link href="/expenses" className="text-brand-dark hover:underline">المصروفات</Link> + المرتجعات المدفوعة نقداً. المتوقع في الصندوق يحسب النقد فقط (الحوالات والصكوك لا تدخل الصندوق).
+        الداخل = الفواتير النقدية + دفعات الزبائن (سندات القبض). المصروف = <Link href="/expenses" className="text-brand-dark hover:underline">المصروفات</Link> + المرتجعات المدفوعة نقداً. المتوقع في الصندوق يحسب النقد فقط (الحوالات والصكوك لا تدخل الصندوق).
       </p>
     </div>
   );

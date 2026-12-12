@@ -6,9 +6,8 @@ import { Plus, ChevronDown } from "lucide-react";
 
 const ITEMS = [
   { label: "بيع جديد", href: "/pos" },
-  { label: "مختبر", href: "/labs" },
-  { label: "مادة للمخزن", href: "/inventory" },
-  { label: "كتاب تخويل", href: "/authorizations/new" },
+  { label: "زبون", href: "/labs" },
+  { label: "منتج للمخزن", href: "/inventory" },
 ];
 
 export function NewButton() {

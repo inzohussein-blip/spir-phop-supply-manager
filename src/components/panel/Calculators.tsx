@@ -89,12 +89,12 @@ function Reagent() {
   const kitsMonth = n(perKit) ? (useDay * n(days)) / n(perKit) : 0;
   const lasts = useDay ? (n(stock) * n(perKit)) / useDay : 0;
   return (
-    <Box id="calc-reagent" title="استهلاك الكواشف" hint="كم كت يحتاج المختبر شهرياً، وكم يكفيه ما عنده — مع نسبة للكنترول والإعادة">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5"><In label="فحوص الكت" v={perKit} set={setPerKit} /><In label="فحوص يومياً" v={perDay} set={setPerDay} /><In label="أيام العمل/شهر" v={days} set={setDays} /><In label="كنترول وإعادة %" v={waste} set={setWaste} /><In label="الكتات لديه" v={stock} set={setStock} /></div>
+    <Box id="calc-reagent" title="استهلاك المنتجات" hint="كم قطعة يحتاج الزبون شهرياً، وكم يكفيه ما عنده — مع نسبة للكنترول والإعادة">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5"><In label="فحوص القطعة" v={perKit} set={setPerKit} /><In label="فحوص يومياً" v={perDay} set={setPerDay} /><In label="أيام العمل/شهر" v={days} set={setDays} /><In label="كنترول وإعادة %" v={waste} set={setWaste} /><In label="القطع لديه" v={stock} set={setStock} /></div>
       <div className="mt-2">
-        <Out label="الحاجة شهرياً" value={`${fmt(kitsMonth, 1)} كت`} id="reagent-month" strong />
+        <Out label="الحاجة شهرياً" value={`${fmt(kitsMonth, 1)} قطعة`} id="reagent-month" strong />
         <Out label="يكفي ما لديه" value={`${fmt(lasts, 0)} يوم عمل`} />
-        <Out label="اطلب الآن لتغطية شهر" value={`${fmt(Math.max(0, Math.ceil(kitsMonth - n(stock))))} كت`} />
+        <Out label="اطلب الآن لتغطية شهر" value={`${fmt(Math.max(0, Math.ceil(kitsMonth - n(stock))))} قطعة`} />
       </div>
     </Box>
   );

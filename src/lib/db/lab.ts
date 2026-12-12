@@ -98,7 +98,7 @@ export function forgetAdminDb(lid?: string) {
   else routes.clear();
 }
 
-/** Where a code's panel works (also without a request, e.g. for /verify?l=). */
+/** Where a code's panel works (also without a request, e.g. for /verify). */
 export async function targetForCode(lid: string): Promise<LabDbTarget> {
   const r = await routeFor(lid);
   if (r.conn) return { lid, where: { conn: r.conn }, key: `${lid}:${hash(r.conn).slice(0, 16)}` };

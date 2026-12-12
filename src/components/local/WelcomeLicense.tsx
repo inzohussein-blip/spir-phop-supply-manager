@@ -43,7 +43,7 @@ export function AdminPanelCard({ soon = false }: { soon?: boolean }) {
           <LayoutDashboard className="size-6" />
         </span>
         <div className="mt-4 text-lg font-bold">لوحة الإدارة الكاملة</div>
-        <p className="mt-1 flex-1 text-sm text-muted">إدارة كاملة للبيع والمختبرات والمخزن والحسابات والإحصائيات وكتب التخويل بعدة مستخدمين — تتطلّب تسجيل دخول وقاعدة بيانات.</p>
+        <p className="mt-1 flex-1 text-sm text-muted">إدارة كاملة للبيع والزبائن والمخزن والحسابات والإحصائيات والطلبات بعدة مستخدمين — تتطلّب تسجيل دخول وقاعدة بيانات.</p>
         <span className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white group-hover:bg-violet-700">
           الدخول <ArrowLeft className="size-4" />
         </span>
@@ -65,7 +65,7 @@ export function AdminPanelCard({ soon = false }: { soon?: boolean }) {
         <Lock className="size-6" />
       </span>
       <div className="mt-4 text-lg font-bold">لوحة الإدارة الكاملة</div>
-      <p className="mt-1 flex-1 text-sm text-muted">النسخة المدفوعة: إدارة كاملة للبيع والمختبرات والمخزن والحسابات والإحصائيات وكتب التخويل بعدة مستخدمين — تتطلّب تسجيل دخول وقاعدة بيانات.</p>
+      <p className="mt-1 flex-1 text-sm text-muted">النسخة المدفوعة: إدارة كاملة للبيع والزبائن والمخزن والحسابات والإحصائيات والطلبات بعدة مستخدمين — تتطلّب تسجيل دخول وقاعدة بيانات.</p>
       <button disabled className="ui-go mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-muted">
         <Lock className="size-4" /> {soon || state?.kind === "off" || !state ? "قريباً" : "غير مفعّلة"}
       </button>

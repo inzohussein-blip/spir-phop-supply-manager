@@ -10,7 +10,7 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   const ctx = await b.newContext({ acceptDownloads: true });
   const p = await ctx.newPage();
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الورق');
+  await sellTo(p, 'زبون الورق');
   const sale = (await kv(p, 'station.sales.v1'))[0];
   for (const [paper, w, h] of [['A4', 595, 842], ['A5', 420, 595], ['80mm', 227, 0]]) {
     await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), defaultPaper: paper });
@@ -27,7 +27,7 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   // The sales board («البيع المباشر») prints its invoice on one page (nothing above it on paper), at any width.
   await kvPut(p, 'station.prefs.v1', { ...((await kv(p, 'station.prefs.v1')) || {}), defaultPaper: 'A4' });
   await p.goto(B + '/station'); await p.waitForSelector('[data-testid="board-lab"]');
-  await p.fill('[data-testid="board-lab"]', 'مختبر الورق');
+  await p.fill('[data-testid="board-lab"]', 'زبون الورق');
   await p.locator('[data-testid="board-item"][data-name="Test Kit"]').first().click(); await p.waitForTimeout(600);
   for (const w of [1440, 800, 390]) {
     await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(300);
@@ -41,11 +41,11 @@ const near = (a, b) => Math.abs(a - b) <= 3;
   const many = Array.from({ length: 22 }, (_, i) => ({ ...sale.lines[0], item_name: `Kit ${i + 1}`, note: null }));
   await kvPut(p, 'station.sales.v1', (await kv(p, 'station.sales.v1')).map((x) => (x.id === sale.id ? { ...x, lines: many } : x)));
   const base = (await kv(p, 'station.prefs.v1')) || {};
-  const cols = [{ k: 'device', on: true, t: 'اسم الجهاز' }, { k: 'item', on: true, t: 'اسم المادة' }];
+  const cols = [{ k: 'device', on: true, t: 'اسم القسم' }, { k: 'item', on: true, t: 'اسم المنتج' }];
   await kvPut(p, 'station.prefs.v1', { ...base, defaultPaper: 'A4', fitPage: false, invoiceCols: cols });
   await p.goto(B + '/station/invoice/' + sale.id); await p.waitForSelector('#doc-sheet'); await p.waitForTimeout(800);
   const heads = await p.locator('#doc-sheet thead th').allInnerTexts();
-  ok(heads.includes('اسم الجهاز') && heads.includes('اسم المادة') && heads.includes('العدد'), `renamed columns print with their new titles (${heads.join(' · ')})`);
+  ok(heads.includes('اسم القسم') && heads.includes('اسم المنتج') && heads.includes('العدد'), `renamed columns print with their new titles (${heads.join(' · ')})`);
   const over = await p.evaluate(() => { const el = document.querySelector('#doc-sheet'); el.style.minHeight = '0'; const h = el.offsetHeight; el.style.minHeight = ''; return h; });
   const two = sizes(await p.pdf({ preferCSSPageSize: true, printBackground: true }));
   await kvPut(p, 'station.prefs.v1', { ...base, defaultPaper: 'A4', fitPage: true, printSafeMm: 5, invoiceCols: cols });

@@ -103,7 +103,7 @@ export function CompanyCards({ s, onChanged }: { s: AppSettings; onChanged: () =
         <F label="اسم الشركة"><input {...text("companyName")} maxLength={120} className={inp} data-testid="set-company" /></F>
         <div className="grid gap-3 2xl:grid-cols-2">
           <F label="الاسم بالإنكليزية"><input {...text("companyNameEn")} dir="ltr" className={`text-left ${inp}`} /></F>
-          <F label="سطر تحت الاسم (النشاط)"><input {...text("tagline")} placeholder="تجهيز المختبرات بالأجهزة والكواشف" className={inp} /></F>
+          <F label="سطر تحت الاسم (النشاط)"><input {...text("tagline")} placeholder="عناية بالبشرة، مكياج، ملابس — توصيل لكل المحافظات" className={inp} /></F>
         </div>
         <ImageChoice kind="logo" label="شعار الشركة" hint="PNG أو JPG — يُصغَّر تلقائياً ويبقى على هذا الجهاز (ويُزامَن مع حواسيب الشركة)." value={v.logo} onSaved={(x) => { setV((c) => ({ ...c, logo: x })); onChanged(); }} />
       </SettingCard>
@@ -157,13 +157,13 @@ export function LetterheadCards({ s, onChanged }: { s: AppSettings; onChanged: (
         {v.showTerms && <SubOptions><textarea {...text("terms")} rows={3} aria-label="الشروط" className={inp} /></SubOptions>}
       </SettingCard>
 
-      <SettingCard title="أعمدة جدول المواد" icon={<Columns3 />} desc="ما يظهر في جدول الفاتورة المطبوعة (شكله من «الفاتورة المطبوعة»)." testid="letterhead-columns">
-        <Toggle checked={v.showDevice} onChange={(x) => save({ showDevice: x })} label="عمود الجهاز" desc="الجهاز الذي تعمل عليه المادة." testid="set-show-device" />
+      <SettingCard title="أعمدة جدول المنتجات" icon={<Columns3 />} desc="ما يظهر في جدول الفاتورة المطبوعة (شكله من «الفاتورة المطبوعة»)." testid="letterhead-columns">
+        <Toggle checked={v.showDevice} onChange={(x) => save({ showDevice: x })} label="عمود القسم" desc="القسم الذي تعمل عليه المنتج." testid="set-show-device" />
         <Toggle checked={v.showDiscount} onChange={(x) => save({ showDiscount: x })} label="عمود الخصم وإجماليه" />
-        <Toggle checked={v.showNotes} onChange={(x) => save({ showNotes: x })} label="ملاحظات المواد" desc="عمود لملاحظة كل مادة إن كُتبت." />
+        <Toggle checked={v.showNotes} onChange={(x) => save({ showNotes: x })} label="ملاحظات المنتجات" desc="عمود لملاحظة كل منتج إن كُتبت." />
       </SettingCard>
 
-      <SettingCard title="التوقيع والختم" icon={<PenLine />} desc="أسفل الفاتورة وعرض السعر وكتاب التخويل." testid="letterhead-signature">
+      <SettingCard title="التوقيع والختم" icon={<PenLine />} desc="أسفل الفاتورة وعرض السعر." testid="letterhead-signature">
         <Toggle checked={v.showSignature} onChange={(x) => save({ showSignature: x })} label="التوقيع" desc="صورة التوقيع واسم الموقّع وصفته." />
         {v.showSignature && (
           <SubOptions>
@@ -215,7 +215,7 @@ export function InvoiceColorsCard({ s, onChanged }: { s: AppSettings; onChanged:
 export function ShareCard({ s, onChanged }: { s: AppSettings; onChanged: () => void }) {
   const { text } = useLetterhead(s, onChanged);
   return (
-    <SettingCard title="رسالة واتساب" icon={<Phone />} desc="ترافق الفاتورة عند مشاركتها. {document} اسم المستند، {company} الشركة، {lab} المختبر." testid="share-card">
+    <SettingCard title="رسالة واتساب" icon={<Phone />} desc="ترافق الفاتورة عند مشاركتها. {document} اسم المستند، {company} الشركة، {lab} الزبون." testid="share-card">
       <div className="grid gap-3 sm:grid-cols-[110px_1fr]">
         <F label="رمز الدولة"><input {...text("countryCode")} dir="ltr" inputMode="numeric" className={`text-left ${inp}`} /></F>
         <F label="نص الرسالة"><input {...text("shareMessage")} className={inp} /></F>

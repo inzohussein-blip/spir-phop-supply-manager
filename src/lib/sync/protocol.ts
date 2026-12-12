@@ -26,8 +26,8 @@ export const COMPANY_SYNC_KEY = "lab-company-sync";
  *  chosen in «محطة المزامنة ← الإعدادات». */
 export const SYNC_EXCLUDE_KEY = "lab-sync-exclude";
 export const SYNC_STATIONS: [string, string][] = [
-  ["station.", "محطة البيع"], ["letters.", "كتب التخويل"], ["guide.", "دليل الأجهزة"], ["purchasing.", "المشتريات"],
-  ["roster.", "الكادر والدوام"], ["reps.", "محطة المندوب"], ["accounts.", "الحسابات والإحصائيات"], ["stats.", "الإحصائيات"],
+  ["station.", "محطة البيع"], ["orders.", "الطلبات أونلاين"], ["guide.", "دليل المنتجات"], ["purchasing.", "المشتريات"],
+  ["roster.", "الكادر والدوام"], ["reps.", "محطة المندوبين والتوصيل"], ["accounts.", "الحسابات والإحصائيات"], ["stats.", "الإحصائيات"],
 ];
 export function syncExcluded(): string[] {
   try { const v = JSON.parse(localStorage.getItem(SYNC_EXCLUDE_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }

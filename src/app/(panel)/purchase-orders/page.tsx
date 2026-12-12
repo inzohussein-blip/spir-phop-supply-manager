@@ -28,7 +28,7 @@ export default async function PurchaseOrdersPage(props: { searchParams: Promise<
       </div>
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="po-list">
-          <thead><tr><th>الرقم</th><th>المورّد</th><th>التاريخ</th><th>الوصول المتوقع</th><th>المواد</th><th>المستلم</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+          <thead><tr><th>الرقم</th><th>المورّد</th><th>التاريخ</th><th>الوصول المتوقع</th><th>المنتجات</th><th>المستلم</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={8} className="py-8 text-center text-muted">لا أوامر هنا</td></tr>}
             {rows.map((o) => {

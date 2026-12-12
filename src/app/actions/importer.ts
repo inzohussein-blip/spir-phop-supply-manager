@@ -55,7 +55,7 @@ export async function importRows(kind: ImportKind, rows: ImportRow[], update: bo
           const q = has(r.quantity) && qty > 0 ? Math.round(qty) : 0;
           const ins = await c.query(
             `insert into items (name, device_id, price, cost, discount_pct, min_qty, unit, quantity) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-            [name, dev, price >= 0 ? price : 0, cost >= 0 ? cost : 0, disc >= 0 && disc <= 100 ? disc : 0, has(r.min) && min >= 0 ? Math.round(min) : null, txt(r.unit, 20) ?? "كت", q]);
+            [name, dev, price >= 0 ? price : 0, cost >= 0 ? cost : 0, disc >= 0 && disc <= 100 ? disc : 0, has(r.min) && min >= 0 ? Math.round(min) : null, txt(r.unit, 20) ?? "قطعة", q]);
           if (q > 0) await c.query(`insert into stock_movements (item_id, qty, kind, unit_cost, note, created_by) values ($1,$2,'in',$3,'رصيد افتتاحي (استيراد)',$4)`, [ins.rows[0].id, q, cost >= 0 ? cost : 0, u.id]);
           added++;
         }

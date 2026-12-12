@@ -110,7 +110,7 @@ export async function stockValue(slowDays = 90) {
   const items = rows.map((r) => ({ ...r, value: Math.max(0, r.qty) * r.cost, sale: Math.max(0, r.qty) * r.price, slow: r.qty > 0 && (!r.last_sold || r.last_sold < cutoff) }));
   const devices = new Map<string, { device: string; qty: number; value: number; sale: number; n: number }>();
   for (const it of items) {
-    const k = it.device ?? "بدون جهاز";
+    const k = it.device ?? "بدون قسم";
     const d = devices.get(k) ?? { device: k, qty: 0, value: 0, sale: 0, n: 0 };
     d.qty += Math.max(0, it.qty); d.value += it.value; d.sale += it.sale; d.n++;
     devices.set(k, d);

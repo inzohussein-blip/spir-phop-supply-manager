@@ -9,14 +9,13 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`));
   p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  await sellTo(p, 'مختبر الاستعادة');
+  await sellTo(p, 'زبون الاستعادة');
 
   // ── Sales station: changed settings, data and identity ──
   const prefs = await kv(p, 'station.prefs.v1') || {};
   await kvPut(p, 'station.prefs.v1', { ...prefs, collapseGroups: true, qrOn: true, reportFont: 'cairo', credit: false, reps: ['مندوب الاستعادة'], repRates: { 'مندوب الاستعادة': 5 }, dashboard: false });
   const set = await kv(p, 'station.settings.v1') || {};
   await kvPut(p, 'station.settings.v1', { ...set, companyName: 'شركة الاستعادة', phone: '07700000000', headerText: 'سطر مخصص', showDevice: false, primaryColor: '#be123c' });
-  await kvPut(p, 'letters.settings.v1', { title: 'عنوان مخصص' });
   await p.evaluate(() => localStorage.setItem('station.theme.v1', 'dark'));
   await p.goto(B + '/station/settings#reset'); await p.waitForSelector('[data-testid="settings-reset"]');
   ok(await p.locator('[data-testid="settings-nav"] [data-section="reset"]').count() === 1, 'the sales station\'s settings end with «استعادة الافتراضي»');
@@ -28,7 +27,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   ok(S.companyName === 'شركة الاستعادة' && S.phone === '07700000000', 'the company name and contact details stay');
   ok(P.reps[0] === 'مندوب الاستعادة' && P.repRates['مندوب الاستعادة'] === 5, 'the reps and their commission rates stay');
   ok(P.dashboard === false, 'a setting of another station (the general board) is left to that station');
-  ok(!(await kv(p, 'letters.settings.v1')) && (await kv(p, 'station.sales.v1')).length === 1, 'the letter texts reset; the invoices are untouched');
+  ok((await kv(p, 'station.sales.v1')).length === 1, 'the invoices are untouched');
   ok(await p.evaluate(() => localStorage.getItem('station.theme.v1')) === null, 'the station\'s look is back to default');
 
   // ── Accounts: its own settings only ──

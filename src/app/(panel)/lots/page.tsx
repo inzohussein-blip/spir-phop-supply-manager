@@ -33,15 +33,15 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
   }))) : [];
   return (
     <div>
-      <PageHeader title="تتبّع اللوت" subtitle="من أين جاءت الدفعة وإلى أين ذهبت: الوارد ومن أي مورّد، والمبيع والمجاني لأي مختبر وبأي فاتورة، والمرتجع والإتلاف والجرد — مع رصيدها" />
+      <PageHeader title="تتبّع اللوت" subtitle="من أين جاءت الدفعة وإلى أين ذهبت: الوارد ومن أي مورّد، والمبيع والمجاني لأي زبون وبأي فاتورة، والمرتجع والإتلاف والجرد — مع رصيدها" />
       <form className="mb-4 flex gap-2" action="/lots">
-        <input name="q" defaultValue={q} placeholder="رقم اللوت أو اسم المادة…" aria-label="رقم اللوت" data-testid="lot-search" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
+        <input name="q" defaultValue={q} placeholder="رقم اللوت أو اسم المنتج…" aria-label="رقم اللوت" data-testid="lot-search" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
         <button className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">بحث</button>
       </form>
       {!q && (
         <Card className="data-table p-0">
           <table className="text-sm" data-testid="lots-all">
-            <thead><tr><th>اللوت</th><th>المادة</th><th>الجهاز</th><th>الإكسباير</th><th>الرصيد</th></tr></thead>
+            <thead><tr><th>اللوت</th><th>المنتج</th><th>القسم</th><th>الإكسباير</th><th>الرصيد</th></tr></thead>
             <tbody>
               {lots.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted">لا دفعات بعد</td></tr>}
               {lots.map((l) => (
@@ -67,7 +67,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-lg font-bold"><span dir="ltr">{l.lot}</span> — {l.item}</div>
-                  <div className="text-xs text-muted">{l.device ?? "بدون جهاز"} · الإكسباير: <b className={expired ? "text-red-600" : ""}>{l.expiry ?? "—"}{expired ? " (منتهية)" : ""}</b></div>
+                  <div className="text-xs text-muted">{l.device ?? "بدون قسم"} · الإكسباير: <b className={expired ? "text-red-600" : ""}>{l.expiry ?? "—"}{expired ? " (منتهية)" : ""}</b></div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">وارد {sum("in")}</span>
@@ -77,7 +77,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
                   {l.balance > 0 && <DisposeLotButton id={l.id} lot={l.lot} balance={l.balance} expired={expired} />}
                 </div>
               </div>
-              <div className="mt-3 rounded-xl bg-canvas p-3 text-sm" data-testid="lot-labs"><b>وصلت إلى {labs.length} مختبر:</b> {labs.length ? labs.join("، ") : "—"}</div>
+              <div className="mt-3 rounded-xl bg-canvas p-3 text-sm" data-testid="lot-labs"><b>وصلت إلى {labs.length} زبون:</b> {labs.length ? labs.join("، ") : "—"}</div>
               <table className="mt-3 w-full text-sm">
                 <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">التاريخ</th><th className="py-2 font-medium">الحركة</th><th className="py-2 font-medium">الجهة</th><th className="py-2 font-medium">الكمية</th><th className="py-2 font-medium">تفاصيل</th></tr></thead>
                 <tbody>

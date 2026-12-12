@@ -17,8 +17,8 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
     for (let i = 0; i < lines.length; i++) {
       const n = i + 1;
       if (i > 0) await p.click('[data-testid="purchase-add-row"]');
-      await p.fill(`input[aria-label="جهاز السطر ${n}"]`, lines[i][0]);
-      await p.fill(`input[aria-label="مادة السطر ${n}"]`, lines[i][1]);
+      await p.fill(`input[aria-label="قسم السطر ${n}"]`, lines[i][0]);
+      await p.fill(`input[aria-label="منتج السطر ${n}"]`, lines[i][1]);
       await p.locator(`input[aria-label="عدد السطر ${n}"]`).fill('2');
       await p.fill(`input[aria-label="سعر السطر ${n}"]`, '1000');
     }
@@ -40,11 +40,11 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   ok(groups.some((g) => g.startsWith('فوجي:') && g.includes('Fuji A') && g.includes('Fuji B')) && groups.some((g) => g.startsWith('أون كول:') && g.includes('OnCall C')), 'a purchase\'s materials on a line per device');
 
   // The invoice's PDF is named after its lab.
-  await sellTo(p, 'مختبر الدريمي');
+  await sellTo(p, 'زبون الدريمي');
   const sale = (await kv(p, 'station.sales.v1')).at(-1);
   await p.goto(B + `/station/invoice/${sale.id}`); await p.waitForSelector('#doc-sheet', { timeout: 20000 });
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.getByRole('button', { name: /تنزيل PDF/ }).click()]);
-  ok(dl.suggestedFilename() === `مختبر الدريمي - ${sale.sale_ref || sale.sale_no}.pdf`, `the PDF is named after the lab (${dl.suggestedFilename()})`);
+  ok(dl.suggestedFilename() === `زبون الدريمي - ${sale.sale_ref || sale.sale_no}.pdf`, `the PDF is named after the lab (${dl.suggestedFilename()})`);
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

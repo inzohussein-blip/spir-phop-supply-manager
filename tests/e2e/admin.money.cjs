@@ -22,8 +22,8 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   ok(await p.locator('aside a[href="/debts"]').count() === 1 && await p.locator('aside a[href="/trash"]').count() === 1, 'side menu: «الديون والتحصيل» and «سلة المحذوفات»');
 
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر الآجل ${stamp}`, ITEM = `Credit Kit ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون الآجل ${stamp}`, ITEM = `Credit Kit ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -34,7 +34,7 @@ const { B, ok, launch, done, settled } = require('./lib.cjs');
   await f.locator('input[name=price]').fill('100000'); await f.locator('input[name=cost]').fill('60000'); await f.locator('input[name=quantity]').fill('20');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]);
+  const stock = async () => Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]);
 
   // ── A credit invoice of 3 kits (300,000) with 100,000 paid at once ──
   await p.goto(B + '/pos');

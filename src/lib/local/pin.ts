@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
  * computer, not strong security.
  */
 
-export type PinStation = "station" | "accounts" | "guide" | "purchasing" | "roster" | "reps" | "sync" | "about";
+export type PinStation = "station" | "orders" | "accounts" | "guide" | "purchasing" | "roster" | "reps" | "sync" | "about";
 /** The owner's old single change (kept for codes set before «رموز الدخول»; see lib/license/server PinOp). */
 export interface PinOp { id: string; hash: string | null; scope: PinStation | "admin" | "all"; at: number }
 /** One PIN the owner gave a station: its hash and a name («الصباحي», «المدير»…). */
@@ -23,7 +23,7 @@ export interface PinPolicy { id: string; at: number; hidden: boolean; stations: 
 const K = "local.pin.v1";
 const UNLOCK = "local.pin.unlocked";
 export const PIN_EVENT = "local-pin";
-export const PIN_STATIONS: PinStation[] = ["station", "accounts", "guide", "purchasing", "roster", "reps", "sync", "about"];
+export const PIN_STATIONS: PinStation[] = ["station", "orders", "accounts", "guide", "purchasing", "roster", "reps", "sync", "about"];
 const STATIONS = PIN_STATIONS; // the owner's PIN changes reach every local station
 interface Stored {
   /** Each station's main PIN (set here, or the owner's first). */

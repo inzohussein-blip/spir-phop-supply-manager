@@ -12,7 +12,7 @@ export function ReceiptPreview({ s, p }: { s: AppSettings; p: StationPrefs }) {
       <div className="overflow-hidden rounded-xl border border-line bg-canvas p-2">
         <div style={{ zoom: 0.5 }} className="pointer-events-none select-none">
           <ReceiptVoucherDoc fit={false} s={s} x={printExtras(p, s)} o={voucherOptions(p)} v={{
-            ref: "345", date: "2026-02-18", time: "09:00", from: "مختبر النور", amount: 250000, method: "نقداً",
+            ref: "345", date: "2026-02-18", time: "09:00", from: "مريم حسين", amount: 250000, method: "نقداً",
             forText: "تسديد جزء من الحساب", prev: 832000, next: 582000, receivedBy: "مرتضى",
           }} />
         </div>

@@ -72,7 +72,7 @@ const nextConfig = {
   // reads the id from the address bar and its data from this device. So every id is served the one
   // built copy («_») straight from the CDN — never rendered on the server, never stored there per id.
   async rewrites() {
-    return ["/station/invoice", "/station/page", "/station/quote", "/station/statement", "/station/receipt", "/station/letters/view", "/guide/device"]
+    return ["/station/invoice", "/station/page", "/station/quote", "/station/statement", "/station/receipt", "/guide/device"]
       .map((base) => ({ source: `${base}/:id`, destination: `${base}/_` }));
   },
 };

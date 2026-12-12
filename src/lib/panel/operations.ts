@@ -3,7 +3,6 @@ import { query } from "@/lib/db";
 import { ensurePanel } from "./schema";
 import { getPanelPrefs } from "./prefs";
 import { labAccounts } from "./finance";
-import { units } from "./service";
 import { addDays } from "./cash";
 import { today } from "@/lib/utils";
 
@@ -40,12 +39,11 @@ export async function deliveryDesk(status = ""): Promise<DeliveryRow[]> {
       limit 300`, [status]);
 }
 
-export interface CalEvent { day: string; time?: string | null; kind: "delivery" | "visit" | "note" | "service" | "debt" | "po" | "stocktake" | "shift"; title: string; sub?: string; href?: string; id?: string; done?: boolean; late?: boolean }
+export interface CalEvent { day: string; time?: string | null; kind: "delivery" | "visit" | "note" | "debt" | "po" | "stocktake" | "shift"; title: string; sub?: string; href?: string; id?: string; done?: boolean; late?: boolean }
 export const CAL_KIND: Record<CalEvent["kind"], { label: string; color: string }> = {
   delivery: { label: "توصيل", color: "#0ea5e9" },
   visit: { label: "زيارة مندوب", color: "#8b5cf6" },
   note: { label: "تذكير", color: "#64748b" },
-  service: { label: "صيانة مستحقة", color: "#f59e0b" },
   debt: { label: "استحقاق دين", color: "#ef4444" },
   po: { label: "وصول طلبية", color: "#14b8a6" },
   stocktake: { label: "جرد", color: "#22c55e" },
@@ -59,7 +57,7 @@ export async function calendar(from: string, to: string): Promise<CalEvent[]> {
   await ensurePanel();
   const now = today();
   const pin = (d: string) => (d < now && from <= now && now <= to ? now : d);
-  const [dels, evs, accs, us, pos, prefs, lastCount, shifts] = await Promise.all([
+  const [dels, evs, accs, pos, prefs, lastCount, shifts] = await Promise.all([
     query<{ sale_id: string; sale_no: number; lab_name: string; planned_date: string; status: string; driver: string | null }>(
       `select d.sale_id, s.sale_no, s.lab_name, d.planned_date::text, d.status, d.driver from deliveries d join sales s on s.id = d.sale_id
         where s.status = 'done' and d.planned_date is not null and ((d.planned_date between $1 and $2) or (d.status in ('prepare', 'shipped') and d.planned_date < $3))`, [from, to, now]),
@@ -67,7 +65,6 @@ export async function calendar(from: string, to: string): Promise<CalEvent[]> {
       `select e.id, e.day::text, e.at_time, e.kind, e.title, l.name as lab_name, e.who, e.done, e.lab_id from calendar_events e left join labs l on l.id = e.lab_id
         where e.day between $1 and $2 order by e.day, e.at_time nulls first`, [from, to]),
     labAccounts(),
-    units(),
     query<{ id: string; po_no: number; supplier_name: string | null; expected_date: string }>(
       `select id, po_no, supplier_name, expected_date::text from purchase_orders where status in ('sent', 'partial') and expected_date is not null and (expected_date between $1 and $2 or expected_date < $3)`, [from, to, now]),
     getPanelPrefs(),
@@ -82,8 +79,6 @@ export async function calendar(from: string, to: string): Promise<CalEvent[]> {
   for (const e of evs) out.push({ day: e.day, time: e.at_time, kind: e.kind, title: e.title, sub: [e.lab_name, e.who].filter(Boolean).join(" · ") || undefined, href: e.lab_id ? `/statement/${e.lab_id}` : undefined, id: e.id, done: e.done });
   for (const a of accs) for (const c of a.credits) if (c.remaining > 0 && c.due_date && (inRange(c.due_date) || (c.due_date < now && from <= now && now <= to)))
     out.push({ day: pin(c.due_date), kind: "debt", title: `استحقاق فاتورة #${c.sale_no} — ${a.name}`, sub: `المتبقي ${Math.round(c.remaining).toLocaleString("en-US")}`, href: `/statement/${a.id}`, late: c.late });
-  for (const u of us) if (u.next_service && (inRange(u.next_service) || (u.next_service < now && from <= now && now <= to)))
-    out.push({ day: pin(u.next_service), kind: "service", title: `صيانة ${u.model} — ${u.lab_name}`, sub: u.serial || undefined, href: `/service/${u.id}`, late: u.next_service < now });
   for (const p of pos) out.push({ day: pin(p.expected_date), kind: "po", title: `وصول أمر الشراء PO-${p.po_no}`, sub: p.supplier_name ?? undefined, href: `/purchase-orders/${p.id}`, late: p.expected_date < now });
   const lc = lastCount[0]?.d;
   const nextCount = lc ? addDays(lc, prefs.stocktakeEveryDays) : now;

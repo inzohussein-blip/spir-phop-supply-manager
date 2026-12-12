@@ -62,7 +62,7 @@ export default async function StocktakePage({ searchParams }: { searchParams: Pr
         <div className="mb-2 font-semibold">سجلات الجرد</div>
         <ul className="flex flex-col gap-1 text-sm" data-testid="count-history">
           {history.length === 0 && <li className="text-muted">لا سجلات</li>}
-          {history.map((h) => <li key={h.id}><Link href={`/stocktake/${h.id}`} className="underline">{h.count_date}</Link> · {h.lines} مادة · الفرق {h.diff > 0 ? `+${h.diff}` : h.diff}</li>)}
+          {history.map((h) => <li key={h.id}><Link href={`/stocktake/${h.id}`} className="underline">{h.count_date}</Link> · {h.lines} منتج · الفرق {h.diff > 0 ? `+${h.diff}` : h.diff}</li>)}
         </ul>
       </Card>
     </div>

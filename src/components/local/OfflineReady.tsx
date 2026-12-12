@@ -18,7 +18,7 @@ import { dailyCheck, DAILY_EVENT, SITE_BUILD_KEY } from "@/lib/license/client";
  *  - an update of a saved copy: a small chip with its percentage (the old copy keeps working);
  *  - no copy yet and a try failed or the device is offline: a card saying so, and when the next try is.
  */
-const SCOPES = ["/welcome", "/station", "/accounts", "/stats", "/letters", "/guide", "/store", "/roster", "/sync", "/reps", "/about", "/mandoob"];
+const SCOPES = ["/welcome", "/station", "/accounts", "/orders", "/guide", "/store", "/roster", "/sync", "/reps", "/about", "/mandoob"];
 const RECHECK_EVERY = 30 * 60 * 1000; // while a page stays open
 /** After a failed or unanswered attempt, try again sooner (then back to RECHECK_EVERY). With no copy on
  *  this device yet, the last step repeats for as long as the page stays open: the first copy is a must. */

@@ -88,7 +88,6 @@ export async function getNotifications(): Promise<Notice[]> {
           where l.expiry is not null and l.expiry <= current_date + 30 group by l.id having coalesce(sum(m.qty), 0) > 0) x) as expiring,
        (select count(*)::int from deliveries d join sales s on s.id = d.sale_id where s.status = 'done' and (d.status = 'failed' or (d.status in ('prepare', 'shipped') and d.planned_date < current_date))) as deliveries,
        (select count(*)::int from purchase_orders where status in ('sent', 'partial') and expected_date < current_date) as pos,
-       (select count(*)::int from unit_tickets where status = 'open') as tickets,
        (select count(*)::int from quotes where status = 'open' and origin = 'rep') as rep_orders`, [u.id]).catch(() => null);
   if (!n) return [];
   // Late credit invoices, counted the way «الديون والتحصيل» counts them (payments to the oldest first).
@@ -100,9 +99,8 @@ export async function getNotifications(): Promise<Notice[]> {
   add(sales, "rep_orders", "طلبات مندوبين جديدة", "/quotes", "info");
   add(fin || sales, "overdue", "فواتير آجلة متأخرة", "/debts", "danger");
   add(sales, "deliveries", "توصيل متأخر أو متعذّر", "/deliveries", "warn");
-  add(sales, "low", "مواد عند حدّها الأدنى", "/reorder", "warn");
+  add(sales, "low", "منتجات عند حدّها الأدنى", "/reorder", "warn");
   add(sales, "expiring", "دفعات تنتهي خلال 30 يوماً", "/receiving", "warn");
   add(sales, "pos", "أوامر شراء متأخرة", "/purchase-orders", "warn");
-  add(sales, "tickets", "بلاغات أعطال مفتوحة", "/service", "info");
   return out;
 }

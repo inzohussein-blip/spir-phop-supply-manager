@@ -19,7 +19,7 @@ export default async function DeliveriesPage(props: { searchParams: Promise<{ s?
   const count = (s: string) => all.filter((r) => r.status === s).length;
   return (
     <div data-testid="deliveries">
-      <PageHeader title="مكتب التوصيل" subtitle="فواتير آخر 45 يوماً: تجهيز ← شحن (الموصِّل واليوم) ← تسليم (من استلم في المختبر) — ويظهر يوم التوصيل في التقويم" action={<div className="no-print"><PrintButton /></div>} />
+      <PageHeader title="مكتب التوصيل" subtitle="فواتير آخر 45 يوماً: تجهيز ← شحن (الموصِّل واليوم) ← تسليم (من استلم في الزبون) — ويظهر يوم التوصيل في التقويم" action={<div className="no-print"><PrintButton /></div>} />
       <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="جديد بلا تجهيز" value={String(count("new"))} tone="neutral" icon={<PackageCheck className="size-5" />} />
         <StatTile label="قيد التجهيز" value={String(count("prepare"))} tone="warn" icon={<PackageCheck className="size-5" />} />
@@ -31,12 +31,12 @@ export default async function DeliveriesPage(props: { searchParams: Promise<{ s?
       </div>
       <Card className="data-table p-0">
         <table className="text-sm" data-testid="deliveries-list">
-          <thead><tr><th>الفاتورة</th><th>المختبر</th><th>المبلغ</th><th>الحالة</th><th>التوصيل</th><th className="no-print">الخطوة التالية</th></tr></thead>
+          <thead><tr><th>الفاتورة</th><th>الزبون</th><th>المبلغ</th><th>الحالة</th><th>التوصيل</th><th className="no-print">الخطوة التالية</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-muted"><CheckCircle2 className="mx-auto mb-1 size-5" />لا شيء هنا</td></tr>}
             {rows.map((r) => (
               <tr key={r.sale_id} data-sale={r.sale_no}>
-                <td><Link href={`/sales/${r.sale_id}`} className="font-mono hover:underline">#{r.sale_no}</Link><div className="text-[11px] text-muted">{r.sale_date} · {r.lines} مادة</div></td>
+                <td><Link href={`/sales/${r.sale_id}`} className="font-mono hover:underline">#{r.sale_no}</Link><div className="text-[11px] text-muted">{r.sale_date} · {r.lines} منتج</div></td>
                 <td>{r.lab_name}<div className="text-[11px] text-muted">{[r.lab_address, r.lab_phone].filter(Boolean).join(" · ")}</div></td>
                 <td className="tabular-nums">{money(r.net)}</td>
                 <td data-testid="delivery-status"><Badge tone={DELIVERY_STATUS[r.status]?.tone}>{DELIVERY_STATUS[r.status]?.label ?? r.status}</Badge>{r.note && <div className="text-[11px] text-muted">{r.note}</div>}</td>

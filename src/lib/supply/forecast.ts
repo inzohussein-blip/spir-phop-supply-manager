@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * When will each lab need an item again? («توقّع حاجة المختبرات»). From a lab's past invoices of
+ * When will each lab need an item again? («توقّع حاجة الزبائن»). From a lab's past invoices of
  * an item: how many days usually pass between two purchases, and how much it usually takes. The
  * next purchase is expected that many days after the last one. Labs past twice their usual gap
  * are listed apart («انقطع عن الشراء») — they may be buying elsewhere.

@@ -31,7 +31,7 @@ const validPin = (s: string) => /^\d{4,8}$/.test(s);
 /** The stations a code's devices open: its local stations, then sync and about (with every code). */
 function stationsOf(r: PinRow) {
   // «كتب التخويل» opens inside the sales station and shares its PIN.
-  const local = LICENSE_MODULES.filter((m) => m.id !== "admin" && m.id !== "letters" && r.modules.includes(m.id)).map((m) => ({ id: m.id as PinStation, label: m.label, icon: MODULE_META[m.id].icon, color: MODULE_META[m.id].color }));
+  const local = LICENSE_MODULES.filter((m) => m.id !== "admin" && r.modules.includes(m.id)).map((m) => ({ id: m.id as PinStation, label: m.label, icon: MODULE_META[m.id].icon, color: MODULE_META[m.id].color }));
   const always = ALWAYS_STATIONS.map((a) => ({ id: a.id as PinStation, label: a.label, icon: a.icon, color: a.color }));
   return [...local, ...always];
 }

@@ -59,7 +59,7 @@ export function AnalysisParts({ a, parts }: { a: A; parts: AnalysisPart[] }) {
         <Section title="مقارنة الفترات" testId="analysis-compare">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">الفترة</th><th className="py-2 font-medium">الفواتير</th><th className="py-2 font-medium">الكتات</th><th className="py-2 font-medium">الصافي</th><th className="py-2 font-medium">الربح</th></tr></thead>
+              <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">الفترة</th><th className="py-2 font-medium">الفواتير</th><th className="py-2 font-medium">القطع</th><th className="py-2 font-medium">الصافي</th><th className="py-2 font-medium">الربح</th></tr></thead>
               <tbody>
                 {([["الفترة الحالية", c.current], ["الفترة السابقة", c.previous], ["الفترة نفسها قبل سنة", c.lastYear]] as const).map(([l, x], i) => (
                   <tr key={l} className="border-b border-line last:border-0">
@@ -75,9 +75,9 @@ export function AnalysisParts({ a, parts }: { a: A; parts: AnalysisPart[] }) {
           </div>
         </Section>
       )}
-      {on("items") && <Section title="ربحية كل مادة" testId="analysis-items"><Table rows={a.items} first="المادة" /></Section>}
-      {on("labs") && <Section title="ربحية كل مختبر" testId="analysis-labs"><Table rows={a.labs} first="المختبر" extra={{ label: "الرصيد المستحق", value: (r) => money(r.extra ?? 0) }} /></Section>}
-      {on("devices") && <Section title="حسب الجهاز"><Table rows={a.devices} first="الجهاز" /></Section>}
+      {on("items") && <Section title="ربحية كل منتج" testId="analysis-items"><Table rows={a.items} first="المنتج" /></Section>}
+      {on("labs") && <Section title="ربحية كل زبون" testId="analysis-labs"><Table rows={a.labs} first="الزبون" extra={{ label: "الرصيد المستحق", value: (r) => money(r.extra ?? 0) }} /></Section>}
+      {on("devices") && <Section title="حسب القسم"><Table rows={a.devices} first="القسم" /></Section>}
       {on("top") && (
         <Section title="الأكثر مبيعاً">
           <div className="grid gap-4 lg:grid-cols-2">
@@ -136,11 +136,11 @@ export function analysisSheets(a: A, parts: AnalysisPart[]): { name: string; row
     ...list.map((r) => [r.label, r.qty, r.net, r.cost, r.profit, r.margin, ...(extra ? [extra[1](r)] : [])]),
   ];
   return [
-    ...(on("items") ? [{ name: "المواد", rows: rows(a.items, "المادة") }] : []),
-    ...(on("labs") ? [{ name: "ربحية المختبرات", rows: rows(a.labs, "المختبر", ["الرصيد المستحق", (r) => r.extra ?? 0]) }] : []),
-    ...(on("devices") ? [{ name: "الأجهزة", rows: rows(a.devices, "الجهاز") }] : []),
-    ...(on("compare") ? [{ name: "المقارنة", rows: [["الفترة", "من", "إلى", "الفواتير", "الكتات", "الصافي", "الربح"], ...([["الحالية", a.compare.current], ["السابقة", a.compare.previous], ["قبل سنة", a.compare.lastYear]] as const).map(([l, c]) => [l, c.from, c.to, c.invoices, c.kits, c.net, c.profit])] as Cell[][] }] : []),
-    ...(on("top") ? [{ name: "الأكثر مبيعاً", rows: [["المادة", "الكمية", "الربح"], ...a.topQty.map((r) => [r.label, r.qty, r.profit])] as Cell[][] }] : []),
+    ...(on("items") ? [{ name: "المنتجات", rows: rows(a.items, "المنتج") }] : []),
+    ...(on("labs") ? [{ name: "ربحية الزبائن", rows: rows(a.labs, "الزبون", ["الرصيد المستحق", (r) => r.extra ?? 0]) }] : []),
+    ...(on("devices") ? [{ name: "الأقسام", rows: rows(a.devices, "القسم") }] : []),
+    ...(on("compare") ? [{ name: "المقارنة", rows: [["الفترة", "من", "إلى", "الفواتير", "القطع", "الصافي", "الربح"], ...([["الحالية", a.compare.current], ["السابقة", a.compare.previous], ["قبل سنة", a.compare.lastYear]] as const).map(([l, c]) => [l, c.from, c.to, c.invoices, c.kits, c.net, c.profit])] as Cell[][] }] : []),
+    ...(on("top") ? [{ name: "الأكثر مبيعاً", rows: [["المنتج", "الكمية", "الربح"], ...a.topQty.map((r) => [r.label, r.qty, r.profit])] as Cell[][] }] : []),
     ...(on("aging") ? [{ name: "أعمار الديون", rows: [["الفئة", "عدد الفواتير", "المبلغ"], ...a.aging.buckets.map((b) => [b.label, b.count, b.amount]), ["أرصدة سابقة", "", a.aging.opening]] as Cell[][] }] : []),
     ...(on("reps") ? [{ name: "المندوبون", rows: [["المندوب", "الفواتير", "الصافي", "الربح", "النسبة %", "العمولة"], ...a.reps.map((r) => [r.label, r.invoices ?? 0, r.net, r.profit, r.rate, r.commission])] as Cell[][] }] : []),
   ];

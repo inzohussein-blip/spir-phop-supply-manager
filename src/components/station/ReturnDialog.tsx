@@ -29,7 +29,7 @@ export function ReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: (
   const pickAll = () => set(Object.fromEntries(left.map((x, i) => [i, x ? String(x) : ""])));
 
   async function save() {
-    if (!chosen) { setErr("اختر مادة واحدة على الأقل"); return; }
+    if (!chosen) { setErr("اختر منتج واحد على الأقل"); return; }
     setBusy(true);
     const r = await createReturn(sale.id, { lines: sale.lines.map((_l, i) => ({ line: i, qty: n(i) })).filter((x) => x.qty > 0), refund, date, note });
     setBusy(false);
@@ -48,10 +48,10 @@ export function ReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: (
               <X className="size-4" /> إلغاء الاختيار
             </button>
           )}
-          <span className="ms-auto text-xs text-muted">اضغط على المادة لإرجاعها كلها، أو اكتب الكمية.</span>
+          <span className="ms-auto text-xs text-muted">اضغط على المنتج لإرجاعها كلها، أو اكتب الكمية.</span>
         </div>
         <table className="w-full text-sm">
-          <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="w-8 py-2" /><th className="py-2 font-medium">المادة</th><th className="py-2 font-medium">المباع</th><th className="py-2 font-medium">المتبقي</th><th className="py-2 font-medium">الكمية المرتجعة</th><th className="py-2 font-medium">القيمة</th></tr></thead>
+          <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="w-8 py-2" /><th className="py-2 font-medium">المنتج</th><th className="py-2 font-medium">المباع</th><th className="py-2 font-medium">المتبقي</th><th className="py-2 font-medium">الكمية المرتجعة</th><th className="py-2 font-medium">القيمة</th></tr></thead>
           <tbody>
             {sale.lines.map((l, i) => {
               const on = n(i) > 0;
@@ -78,14 +78,14 @@ export function ReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: (
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm font-medium">قيمة المرتجع
             <select value={refund} onChange={(e) => setRefund(e.target.value as "credit" | "cash")} className={`mt-1 ${field}`}>
-              <option value="credit">تُخصم من رصيد المختبر</option>
+              <option value="credit">تُخصم من رصيد الزبون</option>
               <option value="cash">تُعاد نقداً</option>
             </select>
           </label>
           <label className="text-sm font-medium">التاريخ<input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`mt-1 ${field}`} /></label>
           <label className="text-sm font-medium">السبب / ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} className={`mt-1 ${field}`} /></label>
         </div>
-        <div className="text-sm" data-testid="return-total">{chosen} مادة · قيمة المرتجع: <b className="tabular-nums">{money(Math.round(total))}</b> — تعود المواد إلى المخزن (إلى دفعاتها).</div>
+        <div className="text-sm" data-testid="return-total">{chosen} منتج · قيمة المرتجع: <b className="tabular-nums">{money(Math.round(total))}</b> — تعود المنتجات إلى المخزن (إلى دفعاتها).</div>
         {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-canvas">إلغاء</button>

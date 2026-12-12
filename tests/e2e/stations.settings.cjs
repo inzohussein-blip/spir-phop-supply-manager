@@ -9,7 +9,7 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   const errs = [];
   p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`)); p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  const LAB = 'مختبر الإعدادات';
+  const LAB = 'زبون الإعدادات';
   await sellTo(p, LAB);
 
   // ── Every station: a side menu leading to its settings, in the shared settings frame ──
@@ -46,18 +46,16 @@ const { B, ok, launch, done, kv, kvPut, resetLocal, sellTo } = require('./lib.cj
   ok(await p.locator('tr', { hasText: LAB }).getByTestId('lab-lapsed').count() === 1, 'statistics: the lab that stopped buying is marked «منقطع»');
   ok((await p.locator('button:has-text("كل الفترات")').getAttribute('class')).includes('bg-brand'), 'statistics: opens on the chosen period');
 
-  // ── Sync: letters kept to this computer stay out of its sync file ──
-  await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'مذخر الإعدادات'); await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل');
-  await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
+  // ── Sync: online orders kept to this computer stay out of its sync file ──
+  await kvPut(p, 'orders.orders.v1', [{ id: 'o-settings', no: 1, ref: 'O-1', source: 'stock', channel: 'manual', date: '2026-01-01', customer: { name: 'زبون الإعدادات' }, lines: [], itemsTotal: 0, deliveryFee: 0, discount: 0, total: 0, costTotal: 0, deposit: 0, status: 'new', history: [], created_at: Date.now() }]);
   await p.goto(B + '/sync/settings#shared'); await p.waitForSelector('[data-testid="sync-stations"]', { timeout: 20000 });
-  await p.uncheck('input[aria-label="مشاركة كتب التخويل"]');
+  await p.uncheck('input[aria-label="مشاركة الطلبات أونلاين"]');
   await p.goto(B + '/sync/file'); await p.waitForSelector('[data-testid="sync-export"]', { timeout: 20000 });
   await p.fill('input[aria-label="اسم الحاسوب"]', 'حاسوب الإعدادات'); await p.locator('input[aria-label="اسم الحاسوب"]').blur();
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-testid="sync-export"]')]);
   const file = JSON.parse(require('node:fs').readFileSync(await dl.path(), 'utf8'));
   const colls = Object.keys(file.colls);
-  ok(colls.some((k) => k.startsWith('station.')) && !colls.some((k) => k.startsWith('letters.')) && file.device.name === 'حاسوب الإعدادات', 'sync: letters kept to this computer are not in its sync file; the name is');
+  ok(colls.some((k) => k.startsWith('station.')) && !colls.some((k) => k.startsWith('orders.')) && file.device.name === 'حاسوب الإعدادات', 'sync: online orders kept to this computer are not in its sync file; the name is');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

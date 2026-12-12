@@ -30,8 +30,8 @@ export default async function CountPage({ params }: { params: Promise<{ id: stri
         <TableDoc
           s={s}
           title="محضر جرد"
-          meta={[["التاريخ", c.count_date], ["المواد", String(lines.length)]]}
-          cols={[{ key: "item", label: "المادة" }, { key: "lot", label: "الدفعة" }, { key: "system", label: "النظام", align: "center" }, { key: "counted", label: "المعدود", align: "center" }, { key: "diff", label: "الفرق", align: "center" }, { key: "value", label: "قيمة الفرق", money: true }]}
+          meta={[["التاريخ", c.count_date], ["المنتجات", String(lines.length)]]}
+          cols={[{ key: "item", label: "المنتج" }, { key: "lot", label: "الدفعة" }, { key: "system", label: "النظام", align: "center" }, { key: "counted", label: "المعدود", align: "center" }, { key: "diff", label: "الفرق", align: "center" }, { key: "value", label: "قيمة الفرق", money: true }]}
           rows={lines.map((l) => ({ item: l.item_name, lot: l.lot ?? "", system: l.system, counted: l.counted, diff: l.diff > 0 ? `+${l.diff}` : l.diff, value: l.value, _tone: l.diff < 0 ? "red" as const : l.diff > 0 ? "green" as const : undefined }))}
           totals={[["صافي قيمة الفروقات", lines.reduce((a, l) => a + l.value, 0), "strong"]]}
           notes={c.note}

@@ -133,14 +133,14 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Boxes className="size-6" /> المشتريات والمخزن والأسعار</h1>
-          <p className="mt-1 text-sm text-muted">صفحة واحدة للشراء من الموردين ولمواد محطة البيع وأسعارها ومخزنها: ما يُشترى يدخل المخزن بكلفته، وما يُباع يُخصم منه ويعود عند حذف الفاتورة.</p>
+          <p className="mt-1 text-sm text-muted">صفحة واحدة للشراء من الموردين ولمنتجات محطة البيع وأسعارها ومخزنها: ما يُشترى يدخل المخزن بكلفته، وما يُباع يُخصم منه ويعود عند حذف الفاتورة.</p>
         </div>
         {buyOk && <Link href="/store/suppliers" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas"><ShoppingCart className="size-4" /> الموردون</Link>}
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="merged-tiles">
         {stockOk && <>
-          <Tile label="المواد الفعّالة" value={active.length} />
+          <Tile label="المنتجات الفعّالة" value={active.length} />
           <Tile label="عند الحد الأدنى أو أقل" value={lowN} tone={lowN ? "danger" : undefined} />
           <Tile label={`تنتهي خلال ${prefs.expiryWarnDays} يوماً`} value={soonN} tone={soonN ? "warn" : undefined} />
           <Tile label="قيمة المخزن (بالكلفة)" value={money(value)} />
@@ -179,10 +179,10 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمادة أو الجهاز أو الملاحظة…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالمنتج أو القسم أو الملاحظة…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
-        <select value={device} onChange={(e) => setDevice(e.target.value)} aria-label="الجهاز" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand">
-          <option value="">كل الأجهزة</option>
+        <select value={device} onChange={(e) => setDevice(e.target.value)} aria-label="القسم" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand">
+          <option value="">كل الأقسام</option>
           {devNames.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
         <div className="flex overflow-hidden rounded-lg border border-line text-sm">
@@ -201,8 +201,8 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
           <thead className="border-b border-line text-right text-muted">
             <tr>
               <th className="px-3 py-3 font-medium">ت</th>
-              <th className="px-3 py-3 font-medium">الجهاز</th>
-              <th className="px-3 py-3 font-medium">المادة</th>
+              <th className="px-3 py-3 font-medium">القسم</th>
+              <th className="px-3 py-3 font-medium">المنتج</th>
               <th className="px-3 py-3 font-medium">الرصيد</th>
               <th className="px-3 py-3 font-medium">الإكسباير</th>
               <th className="px-3 py-3 font-medium">الكلفة</th>
@@ -214,7 +214,7 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
             </tr>
           </thead>
           <tbody>
-            {list.length === 0 && <tr><td colSpan={11} className="px-4 py-8 text-center text-muted">{items.length ? "لا نتائج مطابقة" : "لا مواد بعد — أدخل أول مادة من الأعلى"}</td></tr>}
+            {list.length === 0 && <tr><td colSpan={11} className="px-4 py-8 text-center text-muted">{items.length ? "لا نتائج مطابقة" : "لا منتجات بعد — أدخل أول منتج من الأعلى"}</td></tr>}
             {list.map((i, idx) => {
               const d = expiryDays(i);
               const expired = d != null && d < 0;
@@ -312,7 +312,7 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
                       <button type="button" onClick={() => setEditing(i)} aria-label="تعديل" className="grid size-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"><Pencil className="size-4" /></button>
                       {i.is_active ? (
                         <button type="button" aria-label="حذف" onClick={async () => {
-                          if (!confirm(`حذف «${i.name}»؟ (المادة المباعة سابقاً تُوقف فقط)`)) return;
+                          if (!confirm(`حذف «${i.name}»؟ (المنتج المباع سابقاً تُوقف فقط)`)) return;
                           const r = await deleteItem(i.id);
                           setMsg(r.hidden ? `«${i.name}» مباعة سابقاً — أُوقفت بدل الحذف.` : `حُذفت «${i.name}».`); reload();
                         }} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-600"><Trash2 className="size-4" /></button>
@@ -334,8 +334,8 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
           <button type="button" onClick={() => setShowLog((v) => !v)} data-testid="stock-moves-toggle" aria-expanded={showLog} className="flex items-center gap-2 text-sm font-bold hover:text-brand-dark"><History className="size-4 text-brand" /> حركة المخزن {showLog ? "▴" : "▾"}</button>
           {disposed.n > 0 && <span className="text-xs text-red-700" data-testid="disposed-total">المُتلف: {disposed.n} · خسارة {money(disposed.value)}</span>}
           {showLog && (
-            <select value={logItem} onChange={(e) => setLogItem(e.target.value)} aria-label="مادة الحركة" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none focus:border-brand">
-              <option value="">كل المواد</option>
+            <select value={logItem} onChange={(e) => setLogItem(e.target.value)} aria-label="منتج الحركة" className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none focus:border-brand">
+              <option value="">كل المنتجات</option>
               {active.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
           )}
@@ -343,12 +343,12 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
         {showLog && (log.length === 0 ? <p className="py-4 text-center text-sm text-muted">لا حركة بعد.</p> : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm" data-testid="stock-moves">
-              <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">الوقت</th><th className="py-2 font-medium">المادة</th><th className="py-2 font-medium">النوع</th><th className="py-2 font-medium">الكمية</th><th className="py-2 font-medium">ملاحظة</th></tr></thead>
+              <thead className="text-right text-xs text-muted"><tr className="border-b border-line"><th className="py-2 font-medium">الوقت</th><th className="py-2 font-medium">المنتج</th><th className="py-2 font-medium">النوع</th><th className="py-2 font-medium">الكمية</th><th className="py-2 font-medium">ملاحظة</th></tr></thead>
               <tbody>
                 {log.map((m) => (
                   <tr key={m.id} className="border-b border-line last:border-0">
                     <td className="py-1.5 pe-3 text-xs text-muted tabular-nums">{new Date(m.at).toLocaleString("ar-IQ-u-nu-latn")}</td>
-                    <td className="py-1.5 pe-3">{nameOf.get(m.itemId) ?? "مادة محذوفة"}</td>
+                    <td className="py-1.5 pe-3">{nameOf.get(m.itemId) ?? "منتج محذوف"}</td>
                     <td className="py-1.5 pe-3"><span className={`rounded-full px-2 py-0.5 text-xs ${m.dispose ? "bg-red-50 text-red-700" : "bg-canvas"}`}>{m.dispose ? "إتلاف" : KIND[m.kind]}</span></td>
                     <td className={`py-1.5 pe-3 font-semibold tabular-nums ${m.qty < 0 ? "text-red-600" : "text-emerald-700"}`} dir="ltr" style={{ textAlign: "right" }}>{m.qty > 0 ? `+${m.qty}` : m.qty}</td>
                     <td className="py-1.5 text-xs text-muted">{m.note ?? ""}</td>
@@ -367,8 +367,8 @@ export function StockBook({ mode: mode0 = "items", view: view0 = "stock" }: { mo
         {editing && (
           <form key={editing.id} action={(fd) => void run(() => saveItem(fd), () => setEditing(null))} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="id" value={editing.id} />
-            <label className="text-sm font-medium">اسم المادة *<input name="name" required defaultValue={editing.name} className={`mt-1 ${field}`} /></label>
-            <label className="text-sm font-medium">اسم الجهاز<input name="device" list="sb-devices" defaultValue={devName.get(editing.deviceId ?? "") ?? ""} className={`mt-1 ${field}`} /></label>
+            <label className="text-sm font-medium">اسم المنتج *<input name="name" required defaultValue={editing.name} className={`mt-1 ${field}`} /></label>
+            <label className="text-sm font-medium">اسم القسم<input name="device" list="sb-devices" defaultValue={devName.get(editing.deviceId ?? "") ?? ""} className={`mt-1 ${field}`} /></label>
             <label className="text-sm font-medium">سعر البيع<input name="price" inputMode="decimal" dir="ltr" defaultValue={editing.price} className={`mt-1 ${field}`} /></label>
             <label className="text-sm font-medium">الخصم %<input name="discount_pct" inputMode="decimal" dir="ltr" defaultValue={editing.discount_pct} className={`mt-1 ${field}`} /></label>
             <label className="text-sm font-medium">الكلفة<input name="cost" inputMode="decimal" dir="ltr" defaultValue={editing.cost} className={`mt-1 ${field}`} /></label>

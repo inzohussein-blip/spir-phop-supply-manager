@@ -69,7 +69,7 @@ export function SopSheet({
   const issued = new Date(device.updated_at).toLocaleDateString("en-CA");
   const troubles = (device.troubles ?? []).filter((r) => r.problem.trim());
   const infoRows = [
-    ["النوع", device.kind], ["الشركة المصنّعة", device.manufacturer], ["المواصفات", device.specs],
+    ["النوع", device.kind], ["بلد المنشأ / العلامة", device.manufacturer], ["المصادر والعلامات", device.specs],
   ].filter(([, v]) => v?.trim());
 
   const cell = "border border-gray-300 px-2 py-1";
@@ -80,7 +80,7 @@ export function SopSheet({
         settings={settings}
         right={
           <>
-            <div className="font-bold" style={{ color: SOP_ACCENT }}>دليل استعمال جهاز</div>
+            <div className="font-bold" style={{ color: SOP_ACCENT }}>دليل استعمال قسم</div>
             <div>رمز الوثيقة: <span dir="ltr">{sopCode(device)}</span></div>
             <div>الإصدار: <b dir="ltr">v{device.version ?? 1}</b> · <span dir="ltr">{issued}</span></div>
             {device.nextReview && <div>المراجعة القادمة: <span dir="ltr">{device.nextReview}</span></div>}
@@ -99,15 +99,15 @@ export function SopSheet({
 
       {(device.purpose || device.summary) && (
         <>
-          <H>الاستخدام ومبدأ العمل</H>
+          <H>الاستخدام والنبذة</H>
           {device.purpose && <div><b>الاستخدام:</b> <RichText text={device.purpose} /></div>}
-          {device.summary && <div><b>مبدأ العمل:</b> <RichText text={device.summary} /></div>}
+          {device.summary && <div><b>نبذة ونصائح الاختيار:</b> <RichText text={device.summary} /></div>}
         </>
       )}
 
       {infoRows.length > 0 && (
         <>
-          <H>بيانات الجهاز</H>
+          <H>بيانات القسم</H>
           <table className="sop-keep w-full border-collapse text-[11.5px]">
             <tbody>
               {infoRows.map(([k, v]) => (
@@ -120,11 +120,11 @@ export function SopSheet({
 
       {(materials.length > 0 || device.materials.length > 0) && (
         <>
-          <H>المواد التابعة للجهاز</H>
+          <H>المنتجات التابعة للقسم</H>
           <table className="w-full border-collapse text-[11px]">
             <thead>
               <tr className="text-white" style={{ background: SOP_ACCENT, ...exact }}>
-                <th className={`${cell} text-right`}>المادة</th>
+                <th className={`${cell} text-right`}>المنتج</th>
                 <th className={`${cell} text-right`}>الدور / السعر</th>
                 <th className={`${cell} text-right`}>ملاحظات</th>
               </tr>
@@ -168,13 +168,13 @@ export function SopSheet({
 
       {device.tests.length > 0 && (
         <>
-          <H>الفحوص التي يدعمها الجهاز</H>
+          <H>المكونات ونوع البشرة</H>
           <table className="w-full border-collapse text-[11px]">
             <thead>
               <tr className="text-white" style={{ background: SOP_ACCENT, ...exact }}>
-                <th className={`${cell} text-right`}>الفحص</th>
-                <th className={`${cell} text-right`}>الرمز</th>
-                <th className={`${cell} text-right`}>العينة</th>
+                <th className={`${cell} text-right`}>المكوّن</th>
+                <th className={`${cell} text-right`}>الاسم العلمي</th>
+                <th className={`${cell} text-right`}>يناسب</th>
                 <th className={`${cell} text-right`}>ملاحظات</th>
               </tr>
             </thead>
@@ -194,7 +194,7 @@ export function SopSheet({
 
       {device.maintenance && (
         <>
-          <H>الصيانة</H>
+          <H>الحفظ والتحذيرات</H>
           <div className="sop-keep whitespace-pre-line rounded-md border border-gray-300 px-3 py-2"><RichText text={device.maintenance} /></div>
         </>
       )}

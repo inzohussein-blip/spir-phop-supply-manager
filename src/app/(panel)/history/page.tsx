@@ -4,7 +4,7 @@ import { UndoButton } from "@/components/panel/Phase6Tools";
 import { editHistory, FIELDS } from "@/lib/panel/history";
 
 export const dynamic = "force-dynamic";
-const KIND: Record<string, string> = { item: "مادة", lab: "مختبر", supplier: "مورّد" };
+const KIND: Record<string, string> = { item: "منتج", lab: "زبون", supplier: "مورّد" };
 const show = (v: unknown) => (v == null || v === "" ? "—" : typeof v === "boolean" ? (v ? "نعم" : "لا") : typeof v === "number" ? v.toLocaleString("en-US") : String(v));
 
 /** «سجل التعديلات» (after spir-lab-manager): each edit to an item, a lab or a supplier, field by
@@ -15,9 +15,9 @@ export default async function HistoryPage(props: { searchParams: Promise<{ e?: s
   const rows = await editHistory(kind);
   return (
     <div data-testid="history">
-      <PageHeader title="سجل التعديلات" subtitle="ما تغيّر في المواد والأسعار والمختبرات والمورّدين: القيمة السابقة والجديدة، ومن غيّرها، مع التراجع" />
+      <PageHeader title="سجل التعديلات" subtitle="ما تغيّر في المنتجات والأسعار والزبائن والمورّدين: القيمة السابقة والجديدة، ومن غيّرها، مع التراجع" />
       <div className="mb-3 flex flex-wrap gap-1">
-        {[["", "الكل"], ["item", "المواد"], ["lab", "المختبرات"], ["supplier", "المورّدون"]].map(([k, l]) => (
+        {[["", "الكل"], ["item", "المنتجات"], ["lab", "الزبائن"], ["supplier", "المورّدون"]].map(([k, l]) => (
           <Link key={k || "all"} href={`/history${k ? `?e=${k}` : ""}`} className={`rounded-full border px-3 py-1 text-xs ${kind === k ? "border-brand bg-brand text-white" : "border-line hover:bg-canvas"}`}>{l}</Link>
         ))}
       </div>

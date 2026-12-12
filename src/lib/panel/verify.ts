@@ -10,7 +10,7 @@ import { labCodeId } from "@/lib/db/lab";
  * site's secret — so a link cannot be made up for another document or another company, and
  * nothing private is in it.
  */
-export type VerifyKind = "s" | "l"; // invoice | authorization letter
+export type VerifyKind = "s"; // invoice
 const sig = (body: string) => createHmac("sha256", authSecret()).update(`verify:${body}`).digest("base64url").slice(0, 24);
 
 export function makeToken(k: VerifyKind, id: string, lid: string | null): string {
@@ -25,7 +25,7 @@ export function readToken(token: string): { k: VerifyKind; id: string; lid: stri
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   try {
     const [k, id, lid] = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
-    if ((k !== "s" && k !== "l") || !/^[0-9a-f-]{36}$/i.test(String(id)) || typeof lid !== "string") return null;
+    if (k !== "s" || !/^[0-9a-f-]{36}$/i.test(String(id)) || typeof lid !== "string") return null;
     return { k, id, lid };
   } catch {
     return null;

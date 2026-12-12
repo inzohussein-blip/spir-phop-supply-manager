@@ -2,7 +2,7 @@ import "server-only";
 import { query } from "@/lib/db";
 
 /**
- * «توقّع حاجة المختبرات» in the admin panel (as in the sales station): from a lab's past invoices of
+ * «توقّع حاجة الزبائن» in the admin panel (as in the sales station): from a lab's past invoices of
  * an item, how many days usually pass between two purchases (the median, so one odd order barely
  * moves it) and how much it usually takes. The next purchase is expected that many days after the
  * last one; a lab past twice its usual gap has lapsed — it may be buying elsewhere.

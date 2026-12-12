@@ -7,7 +7,7 @@ import { hubOn } from "@/lib/sync/hub";
 import { HUB_LID } from "@/lib/reps/hub";
 
 /**
- * «مندوب»: a rep's phone window. The rep signs in with the code the company's «محطة المندوب» gave
+ * «مندوب»: a rep's phone window. The rep signs in with the code the company's «محطة المندوبين والتوصيل» gave
  * them; they see only their own labs, the price list, their orders and their commission, and send
  * orders that reach the company's station. A code of another company, a stopped rep or a wrong
  * secret gets nothing.
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     if (!state || !repMatches(rep, c.secret)) return refuse();
     const labs = state.labs.filter((l) => rep!.labs.includes(l.id));
     const myOrders = async () => (await q.query(`select id, lab_name, lines, notes, total::float, status, ref, reason, created_at from rep_orders where rep_id = $1 order by created_at desc limit 50`, [rep!.id])).rows;
-    // What the rep sent besides orders (visits, payments taken, fault tickets) and what became of it.
+    // What the rep sent besides orders (visits, payments taken) and what became of it.
     const myEvents = async () => (await q.query(`select id, kind, lab_id, lab_name, data, status, reason, ref, created_at from rep_events where rep_id = $1 order by created_at desc limit 100`, [rep!.id])).rows;
     const addEvent = async (kind: string, lab: { id: string; name: string }, data: Record<string, unknown>) => {
       await q.query(`insert into rep_events (rep_id, rep_name, kind, lab_id, lab_name, data, cid) values ($1, $2, $3, $4, $5, $6::jsonb, $7) on conflict (rep_id, cid) do nothing`, [rep!.id, rep!.name, kind, lab.id, lab.name, JSON.stringify(data), cid]);
@@ -91,16 +91,6 @@ export async function POST(req: NextRequest) {
       if (!(amount > 0) || amount > 1e12) return json({ ok: false, error: "bad_amount" }, 400);
       const method = ["cash", "transfer", "cheque"].includes(String(b.method)) ? String(b.method) : "cash";
       return addEvent("payment", lab, { amount, method, note: String(b.notes ?? "").trim().slice(0, 300) });
-    }
-    // A fault on one of the lab's devices: it reaches the company's service list once confirmed.
-    if (b.op === "ticket") {
-      const lab = labOf();
-      if (!lab) return json({ ok: false, error: "bad_lab" }, 400);
-      const unit = state.info?.[lab.id]?.units.find((u) => u.id === String(b.unitId ?? ""));
-      const problem = String(b.problem ?? "").trim().slice(0, 500);
-      if (!unit) return json({ ok: false, error: "bad_unit" }, 400);
-      if (!problem) return json({ ok: false, error: "no_problem" }, 400);
-      return addEvent("ticket", lab, { unitId: unit.id, model: unit.model, problem, urgent: b.urgent === true });
     }
   } catch (e) {
     const err = e instanceof LabDbError ? e : toLabError(e);

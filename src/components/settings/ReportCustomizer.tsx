@@ -3,14 +3,13 @@
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ImageUp, RotateCcw, Trash2 } from "lucide-react";
+import { ImageUp, Trash2 } from "lucide-react";
 import { Button, Card } from "@/components/ui/primitives";
 import { field } from "@/components/ui/Modal";
 import type { SettingsApi } from "@/lib/supply/types";
 import { shrinkImage } from "@/lib/shrinkImage";
-import { DEFAULT_SETTINGS, type AppSettings, type ImageKind } from "@/lib/settings-shared";
+import { type AppSettings, type ImageKind } from "@/lib/settings-shared";
 import { InvoiceDoc, type InvoiceData } from "@/components/docs/InvoiceDoc";
-import { LetterDoc, type LetterData } from "@/components/docs/LetterDoc";
 import { cn } from "@/lib/utils";
 
 /** Images are saved on their own, as soon as they are chosen. */
@@ -25,7 +24,7 @@ function withoutImages(s: AppSettings): Record<string, unknown> {
 const SAMPLE_INVOICE: InvoiceData = {
   sale_no: 1001,
   sale_date: "2026-01-15",
-  lab_name: "مختبر الشفاء",
+  lab_name: "زينب علي",
   lab_phone: "07701234567",
   lab_address: "بغداد - الكرادة",
   gross_total: 340000,
@@ -35,40 +34,25 @@ const SAMPLE_INVOICE: InvoiceData = {
   notes: null,
   status: "done",
   lines: [
-    { item_name: "Glucose Kit", device_name: "Mindray BS-240", qty: 2, unit_price: 45000, discount_pct: 10, is_free: false, line_total: 81000, note: null },
-    { item_name: "TSH Kit (100T)", device_name: "Maglumi 800", qty: 1, unit_price: 250000, discount_pct: 5, is_free: false, line_total: 237500, note: "تسليم الأسبوع القادم" },
-    { item_name: "Urea Kit", device_name: "Mindray BS-240", qty: 1, unit_price: 50000, discount_pct: 0, is_free: true, line_total: 0, note: null },
+    { item_name: "Fit Me Foundation", device_name: "المكياج", qty: 2, unit_price: 45000, discount_pct: 10, is_free: false, line_total: 81000, note: null },
+    { item_name: "SHEIN Summer Dress", device_name: "الملابس", qty: 1, unit_price: 250000, discount_pct: 5, is_free: false, line_total: 237500, note: "تسليم الأسبوع القادم" },
+    { item_name: "Rom&nd Lip Tint", device_name: "المكياج", qty: 1, unit_price: 50000, discount_pct: 0, is_free: true, line_total: 0, note: null },
   ],
 };
 
-const SAMPLE_LETTER: LetterData = {
-  letter_no: "2026/7",
-  letter_date: "2026-01-15",
-  recipient: "مذخر الرافدين للمستلزمات الطبية",
-  authorized_name: "علي حسن محمد",
-  authorized_id: "199012345678",
-  authorized_title: "مندوب",
-  materials: "CBC Diluent 20L — 5 كارتون\nGlucose Kit — 10",
-  notes: null,
-};
-
-type Tab = "identity" | "header" | "invoice" | "letter" | "look";
+type Tab = "identity" | "header" | "invoice" | "look";
 const TABS: [Tab, string][] = [
   ["identity", "الهوية والشعار"],
   ["header", "الترويسة"],
   ["invoice", "الفاتورة والتقرير"],
-  ["letter", "كتاب التخويل"],
   ["look", "الألوان والمشاركة"],
 ];
 
-/** `letter` false (the sales station): the authorization letter's texts live in its own station
- *  (محطة كتاب التخويل ← الإعدادات), so this page only shapes the letterhead they share. */
-export function ReportCustomizer({ initial, api, onChanged, letter = true }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void; letter?: boolean }) {
+export function ReportCustomizer({ initial, api, onChanged }: { initial: AppSettings; api: SettingsApi; onChanged?: () => void }) {
   const router = useRouter();
   const refresh = onChanged ?? (() => router.refresh());
   const [s, setS] = useState<AppSettings>(initial);
   const [tab, setTab] = useState<Tab>("identity");
-  const [preview, setPreview] = useState<"invoice" | "letter">("invoice");
   const [pending, start] = useTransition();
   const dirty = JSON.stringify({ ...s, logo: "", signature: "", stamp: "" }) !== JSON.stringify({ ...initial, logo: "", signature: "", stamp: "" });
 
@@ -91,7 +75,7 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
     <div className="grid gap-5 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
       <div>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          {TABS.filter(([k]) => letter || k !== "letter").map(([k, label]) => (
+          {TABS.map(([k, label]) => (
             <button key={k} type="button" onClick={() => setTab(k)} className={cn("rounded-lg px-3 py-1.5 text-sm", tab === k ? "bg-brand font-semibold text-white" : "border border-line hover:bg-canvas")}>
               {label}
             </button>
@@ -165,9 +149,9 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
               </div>
               <F label="الشروط (أسفل الفاتورة)"><textarea {...txt("terms")} rows={3} className={field} /></F>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Toggle label="عمود الجهاز" checked={s.showDevice} onChange={(v) => set("showDevice", v)} />
+                <Toggle label="عمود القسم" checked={s.showDevice} onChange={(v) => set("showDevice", v)} />
                 <Toggle label="عمود وإجمالي الخصم" checked={s.showDiscount} onChange={(v) => set("showDiscount", v)} />
-                <Toggle label="ملاحظات المواد" checked={s.showNotes} onChange={(v) => set("showNotes", v)} />
+                <Toggle label="ملاحظات المنتجات" checked={s.showNotes} onChange={(v) => set("showNotes", v)} />
                 <Toggle label="الشروط" checked={s.showTerms} onChange={(v) => set("showTerms", v)} />
                 <Toggle label="التوقيع" checked={s.showSignature} onChange={(v) => set("showSignature", v)} />
                 <Toggle label="الختم" checked={s.showStamp} onChange={(v) => set("showStamp", v)} />
@@ -178,22 +162,6 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
               </div>
               <ImageField api={api} refresh={refresh} kind="signature" label="صورة التوقيع" value={s.signature} onChange={(v) => set("signature", v)} />
               <ImageField api={api} refresh={refresh} kind="stamp" label="صورة الختم" value={s.stamp} onChange={(v) => set("stamp", v)} />
-            </>
-          )}
-
-          {tab === "letter" && (
-            <>
-              <F label="عنوان الكتاب"><input {...txt("letterTitle")} className={field} /></F>
-              <F
-                label="نص الكتاب"
-                hint="المتغيّرات: {name} الاسم، {title_line} الصفة، {id_line} رقم الهوية، {recipient} الجهة، {company} الشركة، {date} التاريخ، {number} العدد"
-              >
-                <textarea {...txt("letterBody")} rows={5} className={field} />
-              </F>
-              <button type="button" onClick={() => set("letterBody", DEFAULT_SETTINGS.letterBody)} className="inline-flex w-fit items-center gap-1 text-xs text-brand-dark underline">
-                <RotateCcw className="size-3" /> النص الافتراضي
-              </button>
-              <F label="الخاتمة"><input {...txt("letterClosing")} className={field} /></F>
             </>
           )}
 
@@ -208,7 +176,7 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
               </F>
               <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
                 <F label="رمز الدولة"><input {...txt("countryCode")} dir="ltr" inputMode="numeric" className={field} /></F>
-                <F label="رسالة المشاركة على واتساب" hint="{document} اسم المستند، {company} الشركة، {lab} المختبر">
+                <F label="رسالة المشاركة على واتساب" hint="{document} اسم المستند، {company} الشركة، {lab} الزبون">
                   <input {...txt("shareMessage")} className={field} />
                 </F>
               </div>
@@ -230,22 +198,10 @@ export function ReportCustomizer({ initial, api, onChanged, letter = true }: { i
       </div>
 
       <div className="min-w-0">
-        <div className="mb-2 flex items-center gap-2 text-sm">
-          <span className="text-muted">معاينة:</span>
-          {(
-            [
-              ["invoice", "الفاتورة"],
-              ["letter", "كتاب التخويل"],
-            ] as const
-          ).filter(([k]) => letter || k !== "letter").map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setPreview(k)} className={cn("rounded-full px-3 py-1", preview === k ? "bg-brand text-white" : "border border-line")}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <div className="mb-2 text-sm text-muted">معاينة: الفاتورة</div>
         <div className="overflow-x-auto rounded-2xl border border-line bg-canvas p-3">
           <div style={{ zoom: 0.7 }}>
-            {preview === "invoice" ? <InvoiceDoc s={s} sale={SAMPLE_INVOICE} /> : <LetterDoc s={s} letter={SAMPLE_LETTER} />}
+            <InvoiceDoc s={s} sale={SAMPLE_INVOICE} />
           </div>
         </div>
       </div>

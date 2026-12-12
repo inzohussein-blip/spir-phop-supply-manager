@@ -31,7 +31,7 @@ export function LabDbCard({ host, by }: { host: string; by: "owner" | "lab" | ""
     <div data-testid="lab-db-card" className="mb-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="mb-1 flex items-center gap-2 font-semibold"><Server className="size-4 text-brand" /> قاعدة بيانات الشركة الخاصة</div>
       <p className="mb-3 text-xs leading-relaxed text-muted">
-        شغّل لوحة الإدارة على قاعدة PostgreSQL خاصة بشركتك (Neon أو Supabase أو Railway أو خادمك): المختبرات والمخزن والمبيعات وكتب التخويل والمستخدمون فيها وحدها.
+        شغّل لوحة الإدارة على قاعدة PostgreSQL خاصة بشركتك (Neon أو Supabase أو Railway أو خادمك): الزبائن والمخزن والمبيعات والطلبات والمستخدمون فيها وحدها.
         تُنشأ الجداول تلقائياً، ويُنسخ حسابك إليها إن كانت فارغة. يُحفظ الرابط مشفّراً على الخادم ولا يُعرض مرة أخرى.
       </p>
       <div className="mb-3 rounded-lg bg-canvas px-3 py-2 text-xs">

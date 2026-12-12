@@ -1,7 +1,6 @@
 // The admin panel's stock, reports and after-sales (company codes off): receipts into batches at a
 // weighted cost, sales first-expiring-first, the trash giving back to the batches, a stocktake, the
-// reorder list, reps and their commission in the deeper reports (with Excel), the day's dashboard,
-// and a lab's device with its maintenance and a fault report.
+// reorder list, reps and their commission in the deeper reports (with Excel) and the day's dashboard.
 const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
 (async () => {
   const b = await launch();
@@ -14,13 +13,13 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await p.goto(B + '/login');
   await p.fill('input[name="username"]', 'admin'); await p.fill('input[name="password"]', 'admin123');
   await Promise.all([p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 }), p.click('button[type="submit"]')]);
-  const menu = ['/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/service'];
+  const menu = ['/today', '/analysis', '/receiving', '/stocktake', '/reorder'];
   ok((await Promise.all(menu.map((h) => p.locator(`aside a[href="${h}"]`).count()))).every((n) => n === 1), 'side menu: the day, deeper reports, receipts, stocktake, reorder, service');
 
   const stamp = Date.now().toString(36);
   const REP = `مندوب ${stamp}`;
-  const LAB = `مختبر المخزن ${stamp}`, ITEM = `Lot Kit ${stamp}`, LA = `A-${stamp}`, LB = `B-${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون المخزن ${stamp}`, ITEM = `Lot Kit ${stamp}`, LA = `A-${stamp}`, LB = `B-${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -31,12 +30,12 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await f.locator('input[name=price]').fill('100000'); await f.locator('input[name=cost]').fill('60000'); await f.locator('input[name=quantity]').fill('5');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]); };
+  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]); };
 
   // ── Receipts: batch A (far expiry) 10, batch B (soon) 5, at 80,000 → cost averages ──
   const receive = async (lot, expiry, qty) => {
     await p.goto(B + '/receiving'); await p.waitForSelector('[data-testid="receive-form"]');
-    await p.selectOption('select[aria-label="مادة الاستلام"]', { label: ITEM });
+    await p.selectOption('select[aria-label="منتج الاستلام"]', { label: ITEM });
     await p.fill('input[aria-label="كمية الاستلام"]', String(qty)); await p.fill('input[aria-label="كلفة الوحدة"]', '80000');
     await p.fill('input[aria-label="رقم الدفعة"]', lot); await p.fill('input[aria-label="تاريخ الانتهاء"]', expiry);
     await p.fill('input[aria-label="المورّد"]', 'مورّد اللوحة');
@@ -73,8 +72,8 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   const inv = await p.locator('#doc-sheet').first().innerText();
   ok(inv.includes(LB) && inv.includes(LA) && inv.indexOf(LB) < inv.indexOf(LA), 'first expiring first: the invoice\'s lot column prints batch B then A');
   const head = (await p.locator('[data-testid="invoice-lines"] thead').first().innerText()).replace(/\s+/g, ' ');
-  ok(['ت', 'الجهاز', 'المادة', 'العدد', 'الإكسباير', 'اللوت', 'السعر للواحد', 'المجموع'].every((h, i, a) => head.indexOf(h) >= 0 && (i === 0 || head.indexOf(h) > head.indexOf(a[i - 1]))),
-    `the invoice columns: ت · الجهاز · المادة · العدد · الإكسباير · اللوت · السعر للواحد · المجموع (${head})`);
+  ok(['ت', 'القسم', 'المنتج', 'العدد', 'الإكسباير', 'اللوت', 'السعر للواحد', 'المجموع'].every((h, i, a) => head.indexOf(h) >= 0 && (i === 0 || head.indexOf(h) > head.indexOf(a[i - 1]))),
+    `the invoice columns: ت · القسم · المنتج · العدد · الإكسباير · اللوت · السعر للواحد · المجموع (${head})`);
   await p.goto(B + '/receiving');
   ok(await p.locator(`[data-testid="lots-list"] tr[data-lot="${LB}"]`).count() === 0 && (await p.locator(`[data-testid="lots-list"] tr[data-lot="${LA}"]`).innerText()).includes('8'), 'batch B used up, A left with 8');
 
@@ -86,7 +85,7 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   // ── Stocktake: batch B counted 4 → −1 ──
   await p.goto(B + '/stocktake'); await p.waitForSelector('[data-testid="count-list"]');
   const countHead = await p.locator('[data-testid="count-list"] thead').innerText();
-  ok(['الجهاز', 'ما تم بيعه', 'ما أُعطي مجاناً', 'العدد الفعلي', 'سعر البيع'].every((x) => countHead.includes(x)) && (await p.locator('[data-testid="count-totals"]').count()) === 1,
+  ok(['القسم', 'ما تم بيعه', 'ما أُعطي مجاناً', 'العدد الفعلي', 'سعر البيع'].every((x) => countHead.includes(x)) && (await p.locator('[data-testid="count-totals"]').count()) === 1,
     'stocktake sheet: device, sold, free, actual count, sale price, totals');
   await p.fill(`input[aria-label="معدود ${ITEM} ${LB}"]`, '4');
   await p.click('[data-testid="count-save"]'); await p.waitForURL(/\/stocktake\/[0-9a-f-]{36}$/, { timeout: 20000 });
@@ -135,28 +134,9 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   ok(await p.getByTestId('today-sales').count() >= 1 && ((await p.getByTestId('today-expiry').first().innerText()).includes(LB) || await p.getByTestId('today-expiry-more').count() >= 1) && await p.getByTestId('today-count').count() >= 1,
     'the day: sales, expiring batch B, the stocktake' + (dayText.includes(LB) || dayText.includes('دفعات أخرى') ? '' : ` (page: ${dayText.slice(0, 300).replace(/\s+/g, ' ')})`));
 
-  // ── A device at the lab, maintenance late → done; a fault report closed ──
-  await p.goto(B + '/service'); await p.waitForSelector('[data-testid="unit-form"]');
-  await p.selectOption('select[aria-label="مختبر الجهاز"]', { label: LAB });
-  await p.fill('input[aria-label="اسم الجهاز"]', `Analyzer ${stamp}`); await p.fill('input[aria-label="الرقم التسلسلي"]', `SN-${stamp}`);
-  await p.locator('[data-testid="unit-form"] input[type=date]').first().fill(ymd(-213));
-  await p.click('[data-testid="unit-save"]'); await p.waitForURL(/\/service\/[0-9a-f-]{36}$/, { timeout: 20000 });
-  const unitPath = new URL(p.url()).pathname;
-  await p.goto(B + '/service');
-  ok((await p.getByTestId('service-due').innerText()).includes('متأخرة'), 'maintenance every 6 months: late after 7 months');
-  await p.locator('[data-testid="service-due"] li', { hasText: LAB }).getByTestId('service-done').click(); await p.waitForTimeout(1200);
-  const next = new Date(`${ymd(0)}T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 6);
-  await p.goto(B + unitPath);
-  ok((await p.getByTestId('unit-next').innerText()).includes(next.toISOString().slice(0, 10)), 'maintenance done today → the next in 6 months');
-  await p.fill('input[aria-label="وصف العطل"]', 'خطأ حرارة'); await p.click('[data-testid="ticket-open"]');
-  await p.locator('[data-testid="ticket-close"]').waitFor({ timeout: 15000 });
-  await p.locator('input[aria-label^="إصلاح T"]').fill('تبديل الحساس'); await p.click('[data-testid="ticket-close"]');
-  await p.waitForFunction(() => document.querySelector('[data-testid="visit-list"]')?.textContent?.includes('تبديل الحساس'), null, { timeout: 15000 }).catch(() => {});
-  ok((await p.getByTestId('visit-list').innerText()).includes('تبديل الحساس') && (await p.locator('#doc-sheet').first().innerText()).includes(`SN-${stamp}`), 'the fault closed as a repair visit; the device card prints it');
-
   // ── Receiving with the prices: the sale price starts as the one in use; a change is marked ──
   await p.goto(B + '/receiving'); await p.waitForSelector('[data-testid="receive-form"]');
-  await p.selectOption('select[aria-label="مادة الاستلام"]', { label: ITEM });
+  await p.selectOption('select[aria-label="منتج الاستلام"]', { label: ITEM });
   const salePrice0 = await p.inputValue('input[aria-label="سعر البيع"]');
   await p.fill('input[aria-label="كمية الاستلام"]', '2'); await p.fill('input[aria-label="كلفة الوحدة"]', '80000');
   await p.fill('input[aria-label="سعر البيع"]', '130000');

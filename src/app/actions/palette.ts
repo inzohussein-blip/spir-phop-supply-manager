@@ -27,8 +27,8 @@ export async function paletteSearch(q: string): Promise<Hit[]> {
   const hits: Hit[] = [
     ...sales.map((s) => ({ label: `فاتورة #${s.sale_no} — ${s.lab_name}`, href: `/sales/${s.id}`, hint: "فاتورة" })),
     ...pos.map((p) => ({ label: `أمر شراء PO-${p.po_no}${p.supplier_name ? ` — ${p.supplier_name}` : ""}`, href: `/purchase-orders/${p.id}`, hint: "أمر شراء" })),
-    ...labs.map((l) => ({ label: l.name, href: `/statement/${l.id}`, hint: `مختبر${l.phone ? ` · ${l.phone}` : ""}` })),
-    ...items.map((i) => ({ label: `${i.name}${i.device ? ` (${i.device})` : ""}`, href: `/inventory?q=${encodeURIComponent(i.name)}`, hint: `مادة · الرصيد ${i.quantity}` })),
+    ...labs.map((l) => ({ label: l.name, href: `/statement/${l.id}`, hint: `زبون${l.phone ? ` · ${l.phone}` : ""}` })),
+    ...items.map((i) => ({ label: `${i.name}${i.device ? ` (${i.device})` : ""}`, href: `/inventory?q=${encodeURIComponent(i.name)}`, hint: `منتج · الرصيد ${i.quantity}` })),
     ...sups.map((s) => ({ label: s.name, href: `/suppliers/${s.id}`, hint: "مورّد" })),
   ];
   return hits.filter((h) => canAccess(h.href.split("?")[0], u.role));

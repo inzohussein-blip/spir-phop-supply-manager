@@ -95,54 +95,40 @@ main > * {
 }
 
 /* ── Local stations interactions (every local station, as in spir-lab-manager — the admin panel untouched) ── */
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled),
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a[href] {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled),
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a[href] {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
     box-shadow 0.15s ease, transform 0.1s ease;
 }
 /* Tactile press feedback */
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active {
   transform: scale(0.96);
 }
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:disabled {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 /* Primary buttons lift slightly on hover */
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button.bg-brand:not(:disabled):hover {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button.bg-brand:not(:disabled):hover {
   box-shadow: 0 4px 12px color-mix(in oklab, var(--color-brand) 35%, transparent);
 }
 /* Keyboard focus ring for buttons/links */
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:focus-visible,
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a:focus-visible {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:focus-visible,
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) a:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 /* Soft glow around focused fields */
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) input:focus,
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) select:focus,
-:is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) textarea:focus {
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) input:focus,
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) select:focus,
+:is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) textarea:focus {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent);
 }
 /* Dark theme: the brand teal is bright, so text sitting on it goes dark for contrast */
-:root[data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) :is(.bg-brand, .from-brand).text-white {
+:root[data-theme="dark"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) :is(.bg-brand, .from-brand).text-white {
   color: #042f2e;
 }
-/* Statistics station — its own accent (indigo) so it reads as a separate app */
-.stats {
-  --color-brand: #4f46e5;
-  --color-brand-dark: #4338ca;
-  --color-brand-light: #eef2ff;
-}
-:root[data-theme="dark"] .stats {
-  --color-brand: #818cf8;
-  --color-brand-dark: #6366f1;
-  --color-brand-light: #1e1b4b;
-}
-:root[data-theme="dark"] .stats :is(.bg-brand, .from-brand).text-white {
-  color: #1e1b4b;
-}
-/* Devices guide — cyan accent */
+/* Products guide — cyan accent */
 .guide {
   --color-brand: #0891b2;
   --color-brand-dark: #0e7490;
@@ -184,13 +170,13 @@ main > * {
   :root[data-theme="dark"] .store .text-amber-800 { color: #fcd34d; }
   :root[data-theme="dark"] .store .text-amber-700 { color: #fbbf24; }
 }
-/* Authorization letters station — rose accent */
-.letters {
+/* Online orders station — rose accent */
+.orders {
   --color-brand: #e11d48;
   --color-brand-dark: #be123c;
   --color-brand-light: #fff1f2;
 }
-:root[data-theme="dark"] .letters {
+:root[data-theme="dark"] .orders {
   --color-brand: #fb7185;
   --color-brand-dark: #f43f5e;
   --color-brand-light: #4c0519;
@@ -250,14 +236,14 @@ main > * {
   --color-brand-dark: #a855f7;
   --color-brand-light: #3b0764;
 }
-:root[data-theme="dark"] :is(.accounts, .letters, .roster, .store, .reps, .mandoob, .sync, .about) :is(.bg-brand, .from-brand).text-white {
+:root[data-theme="dark"] :is(.accounts, .orders, .roster, .store, .reps, .mandoob, .sync, .about) :is(.bg-brand, .from-brand).text-white {
   color: #0f172a;
 }
 /* One page-title look in every station: the page's icon in a tile of the station's colour
    (screen only; the page's own markup and behaviour are unchanged). */
 @media screen {
-  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1:has(> svg:first-child) { gap: 0.75rem; }
-  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child {
+  :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1:has(> svg:first-child) { gap: 0.75rem; }
+  :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child {
     box-sizing: content-box;
     width: 22px;
     height: 22px;
@@ -268,7 +254,7 @@ main > * {
     background: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark));
     box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--color-brand) 70%, transparent);
   }
-  :root[data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { color: #0f172a; }
+  :root[data-theme="dark"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { color: #0f172a; }
 }
 /* Toast slide-in */
 @keyframes station-toast-in {
@@ -279,7 +265,7 @@ main > * {
   animation: station-toast-in 0.18s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active { transform: none; }
+  :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) button:not(:disabled):active { transform: none; }
   .station-toast { animation: none; }
 }
 
@@ -443,42 +429,42 @@ input.switch:disabled,
     --shadow-pop: 0 18px 44px -12px rgba(0, 0, 0, 0.7);
   }
   /* Every station wears the same green (the classic look gives each its own accent). */
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
     --color-brand: var(--ui-a);
     --color-brand-dark: var(--ui-a-d);
     --color-brand-light: var(--ui-a-l);
   }
-  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
+  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) {
     --color-brand: var(--ui-ad);
     --color-brand-dark: var(--ui-ad-d);
     --color-brand-light: var(--ui-ad-l);
   }
   /* Dark: the green is bright, so text sitting on it goes dark. */
-  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.bg-brand, .from-brand).text-white {
+  :root[data-ui="new"][data-theme="dark"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.bg-brand, .from-brand).text-white {
     color: var(--ui-on);
   }
 }
 @media screen {
   /* Soft cards with no border, pill buttons, rounded fields */
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.rounded-2xl, .rounded-xl).border.border-line.bg-surface {
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(.rounded-2xl, .rounded-xl).border.border-line.bg-surface {
     border-color: transparent;
     border-radius: 1.5rem;
     box-shadow: var(--shadow-card);
   }
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(button, a).bg-brand {
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(button, a).bg-brand {
     border-radius: 9999px;
     background-image: linear-gradient(to bottom, var(--color-brand), var(--color-brand-dark));
     box-shadow: 0 8px 18px -10px var(--color-brand);
   }
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) button.rounded-lg.border {
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) button.rounded-lg.border {
     border-radius: 9999px;
   }
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(input, select, textarea).rounded-lg {
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel, .welcome) :is(input, select, textarea).rounded-lg {
     border-radius: 0.85rem;
   }
   /* Page titles: large and plain; the page icon is hidden (the menu already shows it) */
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { display: none; }
-  :root[data-ui="new"] :is(.station, .accounts, .stats, .letters, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel) main h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; }
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob) main h1 > svg:first-child { display: none; }
+  :root[data-ui="new"] :is(.station, .accounts, .orders, .guide, .store, .roster, .reps, .sync, .about, .mandoob, .panel) main h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; }
   /* The board's month figures: the first in deep green, the numbers large */
   :root[data-ui="new"] .ui-kpi { border-color: transparent; border-radius: 1.5rem; box-shadow: var(--shadow-card); padding: 1.25rem; }
   :root[data-ui="new"] .ui-kpi > div:nth-child(2) { font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; }

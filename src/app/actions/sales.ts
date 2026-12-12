@@ -31,7 +31,7 @@ async function overLimits(u: { id: string; role: string }, labId: string, t: { g
     const [acc] = await labAccounts(labId);
     const was = editing ? acc?.credits.find((c) => c.id === editing)?.remaining ?? 0 : 0;
     if (acc && acc.limit > 0 && acc.balance - was + t.net - paidNow > acc.limit)
-      out.push(`يتجاوز سقف دين المختبر (${acc.limit.toLocaleString("en-US")}) — رصيده ${acc.balance.toLocaleString("en-US")}`);
+      out.push(`يتجاوز سقف دين الزبون (${acc.limit.toLocaleString("en-US")}) — رصيده ${acc.balance.toLocaleString("en-US")}`);
   }
   return out;
 }
@@ -57,7 +57,7 @@ function cleanLines(input: SaleInput) {
  */
 async function build(input: SaleInput, giveBack = new Map<string, number>()) {
   const lines = cleanLines(input);
-  if (!lines.length) return { ok: false as const, error: "أضف مادة واحدة على الأقل" };
+  if (!lines.length) return { ok: false as const, error: "أضف منتج واحد على الأقل" };
   const ids = [...new Set(lines.map((l) => l.itemId))];
   const items = await query<ItemRow>(
     `select i.id, i.name, i.cost, i.quantity, d.name as device_name, d.kind as device_kind
@@ -66,7 +66,7 @@ async function build(input: SaleInput, giveBack = new Map<string, number>()) {
     [ids]
   );
   const byId = new Map(items.map((i) => [i.id, i]));
-  if (items.length !== ids.length) return { ok: false as const, error: "مادة غير موجودة — حدّث الصفحة" };
+  if (items.length !== ids.length) return { ok: false as const, error: "منتج غير موجودة — حدّث الصفحة" };
   // Enough stock for every item (the same item may be on two lines, e.g. sold + free).
   const need = new Map<string, number>();
   for (const l of lines) need.set(l.itemId, (need.get(l.itemId) ?? 0) + l.qty);
@@ -144,7 +144,7 @@ export async function createSale(input: SaleInput): Promise<Res> {
   if (!u) return { ok: false, error: "لا تملك الصلاحية" };
   await ensurePanel();
   const lab = await queryOne<{ id: string; name: string }>(`select id, name from labs where id = $1`, [String(input?.labId ?? "")]);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const b = await build(input);
   if (!b.ok) return b;
   const date = isoDate(input.date, today());
@@ -190,7 +190,7 @@ export async function updateSale(id: string, input: SaleInput): Promise<Res> {
   if (!old || old.status !== "done") return { ok: false, error: "لا يمكن تعديل هذه الفاتورة" };
   if (await hasReturns(id)) return { ok: false, error: "على الفاتورة مرتجع — احذف المرتجع أولاً" };
   const lab = await queryOne<{ id: string; name: string }>(`select id, name from labs where id = $1`, [String(input?.labId ?? "")]);
-  if (!lab) return { ok: false, error: "اختر المختبر" };
+  if (!lab) return { ok: false, error: "اختر الزبون" };
   const held = await query<{ item_id: string; qty: number }>(`select item_id, sum(qty)::int as qty from sale_items where sale_id = $1 and item_id is not null group by item_id`, [id]);
   const b = await build(input, new Map(held.map((h) => [h.item_id, h.qty])));
   if (!b.ok) return b;

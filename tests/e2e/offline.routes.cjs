@@ -41,7 +41,7 @@ ok(extra.length === 0, `no saved page that no longer exists (it would stop the d
 ok(MANDOOB_ROUTES.every((r) => r.startsWith('/mandoob')) && pages.filter((r) => r.startsWith('/mandoob')).every((r) => MANDOOB_ROUTES.includes(r)), 'the reps\' phone window has its own small set (only its pages)');
 const noScope = BASES.filter((b) => !SCOPES.includes(b));
 ok(noScope.length === 0, `the worker controls every station${noScope.length ? ` — not: ${noScope.join(' ')}` : ''}`);
-const noMount = BASES.filter((b) => b !== '/welcome' && b !== '/stats' && b !== '/letters').filter((b) => {
+const noMount = BASES.filter((b) => b !== '/welcome').filter((b) => {
   const l = path.join(LOCAL, b, 'layout.tsx');
   return !fs.existsSync(l) || !fs.readFileSync(l, 'utf8').includes('<OfflineReady');
 });

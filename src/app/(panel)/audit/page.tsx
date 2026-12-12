@@ -7,14 +7,13 @@ export const dynamic = "force-dynamic";
 const ACTION_LABEL: Record<string, string> = {
   "sale.created": "فاتورة بيع",
   "sale.cancelled": "إلغاء فاتورة",
-  "lab.created": "إضافة مختبر",
-  "lab.updated": "تعديل مختبر",
-  "lab.deleted": "حذف مختبر",
-  "item.created": "إدخال مادة",
-  "item.updated": "تعديل مادة",
+  "lab.created": "إضافة زبون",
+  "lab.updated": "تعديل زبون",
+  "lab.deleted": "حذف زبون",
+  "item.created": "إدخال منتج",
+  "item.updated": "تعديل منتج",
   "stock.in": "إدخال مخزني",
   "stock.adjust": "تسوية جرد",
-  "letter.saved": "كتاب تخويل",
   "settings.updated": "حفظ الإعدادات",
   "user.created": "إضافة مستخدم",
   "user.role": "تغيير دور مستخدم",
@@ -24,7 +23,7 @@ const ACTION_LABEL: Record<string, string> = {
 function summarize(action: string, details: any): string {
   if (!details) return "";
   if (action === "sale.created") return `${details.lab ?? ""} — الصافي ${details.net ?? ""}`;
-  if (action.startsWith("lab.") || action === "letter.saved") return details.name ?? details.recipient ?? "";
+  if (action.startsWith("lab.")) return details.name ?? "";
   if (action.startsWith("item.")) return `${details.name ?? ""}${details.price != null ? ` — ${details.price}` : ""}`;
   if (action.startsWith("stock.")) return `الكمية ${details.qty}`;
   if (action.startsWith("user.")) return details.username ?? details.role ?? "";

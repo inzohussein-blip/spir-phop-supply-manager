@@ -10,7 +10,7 @@ const { B, ok, launch, done, resetLocal, sellTo, nav, boardSale, stockEntry, kv,
   const errs = []; p.on('pageerror', (e) => errs.push(`${p.url()} ${e.message.slice(0, 140)}`));
   p.on('dialog', (d) => d.accept());
   await p.goto(B + '/welcome'); await resetLocal(p, { 'local.activation.v1': 'legacy' });
-  const KIT = 'Profit Kit', LAB = 'مختبر الأرقام', SUP = 'مورد الأرقام';
+  const KIT = 'Profit Kit', LAB = 'زبون الأرقام', SUP = 'مورد الأرقام';
   const kit = async () => ((await kv(p, 'station.items.v1')) || []).find((i) => i.name === KIT);
 
   // ── 1. Bought: 10 kits at 60,000 (sale price 100,000) ──
@@ -39,7 +39,7 @@ const { B, ok, launch, done, resetLocal, sellTo, nav, boardSale, stockEntry, kv,
   await p.reload(); await p.click('[data-testid="view-purchases"]');
   await p.getByTestId('purchase-edit').first().click();
   await p.waitForSelector('[data-testid="purchase-editing"]');
-  ok((await p.inputValue('input[aria-label="مادة السطر 1"]')) === KIT && (await p.inputValue('input[aria-label="عدد السطر 1"]')) === '10', 'edit: the purchase opens in the entry form');
+  ok((await p.inputValue('input[aria-label="منتج السطر 1"]')) === KIT && (await p.inputValue('input[aria-label="عدد السطر 1"]')) === '10', 'edit: the purchase opens in the entry form');
   await p.fill('input[aria-label="سعر السطر 1"]', '50000');
   await p.click('[data-testid="purchase-save"]'); await p.waitForTimeout(600);
   const purchases = (await kv(p, 'purchasing.purchases.v1')) || [];
@@ -52,7 +52,7 @@ const { B, ok, launch, done, resetLocal, sellTo, nav, boardSale, stockEntry, kv,
   const kpis = await p.getByTestId('dash-kpis').innerText();
   ok(kpis.includes('200,000'), 'accounts: month net 200,000');
   ok(kpis.includes('20,000') && !kpis.includes('80,000'), 'accounts: month profit 20,000 (sales keep the cost they were sold at)');
-  ok(/الكتات المبيوعة\s*[\s\S]*?3/.test(kpis), 'accounts: 3 kits sold (2 + 1 free)');
+  ok(/القطع المبيوعة\s*[\s\S]*?3/.test(kpis), 'accounts: 3 kits sold (2 + 1 free)');
   await p.goto(B + '/accounts/reports?tab=stock'); await p.waitForSelector('[data-testid="acc-stock"]', { timeout: 20000 });
   ok((await p.getByTestId('acc-stock').innerText()).includes('350,000'), `accounts: stock value 7 × 50,000 = 350,000 (${await p.getByTestId('acc-stock').innerText()})`);
 
@@ -77,7 +77,7 @@ const { B, ok, launch, done, resetLocal, sellTo, nav, boardSale, stockEntry, kv,
   await p.click('[data-testid="col-up-total"]'); await p.click('[data-testid="col-up-total"]'); await p.click('[data-testid="col-up-total"]');
   await p.uncheck('[data-testid="col-device"]'); await p.waitForTimeout(300);
   const pf = await kv(p, 'station.prefs.v1');
-  ok(pf.freeShow === 'column' && pf.invoiceCols.map((c) => c.k).slice(0, 4).join(',') === 'device,item,total,qty' && pf.invoiceCols[0].on === false, 'settings: free as a column, «المجموع» moved up, «الجهاز» hidden');
+  ok(pf.freeShow === 'column' && pf.invoiceCols.map((c) => c.k).slice(0, 4).join(',') === 'device,item,total,qty' && pf.invoiceCols[0].on === false, 'settings: free as a column, «المجموع» moved up, «القسم» hidden');
   await p.goto(B + `/station/invoice/${sale.id}`); await p.waitForSelector('[data-testid="invoice-lines"]', { timeout: 20000 });
   ok((await heads()) === 'item,total,qty,free,price' && await p.locator('[data-testid="invoice-lines"] tbody tr').count() === 1 && (await p.getByTestId('invoice-free').first().innerText()) === '1',
     `the print follows: one line, the free kit in its column, the columns in the chosen order (${await heads()})`);
@@ -123,7 +123,7 @@ const { B, ok, launch, done, resetLocal, sellTo, nav, boardSale, stockEntry, kv,
   const cb = await corner.boundingBox(), sb = await p.locator('#doc-sheet').first().boundingBox();
   ok(await corner.getAttribute('data-place') === 'header' && (await corner.innerText()).includes('رقم الفاتورة') && (await corner.innerText()).includes('التاريخ') && cb.x - sb.x < sb.width / 3,
     'invoice: number and date in the top-left corner of the sheet');
-  ok(!(await p.locator('#doc-sheet').first().innerText()).split('المختبر:')[1]?.slice(0, 80).includes('رقم الفاتورة'), 'invoice: no longer in the details box');
+  ok(!(await p.locator('#doc-sheet').first().innerText()).split('الزبون:')[1]?.slice(0, 80).includes('رقم الفاتورة'), 'invoice: no longer in the details box');
   await kvPut(p, 'station.settings.v1', { ...((await kv(p, 'station.settings.v1')) || {}), infoPosition: 'left' });
   await p.reload(); await p.waitForSelector('[data-testid="doc-corner"]', { timeout: 20000 });
   ok(await p.getByTestId('doc-corner').first().getAttribute('data-place') === 'title', 'invoice: with the company\'s details on the left, the number and date move to the title row');

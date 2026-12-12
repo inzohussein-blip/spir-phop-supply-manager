@@ -1,4 +1,4 @@
-// The admin panel's «توقّع حاجة المختبرات» and «طلب مندوب»: a lab buying an item every 10 days is
+// The admin panel's «توقّع حاجة الزبائن» and «طلب مندوب»: a lab buying an item every 10 days is
 // expected today; from the forecast the rep opens the order with the usual quantity, sends it, and
 // it arrives as an open quotation marked as the rep's, turned into an invoice at the point of sale.
 const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
@@ -16,8 +16,8 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   ok(await p.locator('aside a[href="/forecast"]').count() === 1 && await p.locator('aside a[href="/rep"]').count() === 1, 'side menu: forecast and rep order');
 
   const stamp = Date.now().toString(36);
-  const LAB = `مختبر الإيقاع ${stamp}`, ITEM = `Rhythm Kit ${stamp}`;
-  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة مختبر")');
+  const LAB = `زبون الإيقاع ${stamp}`, ITEM = `Rhythm Kit ${stamp}`;
+  await p.goto(B + '/labs'); await p.click('button:has-text("إضافة زبون")');
   const d = p.getByRole('dialog');
   await d.locator('input[name=name]').fill(LAB); await d.locator('input[name=phone]').fill('07701112233');
   await d.getByRole('button', { name: 'حفظ' }).click();
@@ -28,7 +28,7 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await f.locator('input[name=price]').fill('100000'); await f.locator('input[name=cost]').fill('60000'); await f.locator('input[name=quantity]').fill('100');
   await f.getByRole('button', { name: 'إضافة' }).click();
   await p.locator('tr', { hasText: ITEM }).first().waitFor({ timeout: 15000 });
-  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*كت/) || [])[1]); };
+  const stock = async () => { await p.goto(B + '/inventory'); return Number(((await p.locator('tr', { hasText: ITEM }).first().innerText()).match(/(\d+)\s*قطعة/) || [])[1]); };
 
   // ── Three invoices of 3 kits, 10 days apart ──
   for (const days of [-30, -20, -10]) {
@@ -72,26 +72,6 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await p.click('[data-testid="pos-save"]');
   await p.waitForURL(/\/sales\/[0-9a-f-]{36}$/, { timeout: 20000 });
   ok((await stock()) === s0 - 3, 'the invoice takes the 3 kits');
-
-  // ── The panel's authorization letter: the fuller letter, cancel, issue again ──
-  await p.goto(B + '/authorizations/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  const lf = p.getByTestId('letter-form');
-  await lf.locator('input[name=recipient]').fill('مذخر اللوحة الكامل');
-  await lf.locator('select[name=from_gov]').selectOption('بغداد'); await lf.locator('select[name=to_gov]').selectOption('النجف');
-  await lf.locator('input[name=authorized_name]').fill('سائق اللوحة'); await lf.locator('input[name=plate]').fill('نجف 555');
-  await lf.locator('input[aria-label="المادة 1"]').fill(ITEM); await lf.locator('input[aria-label="الكمية 1"]').fill('4');
-  await lf.getByRole('button', { name: /حفظ/ }).click();
-  await p.waitForURL(/\/authorizations\/[0-9a-f-]{36}$/, { timeout: 20000 });
-  const lt = await p.locator('#doc-sheet').first().innerText();
-  ok(lt.includes('من محافظة بغداد إلى محافظة النجف') && lt.includes('نجف 555') && lt.includes(ITEM) && lt.includes('يسري هذا التخويل'), 'panel letter: route, plate, items and validity');
-  await p.click('[data-testid="letter-cancel"]');
-  await p.waitForFunction(() => document.querySelector('[data-testid="letter-view-state"]')?.textContent?.includes('ملغى'), null, { timeout: 15000 }).catch(() => {});
-  ok(await p.locator('[data-testid="letter-cancelled"]').count() === 1, 'panel letter: cancelled, «ملغى» across the page');
-  const first = p.url();
-  await p.click('[data-testid="letter-reissue"]'); await p.waitForURL((u) => /\/authorizations\/[0-9a-f-]{36}$/.test(u.pathname) && u.href !== first, { timeout: 20000 });
-  ok((await p.getByTestId('letter-view-state').innerText()).includes('ساري'), 'panel letter: issued again, in force');
-  await p.goto(B + '/authorizations?state=cancelled');
-  ok(await p.locator('tr', { hasText: 'مذخر اللوحة الكامل' }).count() >= 1, 'panel letters: filtered by state');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

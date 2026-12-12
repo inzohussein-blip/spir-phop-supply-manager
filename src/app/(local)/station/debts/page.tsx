@@ -48,21 +48,21 @@ export default function StationDebtsPage() {
     <div>
       <div className="mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Wallet className="size-6" /> الديون والتحصيل</h1>
-        <p className="mt-1 text-sm text-muted">رصيد كل مختبر من فواتيره الآجلة ومرتجعاته ودفعاته، سندات القبض، وكشف الحساب — والفواتير المتأخرة عن موعد سدادها.</p>
+        <p className="mt-1 text-sm text-muted">رصيد كل زبون من فواتيره الآجلة ومرتجعاته ودفعاته، سندات القبض، وكشف الحساب — والفواتير المتأخرة عن موعد سدادها.</p>
         {!on && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">البيع الآجل مطفأ من الإعدادات — تبقى الأرصدة السابقة ظاهرة هنا.</p>}
       </div>
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="مجموع الديون" value={`${money(total)} ${CURRENCY}`} />
         <Tile label="المتأخر عن السداد" value={`${money(overdue)} ${CURRENCY}`} tone={overdue ? "danger" : undefined} />
-        <Tile label="مختبرات عليها رصيد" value={String(accounts.filter((a) => a.balance > 0).length)} tone="warn" />
+        <Tile label="زبائن عليها رصيد" value={String(accounts.filter((a) => a.balance > 0).length)} tone="warn" />
         <Tile label="مقبوضات اليوم" value={`${money(got.total)} ${CURRENCY}`} />
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <Search className="size-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم المختبر…" className="w-full bg-transparent py-2 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الزبون…" className="w-full bg-transparent py-2 text-sm outline-none" />
         </div>
         <div className="flex overflow-hidden rounded-lg border border-line text-sm">
           {([["owing", "عليها رصيد"], ["overdue", "متأخرة"], ["limit", "تجاوزت الحد"], ["all", "الكل"]] as const).map(([k, l]) => (
@@ -76,7 +76,7 @@ export default function StationDebtsPage() {
         <table className="w-full min-w-[860px] text-sm" data-testid="debts-list">
           <thead className="border-b border-line text-right text-muted">
             <tr>
-              <th className="px-4 py-3 font-medium">المختبر</th>
+              <th className="px-4 py-3 font-medium">الزبون</th>
               <th className="px-4 py-3 font-medium">الرصيد</th>
               <th className="px-4 py-3 font-medium">المتأخر</th>
               <th className="px-4 py-3 font-medium">أقدم استحقاق</th>
@@ -86,7 +86,7 @@ export default function StationDebtsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">لا مختبرات مطابقة</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">لا زبائن مطابقة</td></tr>}
             {rows.map((a) => (
               <tr key={a.lab.id} data-lab={a.lab.name} className="border-b border-line last:border-0 hover:bg-canvas">
                 <td className="px-4 py-3">
@@ -139,7 +139,7 @@ export default function StationDebtsPage() {
                   <span className="flex-1 truncate">{p.lab_name} <span className="text-[11px] text-muted">· {p.date} · {METHOD[p.method]}</span></span>
                   <b className="tabular-nums">{money(p.amount)}</b>
                   <Link href={`/station/receipt/${p.id}`} className="rounded-md border border-line px-2 py-0.5 text-xs hover:bg-surface">طباعة</Link>
-                  <button onClick={async () => { if (!window.confirm("حذف سند القبض؟ يعود المبلغ إلى رصيد المختبر.")) return; await deletePayment(p.id); reload(); }} aria-label="حذف السند" className="grid size-6 place-items-center rounded-md text-red-600 hover:bg-red-50"><Trash2 className="size-3.5" /></button>
+                  <button onClick={async () => { if (!window.confirm("حذف سند القبض؟ يعود المبلغ إلى رصيد الزبون.")) return; await deletePayment(p.id); reload(); }} aria-label="حذف السند" className="grid size-6 place-items-center rounded-md text-red-600 hover:bg-red-50"><Trash2 className="size-3.5" /></button>
                 </li>
               ))}
             </ul>
