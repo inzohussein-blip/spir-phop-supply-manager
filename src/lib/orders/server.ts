@@ -40,7 +40,8 @@ export async function shopStore(lid: string): Promise<ShopStore> {
 }
 
 // ── What the station publishes ────────────────────────────────────────────────
-export interface ShopItem { id: string; name: string; section: string; price: number; stock: "ok" | "low" | "out" }
+/** `img`: the version of its photo (the photo itself is kept apart and fetched on its own). */
+export interface ShopItem { id: string; name: string; section: string; price: number; stock: "ok" | "low" | "out"; img?: string }
 export interface ShopPlatform { id: string; name: string; currency: string; country: string }
 export interface ShopState {
   hash: string;
@@ -64,7 +65,8 @@ export function cleanShop(v: unknown): ShopState | null {
   return {
     hash: String(x.hash), open: x.open !== false, name: str(x.name, 120), phone: str(x.phone, 40), note: str(x.note, 600),
     items: (Array.isArray(x.items) ? x.items : []).slice(0, 5000).map((i) => ({ id: str(i.id, 60), name: str(i.name, 160), section: str(i.section, 120), price: Math.max(0, Math.round(num(i.price))),
-      stock: (["ok", "low", "out"].includes(String(i.stock)) ? i.stock : "ok") as ShopItem["stock"] })).filter((i) => i.id && i.name),
+      stock: (["ok", "low", "out"].includes(String(i.stock)) ? i.stock : "ok") as ShopItem["stock"],
+      ...(/^[0-9a-f]{6,64}$/.test(String(i.img ?? "")) ? { img: String(i.img) } : {}) })).filter((i) => i.id && i.name),
     platforms: (Array.isArray(x.platforms) ? x.platforms : []).slice(0, 100).map((p) => ({ id: str(p.id, 60), name: str(p.name, 80), currency: str(p.currency, 3), country: str(p.country, 40) })).filter((p) => p.id && p.name),
     delivery: { home: str(x.delivery?.home, 40), homeFee: Math.max(0, Math.round(num(x.delivery?.homeFee))), otherFee: Math.max(0, Math.round(num(x.delivery?.otherFee))) },
     depositPct: Math.max(0, Math.min(100, num(x.depositPct))),
@@ -78,6 +80,33 @@ export async function readShop(q: Queryable): Promise<ShopState | null> {
 }
 export async function writeShop(q: Queryable, s: ShopState) {
   await q.query(`insert into shop_state (key, value, updated_at) values ('published', $1::jsonb, now()) on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify(s)]);
+}
+
+// ── Product photos: one row each, so the page fetches them one by one (and browsers cache them) ──
+const PHOTO = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+/** The photos sent with a publish, for the products the page shows. */
+export function cleanPhotos(v: unknown, s: ShopState): Record<string, string> {
+  const ids = new Set(s.items.filter((i) => i.img).map((i) => i.id));
+  const out: Record<string, string> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [id, url] of Object.entries(v as Record<string, unknown>)) {
+    if (ids.has(id) && typeof url === "string" && url.length <= 150_000 && PHOTO.test(url)) out[id] = url;
+  }
+  return out;
+}
+export async function writePhotos(q: Queryable, photos: Record<string, string>) {
+  const ids = Object.keys(photos);
+  await q.query(`delete from shop_state where key like 'photo:%' and not (substr(key, 7) = any($1::text[]))`, [ids]);
+  for (const id of ids) {
+    await q.query(`insert into shop_state (key, value, updated_at) values ($1, to_jsonb($2::text), now())
+      on conflict (key) do update set value = excluded.value, updated_at = now() where shop_state.value is distinct from excluded.value`, [`photo:${id}`, photos[id]]);
+  }
+}
+/** One product's photo, as bytes and their type. */
+export async function readPhoto(q: Queryable, id: string): Promise<{ type: string; bytes: Buffer } | null> {
+  const r = await q.query(`select value #>> '{}' as url from shop_state where key = $1`, [`photo:${id}`]);
+  const m = PHOTO.exec(String(r.rows[0]?.url ?? ""));
+  return m ? { type: `image/${m[1]}`, bytes: Buffer.from(m[2], "base64") } : null;
 }
 
 // ── The shop's link: the company and a secret (only its hash is published) ─────

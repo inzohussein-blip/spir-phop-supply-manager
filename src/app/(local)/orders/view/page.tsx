@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
 import { getSettings } from "@/lib/supply/store";
 import {
-  getOrder, nextStages, setStatus, setOrderInfo, markCollected, deleteOrder, stageOf, statusMessage, remaining, invoiceRef,
+  getOrder, nextStages, setStatus, setOrderInfo, setLineExpiry, markCollected, markNotified, notifiedNow, deleteOrder, stageOf, statusMessage, remaining, invoiceRef,
   platformOf, getCouriers, SOURCES, CHANNELS, type Order, type OrderStatus, type Courier,
 } from "@/lib/orders/store";
+import { shopLink } from "@/lib/orders/shop";
 import { PageTitle, Panel, StageBar, StageBadge, iqd, inp, btn, btnGhost } from "@/components/orders/ui";
 
 /** One order: its way stage by stage, the supplier's and courier's numbers, the money, and a printable sheet. */
@@ -21,6 +22,8 @@ export default function OrderViewPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  /** Just moved to a new stage: offer to tell the customer. */
+  const [askTell, setAskTell] = useState(false);
   const reload = (id = o?.id) => setO(id ? getOrder(id) ?? null : null);
 
   useEffect(() => {
@@ -41,9 +44,12 @@ export default function OrderViewPage() {
     const r = await setStatus(o!.id, to, note);
     setBusy(false); setNote("");
     setMsg(r.ok ? `صار الطلب: ${stageOf(to).label}` : r.error ?? "تعذّر");
+    setAskTell(r.ok);
     reload();
   }
   const info = (v: Parameters<typeof setOrderInfo>[1]) => { setOrderInfo(o.id, v); reload(); };
+  const wa = o.customer.phone ? waLink(o.customer.phone, statusMessage(o, company, shopLink())) : "";
+  const told = () => { markNotified(o.id); setAskTell(false); reload(); };
 
   return (
     <div>
@@ -65,8 +71,15 @@ export default function OrderViewPage() {
             </button>
           ))}
           {o.status === "delivered" && !o.collected && <button disabled={busy} onClick={async () => { setBusy(true); const r = await markCollected(o.id); setBusy(false); setMsg(r.ok ? "سُجّل المبلغ دفعةً على الفاتورة." : r.error ?? ""); reload(); }} className={btn} data-testid="order-collect"><Coins className="size-4" /> استلمنا المبلغ</button>}
-          {o.customer.phone && <a href={waLink(o.customer.phone, statusMessage(o, company))} target="_blank" rel="noreferrer" className={cn(btnGhost, "text-emerald-700")}><MessageCircle className="size-4" /> إبلاغ الزبون</a>}
+          {wa && <a href={wa} onClick={told} target="_blank" rel="noreferrer" className={cn(btnGhost, "text-emerald-700")} data-testid="order-tell"><MessageCircle className="size-4" /> إبلاغ الزبون{notifiedNow(o) ? " ✓" : ""}</a>}
         </div>
+        {askTell && wa && !notifiedNow(o) && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="order-ask-tell">
+            <MessageCircle className="size-4" /> أبلغ الزبون بمرحلة «{stageOf(o.status).label}» على واتساب؟
+            <a href={wa} onClick={told} target="_blank" rel="noreferrer" className="ms-auto rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white">إرسال الرسالة</a>
+            <button onClick={() => setAskTell(false)} className="text-xs text-emerald-800 underline">لاحقاً</button>
+          </div>
+        )}
         {o.status === "ready" && <p className="mt-2 text-xs text-muted">«مع المندوب» يحوّل الطلب إلى فاتورة آجلة في محطة البيع (يُخصم من المخزن، والعربون دفعة عليها).</p>}
         {msg && <p className="mt-3 rounded-lg bg-brand-light px-3 py-2 text-sm text-brand-dark" data-testid="order-msg">{msg}</p>}
       </Panel>
@@ -104,7 +117,20 @@ export default function OrderViewPage() {
                 <label className="text-sm">رقم التتبع<input defaultValue={o.tracking ?? ""} onBlur={(e) => info({ tracking: e.target.value })} className={`mt-1 ${inp}`} dir="ltr" aria-label="رقم التتبع" /></label>
                 <label className="text-sm">الوصول المتوقع<input type="date" defaultValue={o.eta ?? ""} onChange={(e) => info({ eta: e.target.value })} className={`mt-1 ${inp}`} aria-label="الوصول المتوقع" /></label>
               </div>
-              {o.received && <p className="mt-2 text-xs text-emerald-700">دخلت منتجاته المخزن (قسم «طلبات خارجية») بكلفتها.</p>}
+              {o.lines.some((l) => l.kind === "ext") && (
+                <div className="mt-3" data-testid="order-expiry">
+                  <div className="mb-1 text-xs font-semibold text-muted">تاريخ انتهاء الصلاحية (للعناية بالبشرة والمواد التي تنتهي) — يدخل المخزن مع المنتج</div>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {o.lines.filter((l) => l.kind === "ext").map((l, i) => (
+                      <li key={l.id} className="flex flex-wrap items-center gap-2"><span className="min-w-0 flex-1 truncate">{l.name}</span>
+                        {o.received ? <span className="text-xs tabular-nums">{l.expiry ?? "—"}</span>
+                          : <input type="date" defaultValue={l.expiry ?? ""} onChange={(e) => { setLineExpiry(o.id, l.id, e.target.value); reload(); }} className={`${inp} w-40`} aria-label={`صلاحية السطر ${i + 1}`} />}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {o.received && <p className="mt-2 text-xs text-emerald-700">دخلت منتجاته المخزن (قسم «طلبات خارجية») بكلفتها{o.lines.some((l) => l.expiry) ? " وتاريخ صلاحيتها" : ""}.</p>}
             </Panel>
           )}
 
@@ -125,7 +151,7 @@ export default function OrderViewPage() {
           <Panel title="سجل المراحل" className="print:hidden">
             <ol className="flex flex-col gap-1 text-sm">
               {[...o.history].reverse().map((h, i) => (
-                <li key={i} className="flex flex-wrap items-center gap-2"><StageBadge status={h.status} /><span className="text-xs text-muted tabular-nums">{new Date(h.at).toLocaleString("en-GB")}</span>{h.note && <span className="text-xs">— {h.note}</span>}</li>
+                <li key={i} className="flex flex-wrap items-center gap-2"><StageBadge status={h.status} /><span className="text-xs text-muted tabular-nums">{new Date(h.at).toLocaleString("en-GB")}</span>{h.note && <span className="text-xs">— {h.note}</span>}{h.notified && <span className="text-xs text-emerald-700">✓ أُبلغ الزبون</span>}</li>
               ))}
             </ol>
           </Panel>

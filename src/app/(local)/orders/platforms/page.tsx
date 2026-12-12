@@ -42,7 +42,7 @@ export default function PlatformsPage() {
       <PageTitle icon={<Globe />} title="المورّدون وأسعار الصرف" subtitle="المواقع التي تشتري منها لزبائنك (أمازون، شي إن، علي بابا، أوليف يونغ…) بعملة كل موقع وكلفة شحنه، وأسعار الصرف بالدينار." />
 
       <Panel title="أسعار الصرف" icon={<Coins className="size-4 text-amber-600" />} className="mb-4" testid="rates">
-        <p className="mb-3 text-xs text-muted">كم ديناراً تساوي وحدة واحدة من كل عملة. {ratesAt ? `آخر تحديث: ${new Date(ratesAt).toLocaleString("en-GB")}.` : "حدّثها كلما تغيّر سعر الصرف."}</p>
+        <p className="mb-3 text-xs text-muted">كم ديناراً تساوي وحدة واحدة من كل عملة — اكتب السعر الذي تشتري به فعلاً (سعر السوق عند التجار، لا سعر البنك المركزي)، فهو الذي يحدد كلفتك وربحك. {ratesAt ? `آخر تحديث: ${new Date(ratesAt).toLocaleString("en-GB")}.` : "حدّثها كلما تغيّر سعر الصرف."}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {CURRENCIES.filter((c) => c.code !== "IQD").map((c) => (
             <label key={c.code} className="text-sm">1 {c.code} <span className="text-xs text-muted">({c.label})</span>

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { licensingEnabled, licenseRunning, attemptsBlocked, noteAttempt } from "@/lib/license/server";
 import { ipOf } from "@/lib/license/owner";
 import { LabDbError, toLabError } from "@/lib/sync/pg";
-import { parseShopKey, readShop, shopMatches, shopStore } from "@/lib/orders/server";
+import { parseShopKey, readPhoto, readShop, shopMatches, shopStore } from "@/lib/orders/server";
 import { hubOn } from "@/lib/sync/hub";
 import { HUB_LID } from "@/lib/reps/hub";
 
@@ -79,4 +79,27 @@ export async function POST(req: NextRequest) {
     return json({ ok: false, error: err.code }, err.code === "needs_db" ? 409 : 502);
   }
   return json({ ok: false, error: "bad_request" }, 400);
+}
+
+/** A product's photo on the page (`?k=` the shop's link key, `img=` the product, `v=` its version). */
+export async function GET(req: NextRequest) {
+  const local = !licensingEnabled() && hubOn();
+  if (!licensingEnabled() && !local) return new NextResponse(null, { status: 404 });
+  const u = req.nextUrl.searchParams;
+  const k = parseShopKey(u.get("k"));
+  const id = String(u.get("img") ?? "").slice(0, 60);
+  const ip = ipOf(req.headers);
+  if (!k || !id || (await attemptsBlocked("login", `shop|${ip}`, 30))) return new NextResponse(null, { status: 404 });
+  if (local ? k.lid !== HUB_LID : !(await licenseRunning(k.lid))) { await noteAttempt("login", `shop|${ip}`); return new NextResponse(null, { status: 404 }); }
+  try {
+    const q = await shopStore(k.lid);
+    const shop = await readShop(q);
+    if (!shop || !shopMatches(shop, k.secret)) { await noteAttempt("login", `shop|${ip}`); return new NextResponse(null, { status: 404 }); }
+    const p = shop.items.some((i) => i.id === id && i.img) ? await readPhoto(q, id) : null;
+    if (!p) return new NextResponse(null, { status: 404 });
+    // The version is in the address, so a changed photo has a new address: the old one may be kept long.
+    return new NextResponse(new Uint8Array(p.bytes), { headers: { "content-type": p.type, "cache-control": "public, max-age=604800, immutable" } });
+  } catch {
+    return new NextResponse(null, { status: 404 });
+  }
 }

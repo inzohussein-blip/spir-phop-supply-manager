@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag, Plus, Minus, Link2, Trash2, Search, Send, PackageSearch, Phone, CheckCircle2 } from "lucide-react";
+import { ShoppingBag, Plus, Minus, Link2, Trash2, Search, Send, PackageSearch, Phone, CheckCircle2, ImageOff, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GOVERNORATES } from "@/lib/governorates";
 
-interface Item { id: string; name: string; section: string; price: number; stock: "ok" | "low" | "out" }
+interface Item { id: string; name: string; section: string; price: number; stock: "ok" | "low" | "out"; img?: string }
 interface Shop { open: boolean; name: string; phone: string; note: string; items: Item[]; platforms: { id: string; name: string; currency: string; country: string }[]; delivery: { home: string; homeFee: number; otherFee: number }; depositPct: number; links: boolean }
 interface Tracked { id: string; total: number; status: string; ref: string | null; reason: string | null; created_at: string; n: number }
 
@@ -45,6 +45,10 @@ export default function ShopOrderPage() {
   const [phone, setPhone] = useState("");
   const [tracked, setTracked] = useState<Tracked[] | null>(null);
   const [orderCid, setOrderCid] = useState("");
+  /** A product's photo opened large. */
+  const [zoom, setZoom] = useState<Item | null>(null);
+  const photo = (i: Item) => `/api/shop?k=${encodeURIComponent(key)}&img=${encodeURIComponent(i.id)}&v=${i.img}`;
+  const withPhotos = (shop?.items ?? []).some((i) => i.img);
 
   useEffect(() => {
     const k = new URLSearchParams(window.location.search).get("k") ?? "";
@@ -140,6 +144,10 @@ export default function ShopOrderPage() {
                     <ul className="grid gap-2 sm:grid-cols-2">
                       {items.filter((i) => (i.section || "منتجات") === sec).map((i) => (
                         <li key={i.id} className={cn("flex items-center gap-2 rounded-xl border border-line p-3", i.stock === "out" && "opacity-50")} data-testid="shop-item">
+                          {withPhotos && (i.img
+                            // eslint-disable-next-line @next/next/no-img-element -- the shop's own small photo, served from its database
+                            ? <button onClick={() => setZoom(i)} className="shrink-0" aria-label={`صورة ${i.name}`}><img src={photo(i)} alt={i.name} loading="lazy" className="size-16 rounded-lg border border-line object-cover" data-testid="shop-photo" /></button>
+                            : <div className="grid size-16 shrink-0 place-items-center rounded-lg bg-canvas text-muted"><ImageOff className="size-5" /></div>)}
                           <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{i.name}</div><div className="text-xs"><b className="tabular-nums">{iqd(i.price)}</b>{i.stock === "out" ? <span className="ms-2 text-red-600">نفد</span> : i.stock === "low" ? <span className="ms-2 text-amber-600">كمية قليلة</span> : null}</div></div>
                           {i.stock !== "out" && (cart[i.id] ? (
                             <div className="flex items-center gap-1"><button onClick={() => add(i.id, -1)} className="grid size-8 place-items-center rounded-lg border border-line" aria-label="أقل"><Minus className="size-4" /></button><b className="w-6 text-center tabular-nums">{cart[i.id]}</b><button onClick={() => add(i.id, 1)} className="grid size-8 place-items-center rounded-lg bg-rose-600 text-white" aria-label="أكثر"><Plus className="size-4" /></button></div>
@@ -184,6 +192,16 @@ export default function ShopOrderPage() {
           </div>
         )}
       </main>
+
+      {zoom && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={() => setZoom(null)}>
+          <div className="max-w-md rounded-2xl bg-surface p-3" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the shop's own photo */}
+            <img src={photo(zoom)} alt={zoom.name} className="w-full rounded-xl" />
+            <div className="mt-2 flex items-center gap-2"><b className="flex-1 text-sm">{zoom.name}</b><span className="text-sm tabular-nums">{iqd(zoom.price)}</span><button onClick={() => setZoom(null)} aria-label="إغلاق" className="grid size-8 place-items-center rounded-lg border border-line"><X className="size-4" /></button></div>
+          </div>
+        </div>
+      )}
 
       {tab === "order" && !sent && (
         <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 p-3 backdrop-blur">

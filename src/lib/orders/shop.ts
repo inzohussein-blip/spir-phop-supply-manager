@@ -58,22 +58,56 @@ export function shopLink(cfg = getShopConfig()): string | null {
   return `${window.location.origin}/shop?k=${b64url(`${cfg.lid}~${cfg.secret}`)}`;
 }
 
-/** Send the shop's page: its name, products in stock and prices, the suppliers, the delivery fees. */
+// ── Product photos (shown on the order page) ─────────────────────────────────
+/** The products' photos: item id → a small JPEG (data URL). Kept apart from the items so the sales station stays light. */
+export const getPhotos = () => readLS<Record<string, string>>(OK.photos, {});
+export function setPhoto(itemId: string, dataUrl: string | null) {
+  const all = { ...getPhotos() };
+  if (dataUrl) all[itemId] = dataUrl; else delete all[itemId];
+  writeLS(OK.photos, all);
+}
+/** A chosen picture made small for the page: ≤ 480px, JPEG on white, about 20–60 KB. */
+export async function productPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    let out = c.toDataURL("image/jpeg", 0.8);
+    for (const q of [0.65, 0.5]) if (out.length > MAX_PHOTO) out = c.toDataURL("image/jpeg", q);
+    if (out.length > MAX_PHOTO) throw new Error("too_big");
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+/** The largest photo the page takes (as a data URL). */
+export const MAX_PHOTO = 110_000;
+
+/** Send the shop's page: its name, products in stock and prices (with their photos), the suppliers, the delivery fees. */
 export async function publishShop(): Promise<{ ok: boolean; error?: string }> {
   const cfg = getShopConfig();
   const st = getSettings();
   const os = getOrdersSettings();
   const raw = new Map(getItems().map((i) => [i.id, i]));
-  const items = cfg.hideStock ? [] : itemRows().filter((i) => i.is_active && i.price > 0).map((i) => {
+  const allPhotos = getPhotos();
+  const photos: Record<string, string> = {};
+  const items = cfg.hideStock ? [] : await Promise.all(itemRows().filter((i) => i.is_active && i.price > 0).map(async (i) => {
     const it = raw.get(i.id);
-    return { id: i.id, name: i.name, section: i.device_name ?? "", price: Math.round(i.price * (1 - (i.discount_pct || 0) / 100)), stock: i.quantity <= 0 ? "out" : it && lowStock(it) ? "low" : "ok" };
-  });
+    const ph = allPhotos[i.id];
+    if (ph) photos[i.id] = ph;
+    return { id: i.id, name: i.name, section: i.device_name ?? "", price: Math.round(i.price * (1 - (i.discount_pct || 0) / 100)), stock: i.quantity <= 0 ? "out" : it && lowStock(it) ? "low" : "ok", ...(ph ? { img: (await sha(ph)).slice(0, 12) } : {}) };
+  }));
   const state = {
     hash: await sha(`spir-shop:${cfg.secret}`), open: cfg.open, name: st.companyName, phone: st.phone, note: cfg.note,
     items, platforms: getPlatforms().filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, currency: p.currency, country: p.country })),
     delivery: { home: os.homeCity, homeFee: os.deliveryBaghdad, otherFee: os.deliveryOther }, depositPct: os.depositPct, links: cfg.links,
   };
-  const r = await call("publish", { state });
+  const r = await call("publish", { state, photos });
   if (r.ok) saveShopConfig({ published_at: Date.now(), lid: String(r.lid ?? cfg.lid ?? "") || undefined });
   return { ok: !!r.ok, error: r.ok ? undefined : String(r.error ?? "db") };
 }

@@ -75,9 +75,11 @@ export interface OrderLine {
   unitCost: number;
   /** What the customer pays for one piece, in dinars. */
   unitPrice: number;
+  /** A supplier product's expiry date (skincare…): its batch enters the stock with it. */
+  expiry?: string;
 }
 
-export interface OrderEvent { status: OrderStatus; at: number; note?: string }
+export interface OrderEvent { status: OrderStatus; at: number; note?: string; /** The customer was told on WhatsApp. */ notified?: number }
 
 export interface Order {
   id: string;
@@ -124,6 +126,8 @@ export interface Order {
   notes: string;
   /** Came from the online shop page: its id there (status changes are sent back). */
   shopId?: string;
+  /** The courier settlement that closed it (its cash handed over, or its return fee paid). */
+  settledId?: string;
 }
 
 export interface Courier { id: string; name: string; phone: string; feeBaghdad: number; feeOther: number; notes: string; active: boolean }
@@ -143,6 +147,30 @@ export interface OrdersSettings {
   /** Exchange rates: 1 unit of the currency = this many dinars. */
   rates: Record<string, number>;
   rates_at?: number;
+  /** The WhatsApp message for each stage (empty: the default one). */
+  messages: Partial<Record<OrderStatus, string>>;
+}
+
+/** A courier handing over the cash of its delivered parcels (less its fees, and the fees of returns). */
+export interface Settlement {
+  id: string;
+  courierId: string;
+  courierName: string;
+  at: number;
+  date: string;
+  orderIds: string[];
+  refs: string[];
+  /** Cash of the delivered parcels (what the customers paid on delivery). */
+  cod: number;
+  /** The courier's fees on those parcels. */
+  fees: number;
+  /** The courier's fees on returned parcels (paid even though nothing was sold). */
+  returnFees: number;
+  /** What the courier should hand over: cod − fees − returnFees. */
+  expected: number;
+  /** What was actually handed over. */
+  received: number;
+  note?: string;
 }
 
 // ── Stages ───────────────────────────────────────────────────────────────────
@@ -195,6 +223,8 @@ export const OK = {
   settings: "orders.settings.v1",
   counter: "orders.counter.v1",
   shop: "orders.shop.v1",
+  photos: "orders.photos.v1",
+  settlements: "orders.settlements.v1",
 };
 
 const DEFAULT_PLATFORMS: Omit<Platform, "id">[] = [
@@ -214,7 +244,7 @@ const DEFAULT_PLATFORMS: Omit<Platform, "id">[] = [
 ];
 
 export const DEFAULT_ORDERS_SETTINGS: OrdersSettings = {
-  marginPct: 25, roundTo: 250, depositPct: 50, deliveryBaghdad: 5000, deliveryOther: 7000, homeCity: "بغداد", rates: { ...DEFAULT_RATES },
+  marginPct: 25, roundTo: 250, depositPct: 50, deliveryBaghdad: 5000, deliveryOther: 7000, homeCity: "بغداد", rates: { ...DEFAULT_RATES }, messages: {},
 };
 
 export function getOrdersSettings(): OrdersSettings {
@@ -232,6 +262,7 @@ export function getOrdersSettings(): OrdersSettings {
     homeCity: String(s.homeCity ?? DEFAULT_ORDERS_SETTINGS.homeCity).trim().slice(0, 40) || DEFAULT_ORDERS_SETTINGS.homeCity,
     rates,
     rates_at: s.rates_at,
+    messages: Object.fromEntries(Object.entries(s.messages ?? {}).filter(([k, v]) => STAGES.some((x) => x.id === k) && typeof v === "string" && v.trim()).map(([k, v]) => [k, String(v).slice(0, 1000)])),
   };
 }
 export function saveOrdersSettings(v: Partial<OrdersSettings>) {
@@ -382,6 +413,7 @@ export function saveOrder(input: OrderInput): { ok: boolean; id?: string; error?
         foreignPrice: foreign, currency: cur3, rate: calc?.rate ?? l.rate,
         unitCost: Math.max(0, Math.round(Number(l.unitCost ?? calc?.cost ?? 0) || 0)),
         unitPrice: Math.max(0, Math.round(Number(l.unitPrice) || calc?.price || 0)),
+        ...(/^\d{4}-\d{2}-\d{2}$/.test(String(l.expiry ?? cur?.lines.find((x) => x.id === l.id)?.expiry ?? "")) ? { expiry: String(l.expiry ?? cur?.lines.find((x) => x.id === l.id)?.expiry) } : {}),
       });
     }
   }
@@ -428,6 +460,14 @@ export function setOrderInfo(id: string, v: Partial<Pick<Order, "supplierRef" | 
   });
 }
 
+/** A supplier product's expiry date, written before it arrives (its batch enters the stock with it). */
+export function setLineExpiry(id: string, lineId: string, expiry: string) {
+  const o = getOrder(id);
+  if (!o || o.received) return;
+  const e = /^\d{4}-\d{2}-\d{2}$/.test(expiry) ? expiry : undefined;
+  putOrder({ ...o, updated_at: Date.now(), lines: o.lines.map((l) => (l.id === lineId ? { ...l, expiry: e } : l)) });
+}
+
 // ── Moving an order along ────────────────────────────────────────────────────
 const EXT_SECTION = "طلبات خارجية";
 
@@ -439,7 +479,7 @@ function receiveExternal(o: Order): Order {
     const itemId = l.itemId && getItems().some((i) => i.id === l.itemId) ? l.itemId : ensureStockItem(l.options ? `${l.name} (${l.options})` : l.name, EXT_SECTION, l.unitCost, l.unitPrice) ?? undefined;
     return { ...l, itemId };
   });
-  receiveStock(lines.filter((l) => l.kind === "ext" && l.itemId).map((l) => ({ itemId: l.itemId!, qty: l.qty, unitCost: l.unitCost })), { note: `استلام طلب ${o.ref}` });
+  receiveStock(lines.filter((l) => l.kind === "ext" && l.itemId).map((l) => ({ itemId: l.itemId!, qty: l.qty, unitCost: l.unitCost, ...(l.expiry ? { lot: o.ref, expiry: l.expiry } : {}) })), { note: `استلام طلب ${o.ref}` });
   return { ...o, lines, received: true };
 }
 
@@ -560,62 +600,178 @@ export function ordersSummary(list = getOrders()) {
   };
 }
 
-/** A period's orders: sales, profit, by supplier, by channel, by stage. */
+/** A period's orders: sales, profit (per order, per product, per supplier), by channel, by stage. */
 export function ordersReport(from: string, to: string) {
   const list = getOrders().filter((o) => o.date >= from && o.date <= to);
   const done = list.filter((o) => o.status === "delivered");
+  const live = list.filter((x) => x.status !== "cancelled");
   const sum = (xs: Order[], f: (o: Order) => number) => xs.reduce((a, o) => a + f(o), 0);
-  const byPlatform = new Map<string, { name: string; orders: number; pieces: number; cost: number; sales: number }>();
-  for (const o of list.filter((x) => x.status !== "cancelled")) for (const l of o.lines.filter((x) => x.kind === "ext")) {
+  const byPlatform = new Map<string, { name: string; orders: number; pieces: number; cost: number; sales: number; profit: number }>();
+  for (const o of live) for (const l of o.lines.filter((x) => x.kind === "ext")) {
     const p = platformOf(l.platformId);
     const k = p?.id ?? "—";
-    const r = byPlatform.get(k) ?? { name: p?.name ?? "بلا مورّد", orders: 0, pieces: 0, cost: 0, sales: 0 };
-    r.pieces += l.qty; r.cost += l.qty * l.unitCost; r.sales += l.qty * l.unitPrice;
+    const r = byPlatform.get(k) ?? { name: p?.name ?? "بلا مورّد", orders: 0, pieces: 0, cost: 0, sales: 0, profit: 0 };
+    r.pieces += l.qty; r.cost += l.qty * l.unitCost; r.sales += l.qty * l.unitPrice; r.profit = r.sales - r.cost;
     byPlatform.set(k, r);
   }
-  for (const o of list.filter((x) => x.status !== "cancelled")) {
+  for (const o of live) {
     const seen = new Set(o.lines.filter((l) => l.kind === "ext").map((l) => platformOf(l.platformId)?.id ?? "—"));
     for (const k of seen) byPlatform.get(k)!.orders++;
   }
   const byChannel = new Map<Channel, { orders: number; total: number }>();
-  for (const o of list.filter((x) => x.status !== "cancelled")) {
+  for (const o of live) {
     const r = byChannel.get(o.channel) ?? { orders: 0, total: 0 };
     r.orders++; r.total += o.total;
     byChannel.set(o.channel, r);
   }
   const bySource = (Object.keys(SOURCES) as OrderSource[]).map((k) => ({ source: k, orders: list.filter((o) => o.source === k && o.status !== "cancelled").length }));
+  // Each delivered order: what it sold, what it cost, and what is left after the courier.
+  const byOrder = done.map((o) => {
+    const sales = o.itemsTotal - o.discount;
+    const profit = sales - o.costTotal;
+    const net = profit + o.deliveryFee - (o.courierFee ?? 0);
+    return { id: o.id, ref: o.ref, date: o.date, customer: o.customer.name, source: o.source, sales, cost: o.costTotal, delivery: o.deliveryFee, courierFee: o.courierFee ?? 0, profit, net, pct: sales > 0 ? Math.round((profit / sales) * 100) : 0 };
+  }).sort((a, b) => b.net - a.net);
+  // Each product sold in the delivered orders (the order's discount spread on its lines by their share).
+  const byProduct = new Map<string, { name: string; qty: number; sales: number; cost: number; profit: number }>();
+  for (const o of done) {
+    const gross = o.itemsTotal || 1;
+    for (const l of o.lines) {
+      const k = l.itemId ?? `n:${l.name.toLowerCase()}`;
+      const r = byProduct.get(k) ?? { name: l.name, qty: 0, sales: 0, cost: 0, profit: 0 };
+      const sold = l.qty * l.unitPrice - (o.discount * l.qty * l.unitPrice) / gross;
+      r.qty += l.qty; r.sales += sold; r.cost += l.qty * l.unitCost; r.profit = r.sales - r.cost;
+      byProduct.set(k, r);
+    }
+  }
+  const returned = list.filter((o) => o.status === "returned");
+  const profit = sum(done, (o) => o.itemsTotal - o.discount - o.costTotal);
+  const delivery = sum(done, (o) => o.deliveryFee);
+  const courierFees = sum(done, (o) => o.courierFee ?? 0);
+  /** What returns cost: the courier's fee on each returned parcel (nothing was sold). */
+  const returnLoss = sum(returned, (o) => o.courierFee ?? 0);
   return {
     orders: list.length,
     delivered: done.length,
-    returned: list.filter((o) => o.status === "returned").length,
+    returned: returned.length,
     cancelled: list.filter((o) => o.status === "cancelled").length,
     sales: sum(done, (o) => o.itemsTotal - o.discount),
     cost: sum(done, (o) => o.costTotal),
-    profit: sum(done, (o) => o.itemsTotal - o.discount - o.costTotal),
-    delivery: sum(done, (o) => o.deliveryFee),
-    courierFees: sum(done, (o) => o.courierFee ?? 0),
+    profit,
+    delivery,
+    courierFees,
+    returnLoss,
+    /** Profit after delivery: + delivery charged to customers − courier fees − returns' fees. */
+    net: profit + delivery - courierFees - returnLoss,
+    byOrder,
+    byProduct: [...byProduct.values()].map((r) => ({ ...r, sales: Math.round(r.sales), profit: Math.round(r.profit) })).sort((a, b) => b.profit - a.profit),
     byPlatform: [...byPlatform.values()].sort((a, b) => b.sales - a.sales),
     byChannel: [...byChannel.entries()].map(([ch, v]) => ({ channel: ch, label: CHANNELS[ch], ...v })).sort((a, b) => b.total - a.total),
     bySource,
   };
 }
 
-/** What a courier holds: orders out or delivered but not yet settled. */
+// ── Couriers' money ──────────────────────────────────────────────────────────
+export const getSettlements = () => readLS<Settlement[]>(OK.settlements, []).sort((a, b) => b.at - a.at);
+
+/**
+ * What a courier holds: parcels out, delivered but not yet handed over (their cash), and returned
+ * parcels whose fee is still to be paid.
+ */
 export function courierBalances() {
-  const list = getOrders().filter((o) => o.courierId && (o.status === "out" || (o.status === "delivered" && !o.collected)));
+  const all = getOrders().filter((o) => o.courierId);
+  const list = all.filter((o) => o.status === "out" || (o.status === "delivered" && !o.collected));
+  const returns = all.filter((o) => o.status === "returned" && (o.courierFee ?? 0) > 0 && !o.settledId);
   return getCouriers().map((c) => {
     const mine = list.filter((o) => o.courierId === c.id);
-    return { courier: c, orders: mine, cod: mine.reduce((a, o) => a + remaining(o), 0), fees: mine.reduce((a, o) => a + (o.courierFee ?? 0), 0) };
+    const back = returns.filter((o) => o.courierId === c.id);
+    const delivered = mine.filter((o) => o.status === "delivered");
+    return {
+      courier: c, orders: mine, returns: back,
+      cod: mine.reduce((a, o) => a + remaining(o), 0), fees: mine.reduce((a, o) => a + (o.courierFee ?? 0), 0),
+      /** Ready to hand over now: the delivered parcels' cash less their fees and the returns' fees. */
+      due: delivered.reduce((a, o) => a + remaining(o) - (o.courierFee ?? 0), 0) - back.reduce((a, o) => a + (o.courierFee ?? 0), 0),
+      returnFees: back.reduce((a, o) => a + (o.courierFee ?? 0), 0),
+    };
   });
 }
 
-/** A WhatsApp message to the customer about the order's stage. */
-export function statusMessage(o: Order, company: string): string {
-  const st = stageOf(o.status).label;
-  const lines = [`مرحباً ${o.customer.name}،`, `طلبك رقم ${o.ref} من ${company || "متجرنا"}: ${st}.`];
-  if (o.status === "shipped" && o.eta) lines.push(`الوصول المتوقع: ${o.eta}.`);
-  if (o.status === "out") lines.push(`المبلغ عند الاستلام: ${remaining(o).toLocaleString("en-US")} د.ع.`);
-  if (o.status === "confirmed" && o.deposit > 0) lines.push(`العربون المستلم: ${o.deposit.toLocaleString("en-US")} د.ع.`);
-  lines.push("شكراً لك 🌸");
-  return lines.join("\n");
+/**
+ * The courier handed over the cash of some delivered parcels (and settled the fees of returned
+ * ones): each delivered order is collected (a payment on its invoice), and the hand-over is kept
+ * as a statement — with any difference between what was expected and what came.
+ */
+export async function settleCourier(courierId: string, orderIds: string[], received?: number, note = ""): Promise<{ ok: boolean; settlement?: Settlement; error?: string }> {
+  const c = getCouriers().find((x) => x.id === courierId);
+  if (!c) return { ok: false, error: "شركة التوصيل غير موجودة" };
+  const picked = orderIds.map((id) => getOrder(id)).filter((o): o is Order => !!o && o.courierId === courierId && !o.settledId
+    && ((o.status === "delivered" && !o.collected) || (o.status === "returned" && (o.courierFee ?? 0) > 0)));
+  if (!picked.length) return { ok: false, error: "اختر طلباً مسلَّماً أو راجعاً واحداً على الأقل" };
+  const delivered = picked.filter((o) => o.status === "delivered");
+  const back = picked.filter((o) => o.status === "returned");
+  const cod = delivered.reduce((a, o) => a + remaining(o), 0);
+  const fees = delivered.reduce((a, o) => a + (o.courierFee ?? 0), 0);
+  const returnFees = back.reduce((a, o) => a + (o.courierFee ?? 0), 0);
+  const expected = cod - fees - returnFees;
+  const id = newId();
+  const done: Order[] = [];
+  for (const o of delivered) {
+    const r = await markCollected(o.id);
+    if (!r.ok) return { ok: false, error: `${o.ref}: ${r.error}` };
+    done.push(getOrder(o.id)!);
+  }
+  done.push(...back);
+  for (const o of done) putOrder({ ...getOrder(o.id)!, settledId: id, updated_at: Date.now() });
+  const now = Date.now();
+  const st: Settlement = {
+    id, courierId, courierName: c.name, at: now, date: todayYmd(), orderIds: done.map((o) => o.id), refs: done.map((o) => o.ref),
+    cod, fees, returnFees, expected, received: Number.isFinite(Number(received)) && received != null ? Math.round(Number(received)) : expected,
+    ...(note.trim() ? { note: note.trim().slice(0, 300) } : {}),
+  };
+  writeLS(OK.settlements, [...readLS<Settlement[]>(OK.settlements, []), st]);
+  return { ok: true, settlement: st };
 }
+
+// ── Telling the customer ─────────────────────────────────────────────────────
+/** The default WhatsApp message of each stage. Words in {…} are filled from the order. */
+export const DEFAULT_MESSAGES: Record<OrderStatus, string> = {
+  new: "مرحباً {الاسم}، وصلنا طلبك رقم {الطلب} من {المتجر}، وسنتواصل معك لتأكيده قريباً.",
+  confirmed: "مرحباً {الاسم}، تم تأكيد طلبك رقم {الطلب}.\nالمجموع: {المجموع} — العربون المستلم: {العربون}.",
+  ordered: "مرحباً {الاسم}، طلبنا منتجات طلبك رقم {الطلب} من المورّد، وسنبلغك عند شحنها.",
+  shipped: "مرحباً {الاسم}، طلبك رقم {الطلب} في الشحن الآن.\nالوصول المتوقع: {الموعد}.",
+  arrived: "مرحباً {الاسم}، وصل طلبك رقم {الطلب} إلى مستودعنا، ونجهّزه للتوصيل.",
+  ready: "مرحباً {الاسم}، طلبك رقم {الطلب} جاهز وسيخرج مع المندوب قريباً.",
+  out: "مرحباً {الاسم}، طلبك رقم {الطلب} مع المندوب الآن 🚚\nالمبلغ عند الاستلام: {المبلغ}.",
+  delivered: "مرحباً {الاسم}، تم تسليم طلبك رقم {الطلب}. شكراً لثقتك بـ{المتجر} 🌸 يسعدنا سماع رأيك.",
+  returned: "مرحباً {الاسم}، رجع طلبك رقم {الطلب} إلينا. راسلنا إن أردت إعادة إرساله.",
+  cancelled: "مرحباً {الاسم}، أُلغي طلبك رقم {الطلب}. نعتذر، ويسعدنا خدمتك في أي وقت.",
+};
+/** The words a message may use, and what each one becomes. */
+export const MESSAGE_WORDS: { word: string; hint: string }[] = [
+  { word: "{الاسم}", hint: "اسم الزبون" }, { word: "{الطلب}", hint: "رقم الطلب" }, { word: "{المتجر}", hint: "اسم المتجر" },
+  { word: "{المرحلة}", hint: "مرحلة الطلب" }, { word: "{المجموع}", hint: "مجموع الطلب" }, { word: "{العربون}", hint: "العربون المدفوع" },
+  { word: "{المبلغ}", hint: "الباقي عند الاستلام" }, { word: "{الموعد}", hint: "الوصول المتوقع" }, { word: "{التتبع}", hint: "رقم التتبع" },
+];
+
+/** A WhatsApp message to the customer about the order's stage (the shop's own wording when set). */
+export function statusMessage(o: Order, company: string, trackLink?: string | null, s = getOrdersSettings()): string {
+  const money = (n: number) => `${Math.round(n).toLocaleString("en-US")} د.ع`;
+  const words: Record<string, string> = {
+    "{الاسم}": o.customer.name, "{الطلب}": o.ref, "{المتجر}": company || "متجرنا", "{المرحلة}": stageOf(o.status).label,
+    "{المجموع}": money(o.total), "{العربون}": money(o.deposit), "{المبلغ}": money(remaining(o)), "{الموعد}": o.eta || "قريباً", "{التتبع}": o.tracking || "—",
+  };
+  let text = (s.messages[o.status] || DEFAULT_MESSAGES[o.status]).replace(/\{[^{}]+\}/g, (w) => words[w] ?? w);
+  if (trackLink && o.shopId && !["delivered", "cancelled", "returned"].includes(o.status)) text += `\nتتبّع طلبك برقم هاتفك: ${trackLink}`;
+  return text;
+}
+
+/** The customer was told about the order's current stage (shown in its history). */
+export function markNotified(id: string) {
+  const o = getOrder(id);
+  if (!o || !o.history.length) return;
+  const h = [...o.history];
+  h[h.length - 1] = { ...h[h.length - 1], notified: Date.now() };
+  putOrder({ ...o, history: h });
+}
+/** Was the customer told about the stage the order is at now? */
+export const notifiedNow = (o: Order) => !!o.history[o.history.length - 1]?.notified;

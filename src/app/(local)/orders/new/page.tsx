@@ -5,12 +5,21 @@ import { useRouter } from "next/navigation";
 import { PackagePlus, Store, Globe, Link2, Plus, Trash2, Search, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { itemRows, getLabs } from "@/lib/supply/store";
+import { expiringSoon } from "@/lib/supply/analytics";
+import { getPrefs } from "@/lib/supply/prefs";
 import { GOVERNORATES } from "@/lib/governorates";
 import {
   getOrder, saveOrder, getPlatforms, getOrdersSettings, priceForeign, platformFromUrl, deliveryFeeFor, platformOf,
   SOURCES, CHANNELS, CURRENCIES, type OrderSource, type Channel, type OrderLine, type Platform,
 } from "@/lib/orders/store";
 import { PageTitle, Panel, iqd, inp, btn, btnGhost } from "@/components/orders/ui";
+
+/** A stock product's nearest expiry, when within the warning days (expired: negative days). */
+const ExpiryTag = ({ days }: { days?: number }) => days == null ? null : (
+  <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-semibold", days < 0 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800")} data-testid="expiry-tag">
+    {days < 0 ? "منتهي الصلاحية" : days === 0 ? "ينتهي اليوم" : `ينتهي خلال ${days} يوم`}
+  </span>
+);
 
 type Line = Partial<OrderLine> & { key: string; kind: OrderLine["kind"]; name: string; qty: number; unitPrice: number; priceSet?: boolean };
 const key = () => Math.random().toString(36).slice(2);
@@ -36,6 +45,7 @@ export default function NewOrderPage() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [items, setItems] = useState<ReturnType<typeof itemRows>>([]);
   const [customers, setCustomers] = useState<{ name: string; phone?: string; city?: string }[]>([]);
+  const [expiry, setExpiry] = useState<Map<string, number>>(new Map());
 
   useEffect(() => {
     // The order to edit and this device's lists are read once the page is on screen.
@@ -44,6 +54,9 @@ export default function NewOrderPage() {
     /* eslint-disable react-hooks/set-state-in-effect */
     setPlatforms(getPlatforms().filter((p) => p.active));
     setItems(itemRows().filter((i) => i.is_active));
+    const soon = new Map<string, number>();
+    for (const r of expiringSoon(getPrefs().expiryWarnDays)) if (!soon.has(r.item_id)) soon.set(r.item_id, r.days);
+    setExpiry(soon);
     setCustomers(getLabs().map((l) => ({ name: l.name, phone: l.phone, city: l.city })));
     if (src === "supplier" || src === "link") setSource(src);
     const o = edit ? getOrder(edit) : undefined;
@@ -163,7 +176,7 @@ export default function NewOrderPage() {
                 <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-auto rounded-xl border border-line bg-surface shadow-lg">
                   {found.map((it) => (
                     <li key={it.id}><button type="button" onClick={() => addStock(it)} className="flex w-full items-center gap-2 px-3 py-2 text-right text-sm hover:bg-canvas">
-                      <span className="flex-1 truncate">{it.name} <span className="text-xs text-muted">{it.device_name}</span></span>
+                      <span className="flex-1 truncate">{it.name} <span className="text-xs text-muted">{it.device_name}</span> <ExpiryTag days={expiry.get(it.id)} /></span>
                       <span className={cn("text-xs", it.quantity > 0 ? "text-muted" : "text-red-600")}>المتوفر {it.quantity}</span>
                       <span className="tabular-nums">{iqd(it.price)}</span>
                     </button></li>
@@ -183,7 +196,7 @@ export default function NewOrderPage() {
                     </div>
                     {l.kind === "stock" ? (
                       <div className="grid gap-2 sm:grid-cols-[1fr_90px_130px_1fr]">
-                        <div className="self-center font-medium">{l.name}</div>
+                        <div className="self-center font-medium">{l.name} {l.itemId && <ExpiryTag days={expiry.get(l.itemId)} />}</div>
                         <label className="text-xs text-muted">العدد<input value={l.qty} onChange={(e) => set(l.key, { qty: Math.max(1, Number(e.target.value) || 1) })} inputMode="numeric" className={`mt-1 ${inp}`} aria-label={`عدد السطر ${i + 1}`} /></label>
                         <label className="text-xs text-muted">السعر (د.ع)<input value={l.unitPrice} onChange={(e) => set(l.key, { unitPrice: Number(e.target.value) || 0 })} inputMode="numeric" className={`mt-1 ${inp}`} aria-label={`سعر السطر ${i + 1}`} /></label>
                         <label className="text-xs text-muted">الخيار (اللون، المقاس…)<input value={l.options ?? ""} onChange={(e) => set(l.key, { options: e.target.value })} className={`mt-1 ${inp}`} /></label>

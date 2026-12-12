@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { licensingEnabled, deviceFromToken } from "@/lib/license/server";
 import { LabDbError, toLabError } from "@/lib/sync/pg";
-import { cleanShop, shopStore, writeShop } from "@/lib/orders/server";
+import { cleanPhotos, cleanShop, shopStore, writePhotos, writeShop } from "@/lib/orders/server";
 import { hubKeyMatches, hubOn } from "@/lib/sync/hub";
 import { HUB_LID } from "@/lib/reps/hub";
 
@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
       const s = cleanShop(b.state);
       if (!s) return json({ ok: false, error: "bad_request" }, 400);
       await writeShop(q, s);
+      await writePhotos(q, cleanPhotos(b.photos, s));
       return json({ ok: true, at: s.at, lid: who.lid });
     }
     if (b.op === "orders") {
