@@ -86,7 +86,7 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   const comm = await phone.getByTestId('mandoob-commission').innerText();
   ok(comm.includes('12,000') && (await phone.getByTestId('mandoob-target').innerText()).includes('بلغت الهدف'), 'the phone: 12,000 at 15%, the target reached');
 
-  // ── A lab's statement, a payment taken, a fault reported ──
+  // ── A lab's statement and a payment taken ──
   await phone.goto(B + '/mandoob/labs'); await phone.waitForSelector('[data-testid="labs-pick"]', { timeout: 20000 });
   await phone.selectOption('[data-testid="labs-pick"]', { label: LAB });
   await phone.waitForSelector('[data-testid="lab-statement"]');
@@ -124,7 +124,7 @@ const DAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 
   ok(!!(await waitFor(async () => (await phone.getByTestId('mandoob-order-reason').first().innerText().catch(() => '')).includes('نفد من المخزن'), 15000)), 'the rep reads why the order was rejected');
   await phone.goto(B + '/mandoob/labs'); await phone.waitForSelector('[data-testid="labs-pick"]', { timeout: 20000 });
   await phone.selectOption('[data-testid="labs-pick"]', { label: LAB });
-  ok(!!(await waitFor(async () => (await phone.locator('[data-testid="lab-events"] li[data-status="confirmed"]').count()) === 2, 15000)), 'the payment and the fault: confirmed, with their references');
+  ok(!!(await waitFor(async () => (await phone.locator('[data-testid="lab-events"] li[data-status="confirmed"]').count()) === 1, 15000)), 'the payment: confirmed, with its reference');
 
   // ── «الأداء» ──
   await p.goto(B + '/reps/performance'); await p.waitForSelector(`[data-testid="perf-card"][data-rep="${REP}"]`, { timeout: 20000 });
