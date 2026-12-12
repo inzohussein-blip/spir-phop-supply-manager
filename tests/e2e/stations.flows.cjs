@@ -1,4 +1,4 @@
-// Sales, letters, purchasing and staff: a record is saved, survives a reload, and comes back
+// Sales, purchasing and staff: a record is saved, survives a reload, and comes back
 // from a backup restored in a clean browser.
 const { B, ok, launch, done, kv, resetLocal, sellTo, saleLabs } = require('./lib.cjs');
 (async () => {
@@ -51,17 +51,6 @@ const { B, ok, launch, done, kv, resetLocal, sellTo, saleLabs } = require('./lib
   const salFile = await backup('/station/settings#data', 'تصدير نسخة احتياطية');
   const q3 = await restore('/station/settings#data', salFile, 'input[aria-label="ملف النسخة الاحتياطية"]');
   ok((await saleLabs(q3)).includes('زبون النسخة الاحتياطية') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'Test Kit') && ((await kv(q3, 'station.items.v1')) || []).some((i) => i.name === 'منتج الفحص'), 'sales: backup restores the sale, the lab and the items (with the one bought in purchasing — the stock is shared)');
-
-  // ── Authorization letters ──
-  await p.goto(B + '/station/letters/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر الفحص');
-  await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل الفحص');
-  await p.click('[data-testid="letter-form"] button:has-text("حفظ")'); await p.waitForURL(/\/letters\/view\//);
-  await p.reload(); await p.waitForTimeout(1500);
-  ok((await p.locator('#doc-sheet').innerText()).includes('مخوّل الفحص'), 'letters: letter saved and kept after reload');
-  const letFile = await backup('/station/settings#letters', 'تصدير نسخة كتب التخويل');
-  const q4 = await restore('/station/settings#letters', letFile, 'input[aria-label="ملف نسخة كتب التخويل"]');
-  ok(((await kv(q4, 'letters.letters.v1')) || []).some((l) => l.authorized_name === 'مخوّل الفحص'), 'letters: backup restores the letter');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();

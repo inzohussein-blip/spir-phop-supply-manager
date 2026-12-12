@@ -2,7 +2,7 @@
 // without a server error or a page error; a lab, an item and a sale are saved through the server
 // actions; the company's name and logo (Settings) show on the panel, the invoice and the sign-in page.
 const { B, ok, launch, done, settled } = require('./lib.cjs');
-const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports', '/authorizations', '/authorizations/new',
+const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports',
   '/users', '/audit', '/settings', '/debts', '/trash', '/quotes', '/returns', '/pricing', '/today', '/analysis', '/receiving', '/stocktake', '/reorder', '/forecast', '/rep', '/cashbox', '/expenses', '/profit', '/stock-value', '/suppliers', '/purchase-orders', '/purchase-orders/new', '/purchase-orders/new?from=reorder', '/deliveries', '/calendar', '/calendar?v=day', '/staff', '/approvals', '/approvals?s=', '/insights', '/tools', '/import', '/history', '/stations-link'];
 (async () => {
   const b = await launch();
@@ -56,16 +56,10 @@ const routes = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/repo
   await p.goto(B + '/?range=all');
   ok((await p.locator('main').innerText()).includes(`Device ${stamp}`), 'the dashboard shows the device');
 
-  // An authorization letter, then the record pages behind the lists.
-  await p.goto(B + '/authorizations/new');
-  await p.fill('[data-testid="letter-form"] input[name=recipient]', 'متجر اللوحة');
-  await p.fill('[data-testid="letter-form"] input[name=authorized_name]', 'مخوّل اللوحة');
-  await p.click('[data-testid="letter-form"] button:has-text("حفظ")');
-  await p.waitForURL(/\/authorizations\/[0-9a-f-]{36}$/, { timeout: 20000 });
-  const letterPath = new URL(p.url()).pathname;
+  // The record pages behind the lists.
   bad.length = 0;
-  for (const r of [salePath, letterPath]) await visit(r);
-  ok(bad.length === 0, 'record pages open (invoice, letter)' + (bad.length ? ': ' + bad.join(', ') : ''));
+  for (const r of [salePath]) await visit(r);
+  ok(bad.length === 0, 'record pages open (invoice)' + (bad.length ? ': ' + bad.join(', ') : ''));
 
   // The company's own name and logo (Settings): on the panel, the invoice and the sign-in page.
   const NAME = 'شركة النور للتجهيزات';

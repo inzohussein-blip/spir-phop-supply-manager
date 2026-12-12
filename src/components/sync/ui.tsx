@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { Store, FileBarChart, BarChart3, FileSignature, Cpu, ShoppingCart, Users, Smartphone, type LucideIcon } from "lucide-react";
+import { Store, FileBarChart, BarChart3, ShoppingBag, Cpu, ShoppingCart, Users, Smartphone, type LucideIcon } from "lucide-react";
 
 /** The stations the sync carries, with their look (the same colours as on the welcome page). */
 export const STATION_META: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   station: { label: "محطة البيع", icon: Store, color: "#1d4ed8" },
   accounts: { label: "الحسابات والإحصائيات", icon: FileBarChart, color: "#059669" },
   stats: { label: "الإحصائيات", icon: BarChart3, color: "#4f46e5" },
-  orders: { label: "الطلبات أونلاين", icon: FileSignature, color: "#e11d48" },
+  orders: { label: "الطلبات أونلاين", icon: ShoppingBag, color: "#e11d48" },
   guide: { label: "دليل المنتجات", icon: Cpu, color: "#0891b2" },
   purchasing: { label: "المشتريات", icon: ShoppingCart, color: "#d97706" },
   roster: { label: "الكادر والدوام", icon: Users, color: "#0284c7" },

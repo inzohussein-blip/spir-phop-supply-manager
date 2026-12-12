@@ -14,7 +14,7 @@ const LAB = 'زبون القاعدة الخاصة ' + TAG;
 const LAB2 = 'زبون الجار ' + TAG;
 const LAB_T = 'زبون تجريبي ' + TAG;
 const SAMPLE = 'زينب علي'; // a lab in the site's old shared data (seed)
-const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports', '/authorizations', '/authorizations/new',
+const ROUTES = ['/', '/pos', '/sales', '/labs', '/inventory', '/devices', '/reports',
   '/users', '/audit', '/settings'];
 
 (async () => {

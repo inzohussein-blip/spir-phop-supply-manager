@@ -73,26 +73,6 @@ const { B, ok, launch, done, ymdBaghdad: ymd, settled } = require('./lib.cjs');
   await p.waitForURL(/\/sales\/[0-9a-f-]{36}$/, { timeout: 20000 });
   ok((await stock()) === s0 - 3, 'the invoice takes the 3 kits');
 
-  // ── The panel's authorization letter: the fuller letter, cancel, issue again ──
-  await p.goto(B + '/authorizations/new'); await p.waitForSelector('[data-testid="letter-form"]', { timeout: 20000 });
-  const lf = p.getByTestId('letter-form');
-  await lf.locator('input[name=recipient]').fill('متجر اللوحة الكامل');
-  await lf.locator('select[name=from_gov]').selectOption('بغداد'); await lf.locator('select[name=to_gov]').selectOption('النجف');
-  await lf.locator('input[name=authorized_name]').fill('سائق اللوحة'); await lf.locator('input[name=plate]').fill('نجف 555');
-  await lf.locator('input[aria-label="المنتج 1"]').fill(ITEM); await lf.locator('input[aria-label="الكمية 1"]').fill('4');
-  await lf.getByRole('button', { name: /حفظ/ }).click();
-  await p.waitForURL(/\/authorizations\/[0-9a-f-]{36}$/, { timeout: 20000 });
-  const lt = await p.locator('#doc-sheet').first().innerText();
-  ok(lt.includes('من محافظة بغداد إلى محافظة النجف') && lt.includes('نجف 555') && lt.includes(ITEM) && lt.includes('يسري هذا التخويل'), 'panel letter: route, plate, items and validity');
-  await p.click('[data-testid="letter-cancel"]');
-  await p.waitForFunction(() => document.querySelector('[data-testid="letter-view-state"]')?.textContent?.includes('ملغى'), null, { timeout: 15000 }).catch(() => {});
-  ok(await p.locator('[data-testid="letter-cancelled"]').count() === 1, 'panel letter: cancelled, «ملغى» across the page');
-  const first = p.url();
-  await p.click('[data-testid="letter-reissue"]'); await p.waitForURL((u) => /\/authorizations\/[0-9a-f-]{36}$/.test(u.pathname) && u.href !== first, { timeout: 20000 });
-  ok((await p.getByTestId('letter-view-state').innerText()).includes('ساري'), 'panel letter: issued again, in force');
-  await p.goto(B + '/authorizations?state=cancelled');
-  ok(await p.locator('tr', { hasText: 'متجر اللوحة الكامل' }).count() >= 1, 'panel letters: filtered by state');
-
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   done();

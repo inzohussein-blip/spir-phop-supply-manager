@@ -28,14 +28,14 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
   await p.waitForSelector('[data-testid="guide-device-name"]', { timeout: 20000 });
   await p.click('a:has-text("تعديل")'); await p.waitForSelector('[data-testid="guide-name"]', { timeout: 20000 });
   await p.click('[data-testid="guide-add-test"]');
-  await p.fill('input[placeholder="اسم المكوّن"]', 'فحص الدليل');
-  await p.fill('input[placeholder="WBC"]', 'GT1');
+  await p.fill('input[placeholder="اسم المكوّن"]', 'نياسيناميد الدليل');
+  await p.fill('input[placeholder="Niacinamide"]', 'Niacinamide');
   await p.click('[data-testid="guide-save"]'); await p.waitForURL(/\/guide\/device\//, { timeout: 15000 });
 
   await p.click('[data-testid="guide-tab-materials"]');
   ok((await p.getByTestId('guide-station-materials').innerText()).includes('Test Kit'), 'guide: materials come from the sales station');
   await p.click('[data-testid="guide-tab-tests"]');
-  ok((await p.getByTestId('guide-tests').innerText()).includes('فحص الدليل'), 'guide: the supported test is shown');
+  ok((await p.getByTestId('guide-tests').innerText()).includes('نياسيناميد الدليل'), 'guide: the ingredient is shown');
   const saved = ((await kv(p, 'guide.devices.v1')) || []).find((d) => d.name === 'Test Device');
   ok(saved && saved.version === 2 && saved.tests.length === 1, 'guide: saved with a new version');
 
@@ -46,7 +46,7 @@ const { B, ok, launch, done, kv, resetLocal, sellTo } = require('./lib.cjs');
 
   // Printed guide of one device.
   await p.emulateMedia({ media: 'print' });
-  ok((await p.locator('.sop-doc').innerText()).includes('فحص الدليل'), 'guide: printed device guide carries the test');
+  ok((await p.locator('.sop-doc').innerText()).includes('نياسيناميد الدليل'), 'guide: the printed guide carries the ingredient');
   await p.emulateMedia({ media: 'screen' });
 
   // Whole manual.
