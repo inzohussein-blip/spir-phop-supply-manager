@@ -26,6 +26,16 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR
   const st = await kv(p, 'orders.settings.v1');
   ok(st && st.messages && /نورتنا/.test(st.messages.delivered || ''), 'the message of a stage is saved in the shop\'s words');
 
+  // The market dollar, typed in Arabic digits with a thousands separator; the others follow from it.
+  await p.goto(B + '/orders/platforms');
+  await p.fill('[aria-label="سعر USD"]', '١٬٦٢٠');
+  await p.click('[data-testid="rates-from-usd"]');
+  ok(await p.inputValue('[aria-label="سعر AED"]') === String(Math.round(1620 / 3.6725)), 'the other currencies are worked out from the dollar (AED pegged)');
+  await p.click('[data-testid="rates-save"]');
+  await p.waitForTimeout(200);
+  const rs = await kv(p, 'orders.settings.v1');
+  ok(rs.rates.USD === 1620 && rs.rates_at > 0, `a rate typed in Arabic digits is read (${rs.rates.USD})`);
+
   // A courier.
   await p.goto(B + '/orders/delivery');
   await p.fill('[aria-label="اسم شركة التوصيل"]', 'توصيل السريع');
@@ -43,10 +53,20 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR
   if (await p.locator('[data-testid="order-line"]').count() === 0) await p.click('[data-testid="add-ext"]');
   await p.fill('[aria-label="رابط السطر 1"]', 'https://www.amazon.com/dp/B00SERUM');
   await p.fill('[aria-label="اسم السطر 1"]', 'Niacinamide Serum');
-  await p.fill('[aria-label="سعر الموقع للسطر 1"]', '12');
+  await p.locator('[aria-label="سعر الموقع للسطر 1"]').pressSequentially('12.99');
+  ok(await p.inputValue('[aria-label="سعر الموقع للسطر 1"]') === '12.99', 'a decimal supplier price can be typed (12.99)');
+  ok(/1,620/.test(await p.innerText('[data-testid="rates-note"]')), 'the dollar rate in use is shown on the order');
   await p.waitForTimeout(200);
   await p.click('[data-testid="order-save"]');
   await p.waitForURL(/\/orders\/view\?id=/);
+  let o0 = (await kv(p, 'orders.orders.v1'))[0];
+  ok(o0.lines[0].foreignPrice === 12.99 && o0.lines[0].rate === 1620, 'priced at the saved rate');
+  // Bought later at a higher market rate: the cost is worked out again, the customer's price stays.
+  await p.fill('[aria-label="سعر الصرف الفعلي"]', '1700');
+  await p.locator('[aria-label="سعر الصرف الفعلي"]').blur();
+  await p.waitForTimeout(200);
+  const o1 = (await kv(p, 'orders.orders.v1'))[0];
+  ok(o1.lines[0].rate === 1700 && o1.costTotal > o0.costTotal && o1.total === o0.total, `the actual purchase rate updates the cost only (${o0.costTotal} → ${o1.costTotal})`);
 
   // Its expiry, written before it arrives; its courier.
   const exp = plusDays(10);

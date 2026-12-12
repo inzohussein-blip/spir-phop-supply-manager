@@ -200,7 +200,33 @@ export const CURRENCIES: { code: string; label: string }[] = [
   { code: "TRY", label: "ليرة تركية" }, { code: "AED", label: "درهم إماراتي" }, { code: "SAR", label: "ريال سعودي" },
   { code: "EUR", label: "يورو" }, { code: "GBP", label: "جنيه إسترليني" }, { code: "JPY", label: "ين ياباني" }, { code: "IQD", label: "دينار عراقي" },
 ];
-export const DEFAULT_RATES: Record<string, number> = { USD: 1500, CNY: 205, KRW: 1.1, TRY: 45, AED: 410, SAR: 400, EUR: 1650, GBP: 1950, JPY: 10, IQD: 1 };
+/**
+ * About how many units of each currency one US dollar buys (AED and SAR are pegged; the others move
+ * and are only a starting point). The shop knows its dollar rate in dinars (the market rate it buys
+ * at), and the other currencies follow from it.
+ */
+export const PER_USD: Record<string, number> = { USD: 1, CNY: 7.1, KRW: 1400, TRY: 43, AED: 3.6725, SAR: 3.75, EUR: 0.86, GBP: 0.75, JPY: 150 };
+/** Every currency's rate in dinars from the dollar's (rounded sensibly: whole dinars, or 2 decimals below 10). */
+export function ratesFromUsd(usd: number): Record<string, number> {
+  const out: Record<string, number> = { IQD: 1 };
+  for (const [k, per] of Object.entries(PER_USD)) { const v = usd / per; out[k] = v >= 10 ? Math.round(v) : Math.round(v * 100) / 100; }
+  return out;
+}
+/** The market dollar in Iraq is usually 1,600–1,700 dinars (the central bank's 1,520–1,560 is not what a shop buys at). */
+export const DEFAULT_RATES: Record<string, number> = ratesFromUsd(1650);
+/** After this many days the rates are shown as old (the market dollar moves every day). */
+export const RATES_OLD_DAYS = 3;
+/** Days since the rates were last saved (null: never saved — still the defaults). */
+export const ratesAge = (s: Pick<OrdersSettings, "rates_at">, now = Date.now()) => (s.rates_at ? Math.floor((now - s.rates_at) / 86_400_000) : null);
+
+/** A number typed by hand: Arabic digits (١٦٥٠), thousands separators (1,650 / ١٬٦٥٠) and the Arabic decimal comma (١٢٫٥) are read too. */
+export function parseNum(v: unknown): number {
+  const t = String(v ?? "").trim()
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+    .replace(/٫/g, ".").replace(/[,٬\s]/g, "");
+  const n = Number(t);
+  return t && Number.isFinite(n) ? n : NaN;
+}
 
 /** The next stages an order can move to from where it is. */
 export function nextStages(o: Pick<Order, "status" | "source">): OrderStatus[] {
@@ -410,7 +436,8 @@ export function saveOrder(input: OrderInput): { ok: boolean; id?: string; error?
       const calc = foreign && cur3 ? priceForeign(foreign, cur3, plat, s) : null;
       lines.push({
         id: l.id ?? newId(), kind: "ext", itemId: l.itemId, name: nm || url!, url, platformId: plat?.id ?? l.platformId, options: l.options?.trim().slice(0, 120) || undefined, qty,
-        foreignPrice: foreign, currency: cur3, rate: calc?.rate ?? l.rate,
+        // The rate the line was priced at (kept when the order is edited later), else today's.
+        foreignPrice: foreign, currency: cur3, rate: Number(l.rate) > 0 ? Number(l.rate) : calc?.rate,
         unitCost: Math.max(0, Math.round(Number(l.unitCost ?? calc?.cost ?? 0) || 0)),
         unitPrice: Math.max(0, Math.round(Number(l.unitPrice) || calc?.price || 0)),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(String(l.expiry ?? cur?.lines.find((x) => x.id === l.id)?.expiry ?? "")) ? { expiry: String(l.expiry ?? cur?.lines.find((x) => x.id === l.id)?.expiry) } : {}),
@@ -458,6 +485,27 @@ export function setOrderInfo(id: string, v: Partial<Pick<Order, "supplierRef" | 
     ...(v.deposit !== undefined ? { deposit: Math.max(0, Math.min(o.total, Math.round(Number(v.deposit) || 0))) } : {}),
     ...(v.notes !== undefined ? { notes: String(v.notes).slice(0, 1000) } : {}),
   });
+}
+
+/**
+ * The rate the products were actually bought at (the market dollar moves between the order and the
+ * purchase): each supplier line's cost is worked out again at it, so the profit is the real one.
+ * The selling prices the customer agreed to stay as they are.
+ */
+export function setActualRate(id: string, rate: number): { ok: boolean; error?: string } {
+  const o = getOrder(id);
+  if (!o) return { ok: false, error: "الطلب غير موجود" };
+  if (o.received) return { ok: false, error: "دخلت منتجاته المخزن بكلفتها — لا تتغيّر" };
+  if (!(rate > 0)) return { ok: false, error: "اكتب سعر صرف صحيحاً" };
+  const s = getOrdersSettings();
+  const lines = o.lines.map((l) => {
+    if (l.kind !== "ext" || !l.foreignPrice || !l.currency || l.currency === "IQD") return l;
+    const calc = priceForeign(l.foreignPrice, l.currency, platformOf(l.platformId), { ...s, rates: { ...s.rates, [l.currency]: rate } });
+    return { ...l, rate, unitCost: calc.cost };
+  });
+  const costTotal = lines.reduce((a, l) => a + l.qty * l.unitCost, 0);
+  putOrder({ ...o, lines, costTotal, updated_at: Date.now() });
+  return { ok: true };
 }
 
 /** A supplier product's expiry date, written before it arrives (its batch enters the stock with it). */

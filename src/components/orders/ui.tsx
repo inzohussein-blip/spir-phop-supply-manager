@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { stageOf, flowOf, type Order, type OrderStatus } from "@/lib/orders/store";
+import { stageOf, flowOf, ratesAge, RATES_OLD_DAYS, type Order, type OrderStatus, type OrdersSettings } from "@/lib/orders/store";
 
 export const inp = "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand";
 export const btn = "inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50";
@@ -62,5 +62,18 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
       <div className={cn("mt-1 text-xl font-bold tabular-nums", tone)}>{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-muted">{hint}</div>}
     </div>
+  );
+}
+
+/** The dollar's rate the prices use, and a warning when it was not updated for days. */
+export function RatesNote({ s }: { s: Pick<OrdersSettings, "rates" | "rates_at"> }) {
+  const age = ratesAge(s);
+  const old = age == null || age >= RATES_OLD_DAYS;
+  return (
+    <p className={cn("mb-4 rounded-lg px-3 py-2 text-xs", old ? "bg-amber-50 text-amber-900" : "bg-canvas text-muted")} data-testid="rates-note">
+      سعر الدولار في التسعير: <b className="tabular-nums">{(s.rates.USD ?? 0).toLocaleString("en-US")}</b> د.ع
+      {age == null ? " — لم تحفظ سعرك بعد (هذا سعر تقريبي)." : old ? ` — آخر تحديث قبل ${age} يوم، والسعر عند التجار يتغيّر يومياً.` : ` — حُدّث ${age === 0 ? "اليوم" : `قبل ${age} يوم`}.`}
+      {old && <> <a href="/orders/platforms" className="font-semibold underline">حدّثه الآن</a></>}
+    </p>
   );
 }

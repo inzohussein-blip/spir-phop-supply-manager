@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
 import { getSettings } from "@/lib/supply/store";
 import {
-  getOrder, nextStages, setStatus, setOrderInfo, setLineExpiry, markCollected, markNotified, notifiedNow, deleteOrder, stageOf, statusMessage, remaining, invoiceRef,
+  getOrder, nextStages, setStatus, setOrderInfo, setLineExpiry, setActualRate, parseNum, markCollected, markNotified, notifiedNow, deleteOrder, stageOf, statusMessage, remaining, invoiceRef,
   platformOf, getCouriers, SOURCES, CHANNELS, type Order, type OrderStatus, type Courier,
 } from "@/lib/orders/store";
 import { shopLink } from "@/lib/orders/shop";
@@ -117,6 +117,23 @@ export default function OrderViewPage() {
                 <label className="text-sm">رقم التتبع<input defaultValue={o.tracking ?? ""} onBlur={(e) => info({ tracking: e.target.value })} className={`mt-1 ${inp}`} dir="ltr" aria-label="رقم التتبع" /></label>
                 <label className="text-sm">الوصول المتوقع<input type="date" defaultValue={o.eta ?? ""} onChange={(e) => info({ eta: e.target.value })} className={`mt-1 ${inp}`} aria-label="الوصول المتوقع" /></label>
               </div>
+              {(() => {
+                const fx = o.lines.filter((l) => l.kind === "ext" && l.foreignPrice && l.currency && l.currency !== "IQD");
+                if (!fx.length) return null;
+                const cur = [...new Set(fx.map((l) => l.currency))];
+                const used = [...new Set(fx.map((l) => l.rate).filter(Boolean))];
+                return (
+                  <div className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm" data-testid="order-actual-rate">
+                    <div className="text-xs text-muted">سُعِّر الطلب على سعر صرف {used.map((r) => (r ?? 0).toLocaleString("en-US")).join(" / ") || "—"} د.ع لكل {cur.join("، ")}. إن اشتريت بسعر آخر اكتبه هنا لتُحسب الكلفة والربح الحقيقيان (سعر البيع للزبون لا يتغيّر).</div>
+                    {!o.received && cur.length === 1 && (
+                      <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">سعر الصرف الفعلي عند الشراء (1 {cur[0]})
+                        <input defaultValue="" placeholder={String(used[0] ?? "")} inputMode="decimal" dir="ltr" className={`${inp} w-32`} aria-label="سعر الصرف الفعلي"
+                          onBlur={(e) => { if (!e.target.value.trim()) return; const r = setActualRate(o.id, parseNum(e.target.value)); setMsg(r.ok ? "أُعيد حساب الكلفة والربح بسعر الشراء الفعلي." : r.error ?? ""); e.target.value = ""; reload(); }} />
+                      </label>
+                    )}
+                  </div>
+                );
+              })()}
               {o.lines.some((l) => l.kind === "ext") && (
                 <div className="mt-3" data-testid="order-expiry">
                   <div className="mb-1 text-xs font-semibold text-muted">تاريخ انتهاء الصلاحية (للعناية بالبشرة والمواد التي تنتهي) — يدخل المخزن مع المنتج</div>

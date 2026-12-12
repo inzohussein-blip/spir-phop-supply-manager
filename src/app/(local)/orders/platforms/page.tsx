@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Globe, Plus, Pencil, Trash2, X, ExternalLink, Coins } from "lucide-react";
-import { getPlatforms, savePlatform, deletePlatform, getOrdersSettings, saveOrdersSettings, CURRENCIES, type Platform } from "@/lib/orders/store";
+import { getPlatforms, savePlatform, deletePlatform, getOrdersSettings, saveOrdersSettings, parseNum, ratesFromUsd, ratesAge, RATES_OLD_DAYS, CURRENCIES, type Platform } from "@/lib/orders/store";
 import { PageTitle, Panel, inp, btn, btnGhost } from "@/components/orders/ui";
 
 const empty = { name: "", country: "", currency: "USD", url: "", shipPct: "10", shipFlat: "2000", customsPct: "0", days: "14", notes: "" };
@@ -31,10 +31,23 @@ export default function PlatformsPage() {
     setF({ ...empty }); setEditId(null); setErr(""); reload();
   }
   function saveRates() {
-    const clean = Object.fromEntries(Object.entries(rates).map(([k, v]) => [k, Number(v)]).filter(([, v]) => Number(v) > 0));
+    const bad = Object.entries(rates).filter(([k, v]) => k !== "IQD" && String(v).trim() && !(parseNum(v) > 0)).map(([k]) => k);
+    if (bad.length) { setMsg(`سعر غير صحيح: ${bad.join("، ")}`); return; }
+    const clean = Object.fromEntries(Object.entries(rates).map(([k, v]) => [k, parseNum(v)]).filter(([, v]) => Number(v) > 0));
+    const usd = Number(clean.USD);
+    // A dollar far outside the market's range is most likely a typo (an extra or missing zero).
+    if (usd && (usd < 1000 || usd > 3000) && !window.confirm(`سعر الدولار ${usd.toLocaleString("en-US")} دينار؟ سعر السوق عادةً بين 1,600 و1,700.`)) return;
     saveOrdersSettings({ rates: clean as Record<string, number> });
     setMsg("حُفظت أسعار الصرف — الطلبات الجديدة تُسعَّر بها.");
     reload();
+  }
+  /** The other currencies worked out from the dollar's rate typed here. */
+  function fromUsd() {
+    const usd = parseNum(rates.USD);
+    if (!(usd > 0)) { setMsg("اكتب سعر الدولار أولاً."); return; }
+    const all = ratesFromUsd(usd);
+    setRates(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, String(v)])));
+    setMsg("حُسبت العملات الأخرى من سعر الدولار (تقريبية عدا الدرهم والريال) — راجعها ثم اضغط «حفظ».");
   }
 
   return (
@@ -42,7 +55,8 @@ export default function PlatformsPage() {
       <PageTitle icon={<Globe />} title="المورّدون وأسعار الصرف" subtitle="المواقع التي تشتري منها لزبائنك (أمازون، شي إن، علي بابا، أوليف يونغ…) بعملة كل موقع وكلفة شحنه، وأسعار الصرف بالدينار." />
 
       <Panel title="أسعار الصرف" icon={<Coins className="size-4 text-amber-600" />} className="mb-4" testid="rates">
-        <p className="mb-3 text-xs text-muted">كم ديناراً تساوي وحدة واحدة من كل عملة — اكتب السعر الذي تشتري به فعلاً (سعر السوق عند التجار، لا سعر البنك المركزي)، فهو الذي يحدد كلفتك وربحك. {ratesAt ? `آخر تحديث: ${new Date(ratesAt).toLocaleString("en-GB")}.` : "حدّثها كلما تغيّر سعر الصرف."}</p>
+        <p className="mb-3 text-xs text-muted">كم ديناراً تساوي وحدة واحدة من كل عملة — اكتب السعر الذي تشتري به فعلاً (سعر السوق عند التجار، لا سعر البنك المركزي)، فهو الذي يحدد كلفتك وربحك. {ratesAt ? `آخر تحديث: ${new Date(ratesAt).toLocaleString("en-GB")}.` : "لم تُحفظ بعد — هذه أسعار تقريبية، اكتب سعرك."}</p>
+        {(() => { const age = ratesAge({ rates_at: ratesAt }); return age != null && age >= RATES_OLD_DAYS ? <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="rates-old">مرّ {age} يوم على آخر تحديث — سعر الدولار عند التجار يتغيّر يومياً، حدّثه قبل تسعير طلبات جديدة.</p> : null; })()}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {CURRENCIES.filter((c) => c.code !== "IQD").map((c) => (
             <label key={c.code} className="text-sm">1 {c.code} <span className="text-xs text-muted">({c.label})</span>
@@ -50,7 +64,7 @@ export default function PlatformsPage() {
             </label>
           ))}
         </div>
-        <div className="mt-3 flex items-center gap-2"><button onClick={saveRates} className={btn} data-testid="rates-save">حفظ أسعار الصرف</button>{msg && <span className="text-xs text-brand-dark">{msg}</span>}</div>
+        <div className="mt-3 flex flex-wrap items-center gap-2"><button onClick={saveRates} className={btn} data-testid="rates-save">حفظ أسعار الصرف</button><button onClick={fromUsd} className={btnGhost} data-testid="rates-from-usd">حساب باقي العملات من الدولار</button>{msg && <span className="text-xs text-brand-dark">{msg}</span>}</div>
       </Panel>
 
       <Panel title={editId ? "تعديل مورّد" : "إضافة مورّد"} className="mb-4" actions={editId && <button onClick={() => { setEditId(null); setF({ ...empty }); }} className="inline-flex items-center gap-1 text-xs text-muted"><X className="size-3.5" /> إلغاء</button>}>

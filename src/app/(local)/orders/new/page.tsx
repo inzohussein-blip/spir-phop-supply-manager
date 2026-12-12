@@ -9,10 +9,10 @@ import { expiringSoon } from "@/lib/supply/analytics";
 import { getPrefs } from "@/lib/supply/prefs";
 import { GOVERNORATES } from "@/lib/governorates";
 import {
-  getOrder, saveOrder, getPlatforms, getOrdersSettings, priceForeign, platformFromUrl, deliveryFeeFor, platformOf,
+  getOrder, saveOrder, getPlatforms, getOrdersSettings, priceForeign, platformFromUrl, deliveryFeeFor, platformOf, parseNum,
   SOURCES, CHANNELS, CURRENCIES, type OrderSource, type Channel, type OrderLine, type Platform,
 } from "@/lib/orders/store";
-import { PageTitle, Panel, iqd, inp, btn, btnGhost } from "@/components/orders/ui";
+import { PageTitle, Panel, RatesNote, iqd, inp, btn, btnGhost } from "@/components/orders/ui";
 
 /** A stock product's nearest expiry, when within the warning days (expired: negative days). */
 const ExpiryTag = ({ days }: { days?: number }) => days == null ? null : (
@@ -21,7 +21,8 @@ const ExpiryTag = ({ days }: { days?: number }) => days == null ? null : (
   </span>
 );
 
-type Line = Partial<OrderLine> & { key: string; kind: OrderLine["kind"]; name: string; qty: number; unitPrice: number; priceSet?: boolean };
+/** `foreignText`: the supplier's price as typed (so «12.» can become «12.99»). */
+type Line = Partial<OrderLine> & { key: string; kind: OrderLine["kind"]; name: string; qty: number; unitPrice: number; priceSet?: boolean; foreignText?: string };
 const key = () => Math.random().toString(36).slice(2);
 const SOURCE_ICON = { stock: Store, supplier: Globe, link: Link2 };
 
@@ -119,6 +120,7 @@ export default function NewOrderPage() {
     <div>
       <PageTitle icon={<PackagePlus />} title={id ? "تعديل الطلب" : "طلب جديد"} subtitle="اختر نوع الطلب، ثم الزبون والمنتجات. السعر من المورّد يُحسب بالدينار تلقائياً من سعر الصرف والشحن والهامش." />
 
+      {source !== "stock" && <RatesNote s={s} />}
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {(Object.keys(SOURCES) as OrderSource[]).map((k) => {
           const Icon = SOURCE_ICON[k];
@@ -221,7 +223,7 @@ export default function NewOrderPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                           <label className="text-xs text-muted">العدد<input value={l.qty} onChange={(e) => set(l.key, { qty: Math.max(1, Number(e.target.value) || 1) })} inputMode="numeric" className={`mt-1 ${inp}`} aria-label={`عدد السطر ${i + 1}`} /></label>
-                          <label className="text-xs text-muted">سعر الموقع<input value={l.foreignPrice ?? ""} onChange={(e) => set(l.key, { foreignPrice: Number(e.target.value) || undefined, priceSet: false })} inputMode="decimal" dir="ltr" className={`mt-1 ${inp}`} aria-label={`سعر الموقع للسطر ${i + 1}`} /></label>
+                          <label className="text-xs text-muted">سعر الموقع<input value={l.foreignText ?? l.foreignPrice ?? ""} onChange={(e) => { const n = parseNum(e.target.value); set(l.key, { foreignText: e.target.value, foreignPrice: n > 0 ? n : undefined, priceSet: false }); }} inputMode="decimal" dir="ltr" className={`mt-1 ${inp}`} aria-label={`سعر الموقع للسطر ${i + 1}`} /></label>
                           <label className="text-xs text-muted">العملة
                             <select value={l.currency ?? "USD"} onChange={(e) => set(l.key, { currency: e.target.value, priceSet: false })} className={`mt-1 ${inp}`}>
                               {CURRENCIES.map((x) => <option key={x.code} value={x.code}>{x.code}</option>)}
@@ -230,7 +232,8 @@ export default function NewOrderPage() {
                           <label className="text-xs text-muted">الكلفة (د.ع)<input value={l.unitCost ?? 0} onChange={(e) => set(l.key, { unitCost: Number(e.target.value) || 0 })} inputMode="numeric" className={`mt-1 ${inp}`} aria-label={`كلفة السطر ${i + 1}`} /></label>
                           <label className="text-xs text-muted">سعر البيع (د.ع)<input value={l.unitPrice} onChange={(e) => set(l.key, { unitPrice: Number(e.target.value) || 0, priceSet: true })} inputMode="numeric" className={`mt-1 ${inp}`} aria-label={`سعر السطر ${i + 1}`} /></label>
                         </div>
-                        {l.foreignPrice && l.currency ? <p className="text-[11px] text-muted">سعر الصرف: 1 {l.currency} = {(s.rates[l.currency] ?? 0).toLocaleString("en-US")} د.ع · الربح للقطعة: <b>{iqd(l.unitPrice - (l.unitCost ?? 0))}</b></p> : null}
+                        {l.foreignPrice && l.currency && !(s.rates[l.currency] > 0) ? <p className="text-[11px] font-semibold text-red-600">لا سعر صرف لـ {l.currency} — أضفه من «المورّدون وأسعار الصرف».</p> : null}
+                        {l.foreignPrice && l.currency ? <p className="text-[11px] text-muted">سعر الصرف: 1 {l.currency} = {(l.rate ?? s.rates[l.currency] ?? 0).toLocaleString("en-US")} د.ع · الربح للقطعة: <b>{iqd(l.unitPrice - (l.unitCost ?? 0))}</b></p> : null}
                       </div>
                     )}
                   </div>

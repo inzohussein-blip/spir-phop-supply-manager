@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Calculator, PackagePlus } from "lucide-react";
-import { getPlatforms, getOrdersSettings, priceForeign, CURRENCIES, type Platform, type OrdersSettings } from "@/lib/orders/store";
-import { PageTitle, Panel, iqd, inp, btn } from "@/components/orders/ui";
+import { getPlatforms, getOrdersSettings, priceForeign, parseNum, CURRENCIES, type Platform, type OrdersSettings } from "@/lib/orders/store";
+import { PageTitle, Panel, RatesNote, iqd, inp, btn } from "@/components/orders/ui";
 
 /** «حاسبة السعر»: from a site's price in its currency to the selling price in dinars, step by step. */
 export default function CalculatorPage() {
@@ -22,12 +22,13 @@ export default function CalculatorPage() {
     if (p[0]) { setPid(p[0].id); setCurrency(p[0].currency); }
   }, []);
   const plat = platforms.find((p) => p.id === pid);
-  const r = useMemo(() => (s ? priceForeign(Number(price) || 0, currency, plat, s, margin === "" ? s.marginPct : Number(margin) || 0) : null), [s, price, currency, plat, margin]);
+  const r = useMemo(() => (s ? priceForeign(parseNum(price) > 0 ? parseNum(price) : 0, currency, plat, s, margin === "" ? s.marginPct : parseNum(margin) || 0) : null), [s, price, currency, plat, margin]);
   const n = Math.max(1, Number(qty) || 1);
   if (!s || !r) return null;
   return (
     <div>
       <PageTitle icon={<Calculator />} title="حاسبة السعر" subtitle="اكتب سعر المنتج في الموقع: تُحسب الكلفة بالدينار (سعر الصرف + الشحن + الكمرك) ثم سعر البيع بهامش الربح." />
+      <RatesNote s={s} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="المنتج">
           <div className="grid gap-3 sm:grid-cols-2">
